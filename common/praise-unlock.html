@@ -26,7 +26,8 @@
   .wrap{max-width:520px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}
   .topbar{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 20px 14px;font-size:16px;font-weight:600}
   .badge{font-size:12px;font-weight:500;background:var(--chipbg);padding:4px 11px;border-radius:16px}
-  .art{height:300px;display:flex;align-items:center;justify-content:center;font-size:120px;background:linear-gradient(150deg,var(--card),var(--bg))}
+  .art{height:300px;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,var(--card),var(--bg));overflow:hidden}
+  .art img{width:100%;height:100%;object-fit:cover;object-position:center 28%;display:block}
   .body{padding:22px 22px 0}
   .stage-title{font-size:21px;font-weight:700;margin-bottom:6px}
   .stage-sub{font-size:13px;color:var(--ink2);margin-bottom:20px;line-height:1.6}
@@ -54,8 +55,9 @@
   .counter-num{font-size:28px;font-weight:800;color:var(--g1)}
   .progress{height:6px;border-radius:3px;background:var(--chipbg);overflow:hidden;margin-top:8px}
   .progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));transition:width .5s}
-  .cardbox{margin-top:6px;border-radius:16px;padding:20px;background:linear-gradient(140deg,var(--g1),var(--g2));color:#fff;text-align:center}
-  .cardbox .c-emoji{font-size:36px}.cardbox .c-quote{font-size:17px;font-weight:600;line-height:1.6;margin:10px 0}.cardbox .c-from{font-size:11px;opacity:.85}
+  .cardbox{margin-top:6px;border-radius:12px;overflow:hidden;background:var(--card)}
+  .cardbox img{width:100%;display:block}
+  .cardbox .c-from{font-size:11px;opacity:.65;text-align:center;padding:8px;color:var(--ink2)}
   .inbox-item{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px;border-left:3px solid var(--g2)}
   .inbox-item .from{font-size:11px;color:var(--g1);margin-bottom:6px}
   .inbox-item .txt{font-size:15px;line-height:1.6}
@@ -77,21 +79,21 @@
 <div id="debug"></div>
 <div class="wrap" id="wrap">
   <div class="topbar"><span id="topTitle">说句心里话</span><span class="badge" id="topBadge"></span></div>
-  <div class="art" id="art">🌸</div>
+  <div class="art" id="art"><img id="artImg" src="parent-warm-card.jpg" alt="亲子共读插画"></div>
 
   <!-- 情绪层入口（control 臂看不到） -->
   <div class="body" id="stepEntry">
-    <div class="stage-title" id="entryTitle">美图已解锁 ✨</div>
-    <div class="stage-sub" id="entrySub">已经可以保存了。下面这步和解锁无关，<strong>想留一句话就留，不想就直接走</strong>。</div>
-    <button class="btn big" id="btnEnter">留一句话（可选）</button>
-    <button class="btn skip" id="btnSkip">直接走，不留</button>
-    <button class="btn ghost" id="btnInbox" style="display:none;">💌 看看别人留给我的话</button>
+    <div class="stage-title" id="entryTitle">这张图，送给今天的你 ✨</div>
+    <div class="stage-sub" id="entrySub">长按图片就能保存。<strong>如果愿意，夸孩子一句话，我帮你写成一张卡片</strong>，存下来或发给家人都行。</div>
+    <button class="btn big" id="btnEnter">写一句，做成卡片</button>
+    <button class="btn skip" id="btnSkip">只保存图片</button>
+    <button class="btn ghost" id="btnInbox" style="display:none;">📖 看看我留下的话</button>
   </div>
 
   <!-- control 臂：只有解锁态 -->
   <div class="body" id="stepControl" style="display:none;">
-    <div class="stage-title">已解锁 ✨</div>
-    <div class="stage-sub" id="ctrlSub">长按图片保存，或点下方按钮。</div>
+    <div class="stage-title">这张图，送给今天的你 ✨</div>
+    <div class="stage-sub" id="ctrlSub">长按图片保存到相册。</div>
     <button class="btn big" id="btnCtrlDone">完成</button>
   </div>
 
@@ -113,18 +115,19 @@
     <div class="composed" id="composed"></div>
     <div class="fb" id="fb1"><div class="fb-label">① 你写的具体内容</div><div class="fb-main" id="fb1main"></div></div>
     <div class="fb" id="fb2"><div class="fb-label">② 累积的痕迹</div><div class="fb-main">你已经留下 <span class="counter-num" id="fb2num">0</span> 句话了</div><div class="progress"><i id="fb2bar"></i></div></div>
-    <div class="fb" id="fb3"><div class="fb-label">③ 一句话卡</div><div class="fb-main">这句话可以保存下来。要不要给对方，你自己决定。</div>
-      <div class="cardbox"><div class="c-emoji">💌</div><div class="c-quote" id="cardQuote"></div><div class="c-from">— 一句心里话</div></div>
+    <div class="fb" id="fb3"><div class="fb-label">③ 你的话卡</div><div class="fb-main">已经把这句话写在图上了。长按图片保存，想发给谁你自己决定。</div>
+      <div class="cardbox"><img id="cardImg" src="parent-warm-card.jpg" alt="你的一句话卡"><div class="c-from">长按图片保存到相册</div></div>
     </div>
-    <button class="btn" id="btnSave">保存到相册</button>
+    <button class="btn" id="btnSave">保存这张卡片</button>
     <div class="reset" id="reset">↺ 再来一次</div>
   </div>
 
-  <!-- 接收端 -->
+  <!-- 我留下的话（本地记录，不伪造他人留言） -->
   <div class="body" id="stepInbox" style="display:none;">
-    <div class="stage-title">留给我的话</div>
+    <div class="stage-title">我留下的话</div>
+    <div class="stage-sub" id="inboxHint">你说过的话都留在这台手机上，只有你自己看得到。</div>
     <div id="inboxList"></div>
-    <button class="voicebtn" id="btnRead" style="display:none;">🔊 读给我听</button>
+    <button class="ghost" id="btnRead" style="display:none;">🔊 读给我听</button>
     <button class="btn ghost" id="btnBack">返回</button>
   </div>
 </div>
@@ -215,7 +218,7 @@ var tab='did',pick='';
 
 function renderSkin(){
   var s=SKINS[skin];document.body.className='skin-'+skin;
-  $('topTitle').textContent=s.title;$('topBadge').textContent=s.name;$('art').textContent=s.emoji;
+  $('topTitle').textContent=s.title;$('topBadge').textContent=s.name;
   $('btnVoice').style.display=(skin==='elder')?'inline-flex':'none';
   $('btnRead').style.display=(skin==='elder')?'inline-flex':'none';
   $('btnInbox').style.display='block';
@@ -232,12 +235,13 @@ function renderTabs(){
 }
 
 /* ============ 流程 ============ */
+renderSkin();  // A/B 两臂都要渲染皮肤，保证对照公平
 if(arm==='control'){
-  $('btnEnter').style.display='none';$('btnSkip').style.display='none';
+  $('btnEnter').style.display='none';$('btnSkip').style.display='none';$('btnInbox').style.display='none';
   show('stepControl');
   track('task_open','control');
 }else{
-  renderSkin();show('stepEntry');track('task_open','heart');
+  show('stepEntry');track('task_open','heart');
 }
 
 $('btnEnter').onclick=function(){track('enter_heart');tab='did';pick='';renderTabs();show('stepFill');};
@@ -248,31 +252,72 @@ $('btnVoice').onclick=function(){
   if(!SR){alert('当前浏览器不支持语音识别，请直接点选下面的选项');return;}
   var r=new SR();r.lang='zh-CN';r.onresult=function(e){pick=e.results[0][0].transcript;$('fillq').textContent='你说的是：「'+pick+'」——点一句确认，或直接点「就这句」';track('voice_input');};r.start();
 };
+function getLines(){try{return JSON.parse(localStorage.getItem('heart_lines')||'[]');}catch(e){return [];}}
+function addLine(t){try{var a=getLines();a.unshift({t:t,d:new Date().toLocaleDateString('zh-CN')});localStorage.setItem('heart_lines',JSON.stringify(a.slice(0,20)));}catch(e){}}
+
+/* 把用户选的那句话真正画到图上，生成可保存的卡片 */
+function makeCard(text,cb){
+  var img=new Image();
+  img.onload=function(){
+    try{
+      var c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+      var x=c.getContext('2d');x.drawImage(img,0,0);
+      var fs=Math.round(c.width*0.052),pad=Math.round(c.width*0.10);
+      x.font='600 '+fs+'px -apple-system,"PingFang SC",sans-serif';
+      x.textAlign='center';x.textBaseline='top';x.fillStyle='#5a4638';
+      var maxW=c.width-2*pad,lineH=Math.round(fs*1.62),y=Math.round(c.height*0.68);
+      var quote='「'+text+'」',chars=quote.split(''),row='',rows=[];
+      for(var i=0;i<chars.length;i++){
+        if(x.measureText(row+chars[i]).width>maxW&&row){rows.push(row);row=chars[i];}else{row+=chars[i];}
+      }
+      if(row)rows.push(row);
+      rows.forEach(function(r,k){x.fillText(r,c.width/2,y+k*lineH);});
+      x.font='500 '+Math.round(fs*0.62)+'px -apple-system,"PingFang SC",sans-serif';
+      x.fillStyle='rgba(90,70,56,.55)';
+      x.fillText('— 说句心里话',c.width/2,y+rows.length*lineH+Math.round(fs*0.5));
+      cb(c.toDataURL('image/jpeg',0.92));
+    }catch(e){cb(null);}
+  };
+  img.onerror=function(){cb(null);};
+  img.src='parent-warm-card.jpg';
+}
+
 $('btnDone').onclick=function(){
   if(!pick){var f=FILL[skin];pick=(tab==='did'?f.opts:tab==='said'?f.saidopts:f.chopts)[0];}
-  var n=getCount()+1;setCount(n);
+  var n=getCount()+1;setCount(n);addLine(pick);
   track('heart_submit',tab);
   $('composed').textContent='「'+pick+'」';
   $('fb1main').textContent='你写下了「'+pick+'」——选得很具体，这是你自己的观察。';
-  $('cardQuote').textContent='「'+pick+'」';
+  makeCard(pick,function(url){if(url){$('cardImg').src=url;cardReady=true;}else{cardReady=false;}});
   cnt();show('stepFeedback');
   ['fb1','fb2','fb3'].forEach(function(id){$(id).classList.remove('in');});
   setTimeout(function(){$('fb1').classList.add('in');},100);
   setTimeout(function(){$('fb2').classList.add('in');},350);
   setTimeout(function(){$('fb3').classList.add('in');},650);
 };
-$('btnSave').onclick=function(){track('save_card');alert('话卡已生成，长按图片即可保存到相册，再决定要不要发给对方。');};
+var cardReady=false;
+$('btnSave').onclick=function(){
+  track('save_card');
+  if(cardReady&&$('cardImg').src.indexOf('data:')===0){
+    var a=document.createElement('a');a.href=$('cardImg').src;a.download='我心里的话.jpg';document.body.appendChild(a);a.click();document.body.removeChild(a);
+  }else{
+    alert('长按上面的卡片图片，选择「保存到相册」。');
+  }
+};
 $('reset').onclick=function(){show('stepEntry');track('task_open');};
 $('btnCtrlDone').onclick=function(){track('control_done');window.history.back();};
 
-var INBOX=[{from:'女儿',txt:'妈妈，你今天没有发火，我知道你很累了。'},{from:'老伴',txt:'你泡的茶，温度刚好。'}];
 $('btnInbox').onclick=function(){
-  $('inboxList').innerHTML=INBOX.map(function(i){return "<div class='inbox-item'><div class='from'>来自 "+i.from+"</div><div class='txt'>「"+i.txt+"」</div></div>";}).join('');
+  var lines=getLines();
+  $('inboxList').innerHTML=lines.length?lines.map(function(i){return "<div class='inbox-item'><div class='from'>"+i.d+" 留下</div><div class='txt'>「"+i.t+"」</div></div>";}).join('')
+    :"<div class='inbox-item'><div class='txt'>还没有记录。你写下的第一句话会出现在这里。</div></div>";
+  $('btnRead').style.display=(skin==='elder'&&lines.length)?'inline-flex':'none';
   track('open_inbox');show('stepInbox');
 };
 $('btnRead').onclick=function(){
+  var lines=getLines();if(!lines.length)return;
   if(!window.speechSynthesis){alert('当前浏览器不支持朗读');return;}
-  var u=new SpeechSynthesisUtterance(INBOX.map(function(i){return i.from+"留的话："+i.txt;}).join('。'));
+  var u=new SpeechSynthesisUtterance(lines.map(function(i){return i.t;}).join('。'));
   u.lang='zh-CN';u.rate=.8;speechSynthesis.speak(u);track('read_aloud');
 };
 $('btnBack').onclick=function(){show(arm==='control'?'stepControl':'stepEntry');};
