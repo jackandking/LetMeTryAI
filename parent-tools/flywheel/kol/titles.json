@@ -12,28 +12,111 @@
   "task_title_rules": {
     "max_chars": 15,
     "formula": "品牌名 + 当期话题词 + 结果物",
-    "must": ["≤15字", "带当期活动话题词", "含产品/品牌名"],
-    "forbidden": ["知名IP/明星", "极限词", "动作直给钩子", "第三方引流"]
+    "must": [
+      "≤15字",
+      "带当期活动话题词",
+      "含产品/品牌名"
+    ],
+    "forbidden": [
+      "知名IP/明星",
+      "极限词",
+      "动作直给钩子",
+      "第三方引流"
+    ]
   },
   "task_titles": [
-    { "id": "T1", "title": "家长爱亲子身份卡", "topic": "", "idea": "06", "chars": 8, "note": "默认词基线，无话题词时用它" },
-    { "id": "T2", "title": "家长爱少数派测试", "topic": "", "idea": "06", "chars": 8, "note": "默认词变体" },
-    { "id": "T3", "title": "家长爱默契对照卡", "topic": "", "idea": "02", "chars": 8, "note": "默认词变体" },
-    { "id": "T4", "title": "家长爱重阳亲子测试", "topic": "重阳", "idea": "06", "chars": 10, "note": "节日话题版，脉冲日替换" },
-    { "id": "T5", "title": "家长爱开学家长测试", "topic": "开学", "idea": "01", "chars": 10, "note": "开学季话题版" },
-    { "id": "T6", "title": "家长爱寒假陪伴卡", "topic": "寒假", "idea": "12", "chars": 9, "note": "寒假话题版" }
+    {
+      "id": "T1",
+      "title": "家长爱亲子身份卡",
+      "topic": "",
+      "idea": "06",
+      "chars": 8,
+      "note": "默认词基线，无话题词时用它"
+    },
+    {
+      "id": "T2",
+      "title": "家长爱少数派测试",
+      "topic": "",
+      "idea": "06",
+      "chars": 8,
+      "note": "默认词变体"
+    },
+    {
+      "id": "T3",
+      "title": "家长爱默契对照卡",
+      "topic": "",
+      "idea": "02",
+      "chars": 8,
+      "note": "默认词变体"
+    },
+    {
+      "id": "T4",
+      "title": "家长爱重阳亲子测试",
+      "topic": "重阳",
+      "idea": "06",
+      "chars": 9,
+      "note": "节日话题版，脉冲日替换"
+    },
+    {
+      "id": "T5",
+      "title": "家长爱开学家长测试",
+      "topic": "开学",
+      "idea": "01",
+      "chars": 9,
+      "note": "开学季话题版"
+    },
+    {
+      "id": "T6",
+      "title": "家长爱寒假陪伴卡",
+      "topic": "寒假",
+      "idea": "12",
+      "chars": 8,
+      "note": "寒假话题版"
+    }
   ],
   "video_title_samples": [
-    { "idea": "06", "sample": "孩子放学不说话，你通常怎么做", "style": "口语问句+场景" },
-    { "idea": "06", "sample": "测出来是少数派，敢不敢试试你", "style": "结果钩+邀请" },
-    { "idea": "02", "sample": "我以为他选A，结果完全相反", "style": "反差叙事" },
-    { "idea": "01", "sample": "你是哪种家长，5道题见分晓", "style": "低门槛测试" },
-    { "idea": "11", "sample": "孩子说了一句话，我愣住了", "style": "情感峰值" }
+    {
+      "idea": "06",
+      "sample": "孩子放学不说话，你通常怎么做",
+      "style": "口语问句+场景"
+    },
+    {
+      "idea": "06",
+      "sample": "测出来是少数派，敢不敢试试你",
+      "style": "结果钩+邀请"
+    },
+    {
+      "idea": "02",
+      "sample": "我以为他选A，结果完全相反",
+      "style": "反差叙事"
+    },
+    {
+      "idea": "01",
+      "sample": "你是哪种家长，5道题见分晓",
+      "style": "低门槛测试"
+    },
+    {
+      "idea": "11",
+      "sample": "孩子说了一句话，我愣住了",
+      "style": "情感峰值"
+    }
   ],
   "landing_titles": [
-    { "text": "家长爱什么", "ctr": 0.0298, "note": "历史最高CTR，首选" },
-    { "text": "你是哪种家长", "ctr": null, "note": "口语问句变体" },
-    { "text": "只有9%的家长这么选", "ctr": null, "note": "少数派身份钩，需真实票数支撑" }
+    {
+      "text": "家长爱什么",
+      "ctr": 0.0298,
+      "note": "历史最高CTR，首选"
+    },
+    {
+      "text": "你是哪种家长",
+      "ctr": null,
+      "note": "口语问句变体"
+    },
+    {
+      "text": "只有9%的家长这么选",
+      "ctr": null,
+      "note": "少数派身份钩，需真实票数支撑"
+    }
   ],
   "content_pack_rules": {
     "source": "MuseumCheck/docs/growth/PARENT_CONTENT_PACK_2026-08.md",
@@ -48,9 +131,18 @@
   "topic_calendar": {
     "note": "话题词需每周从快手创作者中心→活动中心核实；节日提前3-5天备料",
     "upcoming": [
-      { "name": "寒假", "window": "2027-01" },
-      { "name": "春节", "window": "2027-02-06前后" },
-      { "name": "开学", "window": "2027-02下旬" }
+      {
+        "name": "寒假",
+        "window": "2027-01"
+      },
+      {
+        "name": "春节",
+        "window": "2027-02-06前后"
+      },
+      {
+        "name": "开学",
+        "window": "2027-02下旬"
+      }
     ]
   },
   "audit_checklist": [
