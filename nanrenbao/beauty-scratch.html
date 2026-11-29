@@ -181,6 +181,11 @@
   var _rawId = _q.get('id');
   if (_rawId) _rawId = String(_rawId).split('?')[0];
   var finishedAd = location.search.indexOf('finishedAd=true') !== -1;
+  // 视频挂卡归因：target query 会原样进 H5 URL（rewardedWebview 默认分支 baseUrl+target），
+  // 从 URL 读 channel/utm，随服务端埋点一起落库，口径对齐家长爱/博物馆线。
+  var _channel = _q.get('channel') || _q.get('utm_source') || null;
+  var _utmSource = _q.get('utm_source') || null;
+  var _utmCampaign = _q.get('utm_campaign') || null;
   // 只要带了 ?id 就尝试单图模式：命中写死数组秒开，否则按 id 动态取图
   // （治本修复：622 等未写死 id 不再退化成轮播，任何已审图都能单图+看广告下载）
   var singleMode = !!_rawId;
@@ -583,6 +588,9 @@
           appId: 'nanrenbao-scratch',
           from_photo_id: Number(fromId),
           source: 'beauty_scratch',
+          channel: _channel,
+          utm_source: _utmSource,
+          utm_campaign: _utmCampaign,
           timestamp: Date.now(),
           date: new Date().toISOString().split('T')[0]
         }),
@@ -618,6 +626,9 @@
           appId: 'nanrenbao-scratch',
           from_photo_id: fromId ? Number(fromId) : 1,
           source: 'beauty_scratch',
+          channel: _channel,
+          utm_source: _utmSource,
+          utm_campaign: _utmCampaign,
           timestamp: Date.now(),
           date: new Date().toISOString().split('T')[0]
         }),
@@ -640,6 +651,9 @@
           appId: 'nanrenbao-scratch',
           from_photo_id: Number(fromId),
           source: 'beauty_scratch',
+          channel: _channel,
+          utm_source: _utmSource,
+          utm_campaign: _utmCampaign,
           timestamp: Date.now(),
           date: new Date().toISOString().split('T')[0]
         };
