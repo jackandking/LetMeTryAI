@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>帅哥图鉴</title>
+<script>
+    var _hmt = _hmt || [];
+    (function() {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?4ec6d2ddfd5746ce248a74a75c1d4fba";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+    })();
+</script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:#14101a; color:#fff; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none;
+  }
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 16px; padding-top:calc(env(safe-area-inset-top) + 10px);
+    background:linear-gradient(180deg,rgba(0,0,0,.75),transparent);
+  }
+  .topbar .title{ font-size:18px; font-weight:600; letter-spacing:1px; }
+  .topbar .counter{ font-size:13px; color:rgba(255,255,255,.85); background:rgba(255,255,255,.14); padding:4px 12px; border-radius:20px; }
+  .stage{ position:fixed; inset:0; overflow:hidden; }
+  .stage img.bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:1; }
+  #scratch{ position:absolute; inset:0; width:100%; height:100%; z-index:2; }
+  .hint{
+    position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom) + 30px); z-index:15;
+    transform:translateX(-50%); font-size:14px; color:#fff; background:rgba(0,0,0,.55);
+    padding:8px 20px; border-radius:30px; white-space:nowrap; transition:opacity .3s;
+  }
+  .progress{
+    position:absolute; left:16px; right:16px; bottom:calc(env(safe-area-inset-bottom) + 88px); z-index:15;
+    height:5px; border-radius:3px; background:rgba(255,255,255,.18); overflow:hidden;
+  }
+  .progress>i{ display:block; height:100%; width:0%; border-radius:3px; background:linear-gradient(90deg,#ff6f91,#c084fc); transition:width .15s ease-out; }
+  .panel{
+    position:absolute; left:0; right:0; bottom:0; z-index:30;
+    padding:30px 20px calc(env(safe-area-inset-bottom) + 26px);
+    background:linear-gradient(0deg,rgba(0,0,0,.93),rgba(0,0,0,.55) 62%,transparent);
+    text-align:center; opacity:0; pointer-events:none; transform:translateY(22px);
+    transition:opacity .35s,transform .35s;
+  }
+  .panel.show{ opacity:1; pointer-events:auto; transform:translateY(0); }
+  .done-title{ font-size:26px; font-weight:700; margin-bottom:6px; background:linear-gradient(90deg,#ffd86b,#ff6f91); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .done-sub{ font-size:14px; color:rgba(255,255,255,.82); margin-bottom:22px; }
+  .btn{
+    display:block; width:100%; max-width:340px; margin:0 auto 12px; padding:15px 0; border-radius:32px;
+    font-size:17px; font-weight:600; border:none; cursor:pointer; color:#fff;
+    background:linear-gradient(90deg,#ff6f91,#c084fc);
+  }
+  .btn.ghost{ background:rgba(255,255,255,.15); }
+  .btn:active{ transform:scale(.98); }
+  .footer-note{ font-size:12px; color:rgba(255,255,255,.5); margin-top:6px; }
+  #loading{
+    position:fixed; inset:0; z-index:40; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:#14101a; gap:14px;
+  }
+  .spinner{ width:34px; height:34px; border:3px solid rgba(255,255,255,.2); border-top-color:#ff6f91; border-radius:50%; animation:spin .8s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spinner"></div><div>正在加载帅哥图…</div></div>
+
+<div class="topbar">
+  <div class="title">💫 帅哥图鉴</div>
+  <div class="counter" id="counter">专属美图</div>
+</div>
+
+<div class="stage">
+  <img class="bg" id="bg" alt="帅哥图" crossorigin="anonymous">
+  <canvas id="scratch"></canvas>
+</div>
+
+<div class="progress"><i id="bar"></i></div>
+<div class="hint" id="hint">↓ 手指擦开马赛克，看帅哥真容</div>
+
+<div class="panel" id="panel">
+  <div class="done-title">真容解锁 ✨</div>
+  <div class="done-sub" id="doneSub">这张帅哥图专属于你</div>
+  <button class="btn" id="nextBtn">▶ 看下一张（观看广告解锁）</button>
+  <button class="btn ghost" id="galleryBtn">🖼 浏览全部帅哥</button>
+  <div class="footer-note">AI 生成艺术写真，仅供欣赏 · 图片均为虚构人物</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ---- 女人宝图库（handsome_images 已审核 approved）----
+  // 不写死：启动时从后端拉最近已审图填充；单图深链 ?id=<mysql_id> 按 id 动态取。
+  var IMAGES = [];
+  var THUMB = 140;         // 马赛克单元参考
+  var UNLOCK = 0.30;       // 擦除30%解锁
+
+  var idx=0;
+  var img=new Image();
+  var bg=$('bg'), cv=$('scratch'), ctx=cv.getContext('2d');
+  var bar=$('bar'), panel=$('panel'), hint=$('hint'), loading=$('loading'), counter=$('counter');
+  var nextBtn=$('nextBtn'), doneSub=$('doneSub');
+  var W=0,H=0;
+  var fitRect={dx:0,dy:0,dw:0,dh:0};
+  var mask, mctx;
+  var unlocked=false;
+  var scratching=false;
+
+  // ---- 单图模式解析（星火计划任务通过 ?id=<mysql_id> 深链）----
+  // showRewardedVideoAd 返回时拼成 "?id=N?finishedAd=true"（query 被覆盖），
+  // 用 split('?')[0] 取 id，用 includes 判 finishedAd，与男人宝页同款处理。
+  var _q = new URLSearchParams(location.search);
+  var _rawId = _q.get('id');
+  if (_rawId) _rawId = String(_rawId).split('?')[0];
+  var finishedAd = location.search.indexOf('finishedAd=true') !== -1;
+  var _channel = _q.get('channel') || _q.get('utm_source') || null;
+  var _utmSource = _q.get('utm_source') || null;
+  var _utmCampaign = _q.get('utm_campaign') || null;
+  var singleMode = !!_rawId;
+  var singleItem = null;
+
+  // ====== 广告奖励：「再刮 3 张」======
+  var BONUS_N = 3;
+  var bonusQueue = [];
+  var bonusPos = 0;
+  var cur = null;
+  var curIsBonus = false;
+  var startLogged=false, halfLogged=false;
+
+  function fetchHandsomeUrl(id){
+    var safeId = parseInt(id, 10);
+    if (isNaN(safeId)) return Promise.resolve(null);
+    return fetch('https://letmetry.cn/mysql/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sql: "SELECT image_url FROM handsome_images WHERE id=" + safeId + " AND deleted=0 AND review_status='approved'" })
+    }).then(function(r){ return r.json(); }).then(function(arr){
+      if (Array.isArray(arr) && arr.length) return arr[0].image_url || null;
+      if (arr && arr.data && arr.data.length) return arr.data[0].image_url || null;
+      return null;
+    }).catch(function(){ return null; });
+  }
+
+  function fetchGalleryList(){
+    return fetch('https://letmetry.cn/mysql/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sql: "SELECT id, image_url FROM handsome_images WHERE deleted=0 AND review_status='approved' ORDER BY id DESC LIMIT 24" })
+    }).then(function(r){ return r.json(); }).then(function(arr){
+      var rows = Array.isArray(arr) ? arr : (arr && arr.data) || [];
+      return rows.map(function(x){ return { id: x.id, url: x.image_url }; }).filter(function(x){ return x.url; });
+    }).catch(function(){ return []; });
+  }
+
+  // 单图深链计入 view_count（星火任务引流计量）。
+  // 走后端 /mysql/query 计数器白名单例外（handsome_images 通道，与男人宝 beauty_images 同构），
+  // 失败静默不影响体验；sessionStorage 防广告返回刷新重复计数。
+  function bumpViewCount(id, url){
+    if (!url) return;
+    try {
+      var key = 'hs_view_bumped_' + id;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+    } catch(e){}
+    try {
+      fetch('https://letmetry.cn/mysql/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sql: 'UPDATE handsome_images SET view_count = view_count + 1 WHERE image_url = ?',
+          params: [url]
+        })
+      }).catch(function(){});
+    } catch(e){}
+  }
+
+  function $(id){return document.getElementById(id);}
+  function dpr(){ return Math.min(window.devicePixelRatio||1,2); }
+
+  // 埋点（百度统计 + 服务端 /api/track，失败静默）
+  function track(action, value, category){
+    try {
+      if (typeof _hmt !== 'undefined' && _hmt.push) {
+        _hmt.push(['_trackEvent', category || 'womanai_scratch', action, 'main', (value==null?1:value)]);
+      }
+    } catch(e){}
+  }
+
+  function size(){ W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr(); cv.height=H*dpr(); }
+  function fit(){
+    var nw=img.naturalWidth, nh=img.naturalHeight, s=W/nw < H/nh ? W/nw : H/nh;
+    var dw=nw*s, dh=nh*s, dx=(W-dw)/2, dy=(H-dh)/2;
+    fitRect={dx:dx,dy:dy,dw:dw,dh:dh};
+    var mw=96, mh=Math.round(96*dh/dw);
+    mask=document.createElement('canvas'); mask.width=mw; mask.height=mh;
+    mctx=mask.getContext('2d'); mctx.clearRect(0,0,mw,mh);
+  }
+
+  function drawMosaic(){
+    size(); fit();
+    ctx.globalCompositeOperation='source-over';
+    ctx.imageSmoothingEnabled=false;
+    var d=dpr();
+    var px=fitRect.dx*d, py=fitRect.dy*d, pw=fitRect.dw*d, ph=fitRect.dh*d;
+    var cell=Math.round(THUMB*Math.max(d,1));
+    var t=document.createElement('canvas'); t.width=Math.max(1,Math.round(pw/cell)); t.height=Math.max(1,Math.round(ph/cell));
+    var tc=t.getContext('2d'); tc.imageSmoothingEnabled=false;
+    tc.drawImage(img,0,0,t.width,t.height);
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.drawImage(t,px,py,pw,ph);
+    panel.classList.remove('show');
+  }
+
+  function erase(x,y){
+    var d=dpr(), sd=Math.max(14, dpr()*28);
+    ctx.globalCompositeOperation='destination-out';
+    ctx.beginPath(); ctx.arc(x*d, y*d, sd, 0, Math.PI*2); ctx.fill();
+    if(x>=fitRect.dx && x<=fitRect.dx+fitRect.dw && y>=fitRect.dy && y<=fitRect.dy+fitRect.dh){
+      var mx=(x-fitRect.dx)/fitRect.dw*mask.width, my=(y-fitRect.dy)/fitRect.dh*mask.height;
+      mctx.globalCompositeOperation='destination-out';
+      mctx.beginPath(); mctx.arc(mx,my, Math.max(1.5, mask.width/fitRect.dw * 6), 0, Math.PI*2); mctx.fill();
+    }
+  }
+
+  function ratio(){
+    var data=mctx.getImageData(0,0,mask.width,mask.height).data, total=mask.width*mask.height, erased=0;
+    for(var i=3;i<data.length;i+=4){ if(data[i]<128) erased++; }
+    return erased/total;
+  }
+
+  function tick(){
+    var r=ratio();
+    bar.style.width=(r*100)+'%';
+    if (!startLogged){ startLogged=true; track('start'); }
+    if (r>=UNLOCK*0.5 && !halfLogged){ halfLogged=true; track('half'); }
+    if(r>=UNLOCK && !unlocked) unlock();
+  }
+
+  function onDown(e){ e.preventDefault(); scratching=true; var p=pxof(e); erase(p.x,p.y); tick(); }
+  function onMove(e){ e.preventDefault(); if(!scratching) return; var p=pxof(e); erase(p.x,p.y); tick(); }
+  function onUp(){ scratching=false; }
+  function pxof(e){
+    var r=cv.getBoundingClientRect(), t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e;
+    return { x:t.clientX-r.left, y:t.clientY-r.top };
+  }
+
+  function unlock(){
+    unlocked=true;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    bar.style.width='100%';
+    hint.style.opacity='0';
+    track('complete');
+
+    if (curIsBonus && bonusPos < bonusQueue.length - 1) {
+      doneSub.textContent = '奖励帅哥图已解锁，还剩 ' + (bonusQueue.length - 1 - bonusPos) + ' 张';
+      nextBtn.textContent = '▶ 下一张奖励图（免广告）';
+    } else {
+      doneSub.textContent = '看广告，奖励 3 张新帅哥图';
+      nextBtn.textContent = '▶ 观看广告，再刮 3 张';
+    }
+    nextBtn.style.display = '';
+    panel.classList.add('show');
+  }
+
+  function currentItem(){
+    if (cur) return cur;
+    if (singleMode && singleItem) return singleItem;
+    return IMAGES[idx] || null;
+  }
+
+  function load(i, item){
+    idx=i; unlocked=false; bar.style.width='0%'; panel.classList.remove('show');
+    startLogged=false; halfLogged=false;
+    cur = item || null;
+    curIsBonus = !!(cur && cur.bonus);
+    if (curIsBonus) markBonusSeen(cur.id);
+    var it = currentItem();
+    if (!it || !it.url){ loading.style.display='none'; alert('暂无可展示的帅哥图'); return; }
+    counter.textContent = curIsBonus ? ('奖励 ' + (bonusPos+1) + '/' + bonusQueue.length)
+                       : singleMode ? '专属美图' : ((i+1)+'/'+IMAGES.length);
+    hint.style.opacity='1';
+    hint.textContent = (curIsBonus ? '🎁 广告奖励美图 · ' : '') + '↓ 手指擦开马赛克，看帅哥真容';
+    img=new Image();
+    img.crossOrigin='anonymous';
+    img.onload=function(){
+      bg.src=img.src;
+      loading.style.display='none';
+      drawMosaic();
+    };
+    img.onerror=function(){
+      if (!curIsBonus && i+1<IMAGES.length){ load(i+1); }
+      else if (curIsBonus && bonusPos < bonusQueue.length-1){ bonusPos++; load(0, bonusQueue[bonusPos]); }
+      else { loading.style.display='none'; alert('图片加载失败'); }
+    };
+    img.src=it.url;
+  }
+
+  // 触发快手小程序内置激励视频广告；播完由 showRewardedVideoAd 页带 finishedAd 跳回本页
+  function showAdForNext(){
+    track('advance');
+    if (typeof ks !== 'undefined' && ks.navigateTo) {
+      var singleId = (singleItem && singleItem.id) || parseInt(_rawId, 10) || 0;
+      ks.navigateTo({
+        url: "/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=" + encodeURIComponent('womanai/handsome-scratch?id=' + singleId)
+      });
+    } else {
+      // 浏览器/调试环境：无广告 SDK，直接发放奖励（MVP 兜底）
+      grantBonus();
+    }
+  }
+
+  function handleAdReturn(){
+    if (finishedAd) {
+      try { history.replaceState({}, document.title, location.pathname); } catch(e){}
+      reportAdReward();
+      grantBonus();
+      return;
+    }
+    load(singleMode ? 0 : 0);
+  }
+
+  function seenIds(){
+    try { return (sessionStorage.getItem('hs_seen_ids') || '').split(',').filter(Boolean); }
+    catch(e){ return []; }
+  }
+  function markBonusSeen(id){
+    try {
+      var s = seenIds(); s.push(String(id));
+      if (s.length > 60) s = s.slice(-60);
+      sessionStorage.setItem('hs_seen_ids', s.join(','));
+    } catch(e){}
+  }
+  function fetchBonusList(excludeIds){
+    var ids = (excludeIds || []).map(function(x){ return parseInt(x, 10); })
+              .filter(function(x){ return !isNaN(x) && x > 0; });
+    var excl = ids.length ? (' AND id NOT IN (' + ids.join(',') + ')') : '';
+    var sql = "SELECT id, image_url FROM handsome_images WHERE deleted=0 AND review_status='approved'" + excl + " ORDER BY RAND() LIMIT " + BONUS_N;
+    return fetch('https://letmetry.cn/mysql/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sql: sql })
+    }).then(function(r){ return r.json(); }).then(function(arr){
+      var rows = Array.isArray(arr) ? arr : (arr && arr.data) || [];
+      return rows.map(function(x){ return { id: x.id, url: x.image_url, bonus: true }; })
+                 .filter(function(x){ return x.url; });
+    }).catch(function(){ return []; });
+  }
+  function grantBonus(){
+    var exclude = seenIds();
+    var curId = (singleItem && singleItem.id) || parseInt(_rawId, 10);
+    if (curId) exclude.push(String(curId));
+    loading.style.display = '';
+    fetchBonusList(exclude).then(function(list){
+      bonusQueue = list.slice(0, BONUS_N);
+      if (!bonusQueue.length){ loading.style.display = 'none'; load(0); return; }
+      bonusPos = 0;
+      load(0, bonusQueue[0]);
+    });
+  }
+  // 按任务归因的服务端广告完成埋点，失败静默
+  function reportAdReward(){
+    var fromId = (singleItem && singleItem.id) || parseInt(_rawId, 10);
+    if (!fromId) return;
+    try {
+      fetch('https://letmetry.cn/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event: 'ad_reward',
+          appId: 'womanai-scratch',
+          from_photo_id: Number(fromId),
+          source: 'handsome_scratch',
+          channel: _channel,
+          utm_source: _utmSource,
+          utm_campaign: _utmCampaign,
+          timestamp: Date.now(),
+          date: new Date().toISOString().split('T')[0]
+        }),
+        keepalive: true
+      }).catch(function(){});
+    } catch(e){}
+  }
+
+  cv.addEventListener('pointerdown',onDown);
+  window.addEventListener('pointermove',onMove);
+  window.addEventListener('pointerup',onUp);
+  window.addEventListener('pointercancel',onUp);
+
+  nextBtn.addEventListener('click',function(){
+    if (curIsBonus && bonusPos < bonusQueue.length - 1) {
+      bonusPos++;
+      load(0, bonusQueue[bonusPos]);
+      return;
+    }
+    showAdForNext();
+  });
+  // 画廊入口埋点：刮刮乐→欣赏画廊 衍生漏斗（失败静默）
+  $('galleryBtn').addEventListener('click',function(){
+    var fromId = (singleMode && singleItem) ? singleItem.id
+               : (singleMode && _rawId ? parseInt(_rawId,10) : '');
+    try {
+      fetch('https://letmetry.cn/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event: 'gallery_entry',
+          appId: 'womanai-scratch',
+          from_photo_id: fromId ? Number(fromId) : 1,
+          source: 'handsome_scratch',
+          channel: _channel,
+          utm_source: _utmSource,
+          utm_campaign: _utmCampaign,
+          timestamp: Date.now(),
+          date: new Date().toISOString().split('T')[0]
+        }),
+        keepalive: true
+      }).catch(function(){});
+    } catch(e){}
+    location.href = 'https://letmetryai.cn/womanai/appreciate.html';
+  });
+
+  // 启动：
+  // 1) 单图深链 → 按 id 动态取图 → 计数 → 进流程
+  // 2) 无 id 轮播 → 拉最近已审图填充
+  function bootstrap(){
+    if (singleMode) {
+      fetchHandsomeUrl(_rawId).then(function(url){
+        if (!url) { loading.style.display='none'; alert('未找到该帅哥图，或尚未审核通过'); return; }
+        singleItem = { id: parseInt(_rawId, 10), url: url };
+        bumpViewCount(singleItem.id, singleItem.url);
+        markBonusSeen(singleItem.id);
+        handleAdReturn();
+      });
+    } else {
+      fetchGalleryList().then(function(list){
+        IMAGES = list;
+        if (!IMAGES.length) { loading.style.display='none'; alert('暂无可展示的帅哥图'); return; }
+        handleAdReturn();
+      });
+    }
+  }
+  bootstrap();
+})();
+</script>
+<div style="text-align:center;font-size:12px;color:#999;padding:8px 0 16px;"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#999;text-decoration:none;">京ICP备2024092319号-1</a></div>
+</body>
+</html>
