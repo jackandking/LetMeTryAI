@@ -12,7 +12,7 @@
     var QUESTION = '孩子放学回家不太想说话，你通常怎么做？';
     var COLORS = ['#ffd166', '#ff8c69', '#9d7bc9', '#5ec8c8'];
 
-    var state = { votes: null, total: 0, choice: null, dataUrl: null, shareCompleteSent: false };
+    var state = { votes: null, total: 0, choice: null, dataUrl: null, shareCompleteSent: false, firstCompleteSent: false };
 
     /**
      * 读取真实票数。
@@ -112,6 +112,13 @@
         state.dataUrl = createCardCanvas(option, percent, isMinority).toDataURL('image/png');
         document.getElementById('card-image').src = state.dataUrl;
         document.getElementById('result-section').classList.remove('hidden');
+
+        // 首次完成任务（漏斗分子）：每会话只发一次，避免重复点击污染分母。
+        // 飞轮 first_task_completion 权重 0.2 依赖此信号，缺失会恒算 0。
+        if (!state.firstCompleteSent) {
+            state.firstCompleteSent = true;
+            sendSignal('first_task_complete', { idea: '06', choice: option, channel: isFromShare() ? 'share' : 'direct' });
+        }
 
         // 分享回环判据：pl_from=share 进来的人完成首次选择，才是外环真正闭合
         if (!state.shareCompleteSent && isFromShare()) {
