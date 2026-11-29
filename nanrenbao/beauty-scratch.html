@@ -65,8 +65,6 @@
   }
   .spinner{ width:34px; height:34px; border:3px solid rgba(255,255,255,.2); border-top-color:#ff5f8f; border-radius:50%; animation:spin .8s linear infinite; }
   @keyframes spin{ to{ transform:rotate(360deg); } }
-  .save-tip{ display:none; font-size:12px; color:rgba(255,255,255,.6); margin-top:10px; }
-  .save-tip.show{ display:block; }
   .exp-tag{ position:fixed; top:calc(env(safe-area-inset-top) + 50px); left:16px; z-index:21; font-size:11px; color:rgba(255,255,255,.6); background:rgba(0,0,0,.4); padding:3px 9px; border-radius:12px; }
 </style>
 </head>
@@ -92,11 +90,9 @@
   <div class="done-title">真容解锁 ✨</div>
   <div class="done-sub" id="doneSub">这张美图专属于你</div>
   <button class="btn" id="nextBtn">▶ 看下一张（观看广告解锁）</button>
-  <button class="btn ghost" id="downloadBtn" style="display:none;">⬇ 保存美图到相册</button>
   <button class="btn ghost" id="galleryBtn">🖼 浏览全部美女</button>
   <button class="btn ghost" id="homeBtn">👑 进入我的后宫</button>
-  <div class="footer-note">艺术写真 / 时尚美图，仅供欣赏</div>
-  <div class="save-tip" id="saveTip">若未自动下载，可长按上方图片或点击链接保存到相册</div>
+  <div class="footer-note">艺术写真 / 时尚美图，仅供欣赏 · 长按图片可保存到相册</div>
 </div>
 
 <script>
@@ -164,13 +160,12 @@
   var img=new Image();
   var bg=$('bg'), cv=$('scratch'), ctx=cv.getContext('2d');
   var bar=$('bar'), panel=$('panel'), hint=$('hint'), loading=$('loading'), counter=$('counter'), expTag=$('expTag');
-  var nextBtn=$('nextBtn'), downloadBtn=$('downloadBtn'), saveTip=$('saveTip'), doneSub=$('doneSub');
+  var nextBtn=$('nextBtn'), doneSub=$('doneSub');
   var W=0,H=0;              // canvas 像素
   var fitRect={dx:0,dy:0,dw:0,dh:0};
   var mask, mctx;           // 面积统计（仅 control 刮擦臂用）
   var unlocked=false;
   var scratching=false;   // 修复: 之前未声明导致 pointerdown 抛 ReferenceError，擦除全失效
-  var downloadUnlocked=false;
 
   // 实验臂 + 分块状态
   var variant = { vid:0, v:EXP.VARIANTS[0] };
@@ -195,6 +190,16 @@
     singleIdx = IMAGES.findIndex(function(x){ return String(x.id) === String(_rawId); });
     if (singleIdx >= 0) singleItem = IMAGES[singleIdx];
   }
+
+  // ====== 广告奖励：「再刮 3 张」（2026-11-30 改版）======
+  // 背景：小程序 WebView 无下载/保存能力，旧奖励「解锁保存到相册」点了没反应（奖励无效）。
+  // 改为：看完激励视频 → 从后端取 3 张新的已审美图进入奖励队列，纯前端兑现，任何环境有效。
+  // 奖励图全部免广告可刮；刮完队列后再看广告补充下一批 3 张，形成 刮→广告→刮 循环。
+  var BONUS_N = 3;
+  var bonusQueue = [];     // 当前奖励批次 [{id,url,bonus:true}]
+  var bonusPos = 0;        // 当前展示到第几张
+  var cur = null;          // 当前展示项（bonus 模式下为奖励图；null=走原单图/轮播逻辑）
+  var curIsBonus = false;
 
   // 按 id 从后端动态取图（不在写死数组时使用）。后端 /mysql/query 已开启 CORS(*)
   function fetchBeautyUrl(id){
@@ -408,48 +413,45 @@
     hint.style.opacity='0';
     track('complete');
 
-    if (singleMode && !downloadUnlocked) {
-      // 单图模式：先看广告才能下载
-      doneSub.textContent = '擦开马赛克，看专属美图';
-      nextBtn.textContent = '▶ 观看广告，解锁保存';
+    if (singleMode) {
+      if (curIsBonus && bonusPos < bonusQueue.length - 1) {
+        doneSub.textContent = '奖励美图已解锁，还剩 ' + (bonusQueue.length - 1 - bonusPos) + ' 张';
+        nextBtn.textContent = '▶ 下一张奖励图（免广告）';
+      } else {
+        doneSub.textContent = '看广告，奖励 3 张新美图';
+        nextBtn.textContent = '▶ 观看广告，再刮 3 张';
+      }
       nextBtn.style.display = '';
-      downloadBtn.style.display = 'none';
-      saveTip.classList.remove('show');
-    } else if (singleMode && downloadUnlocked) {
-      // 广告看完：解锁下载
-      doneSub.textContent = '已解锁，保存这张美图吧';
-      nextBtn.style.display = 'none';
-      downloadBtn.style.display = '';
-      saveTip.classList.add('show');
     } else {
       // 轮播模式：看下一张
       doneSub.textContent = '这张美图专属于你';
       nextBtn.textContent = '▶ 看下一张（观看广告解锁）';
       nextBtn.style.display = '';
-      downloadBtn.style.display = 'none';
-      saveTip.classList.remove('show');
     }
     panel.classList.add('show');
   }
 
   function currentItem(){
-    // 单图模式优先用 singleItem（动态取图或命中写死数组），否则取轮播数组
+    if (cur) return cur;
     if (singleMode && singleItem) return singleItem;
     return IMAGES[idx];
   }
 
-  function load(i){
-    idx=i; unlocked=false; downloadUnlocked=false; bar.style.width='0%'; panel.classList.remove('show');
+  function load(i, item){
+    idx=i; unlocked=false; bar.style.width='0%'; panel.classList.remove('show');
     startLogged=false; halfLogged=false;
-    var item = currentItem();
-    if (_imgOverride) item = { id: item.id, url: _imgOverride };
-    variant = resolveVariant(item.id);
-    counter.textContent = singleMode ? '专属美图' : ((i+1)+'/'+IMAGES.length);
+    cur = item || null;
+    curIsBonus = !!(cur && cur.bonus);
+    if (curIsBonus) markBonusSeen(cur.id);
+    var it = currentItem();
+    if (_imgOverride) it = { id: it.id, url: _imgOverride };
+    variant = resolveVariant(it.id);
+    counter.textContent = curIsBonus ? ('奖励 ' + (bonusPos+1) + '/' + bonusQueue.length)
+                       : singleMode ? '专属美图' : ((i+1)+'/'+IMAGES.length);
     expTag.style.display=''; expTag.textContent = '实验臂: ' + variant.v.label;
     hint.style.opacity='1';
-    hint.textContent = (variant.v.mode==='scratch')
-      ? '↓ 手指擦开马赛克，看美女真容'
-      : '👆 点开方块，逐块揭秘真容';
+    hint.textContent = (curIsBonus ? '🎁 广告奖励美图 · ' : '') +
+      ((variant.v.mode==='scratch') ? '↓ 手指擦开马赛克，看美女真容' : '👆 点开方块，逐块揭秘真容');
     img=new Image();
     img.crossOrigin='anonymous';
     img.onload=function(){
@@ -460,9 +462,10 @@
     };
     img.onerror=function(){
       if (!singleMode && i+1<IMAGES.length){ load(i+1); }
+      else if (curIsBonus && bonusPos < bonusQueue.length-1){ bonusPos++; load(0, bonusQueue[bonusPos]); }
       else { loading.style.display='none'; alert('图片加载失败'); }
     };
-    img.src=item.url;
+    img.src=it.url;
   }
 
   var pendingNext = null;   // 看完广告后要跳到的图索引
@@ -472,16 +475,10 @@
     track('advance');
     if (typeof ks !== 'undefined' && ks.navigateTo) {
       if (singleMode) {
-        // 单图模式：广告用于解锁「保存」，回到同一张（兼容动态取图 id）
-        var singleId = singleItem ? singleItem.id : parseInt(_rawId, 10);
-        pendingNext = singleIdx;
-        var singlePageId = 'nanrenbao/beauty-scratch?id=' + singleId;
-        try {
-          localStorage.setItem('bs_pending_next', String(pendingNext));
-          localStorage.setItem('bs_current_idx', String(singleIdx >= 0 ? singleIdx : 0));
-        } catch(e){}
+        // 单图/奖励模式：广告用于解锁「再刮 3 张」；看完广告由 finishedAd 跳回并发奖励
+        var singleId = (singleItem && singleItem.id) || parseInt(_rawId, 10) || 0;
         ks.navigateTo({
-          url: "/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=" + encodeURIComponent(singlePageId)
+          url: "/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=" + encodeURIComponent('nanrenbao/beauty-scratch?id=' + singleId)
         });
       } else {
         pendingNext = (idx+1 < IMAGES.length) ? idx+1 : 0;
@@ -494,14 +491,9 @@
         });
       }
     } else {
-      // 浏览器/调试环境：无广告 SDK，直接解锁下载（MVP 兜底）
-      if (singleMode) {
-        downloadUnlocked = true;
-        downloadBtn.style.display = '';
-        saveTip.classList.add('show');
-        nextBtn.style.display = 'none';
-        doneSub.textContent = '已解锁，保存这张美图吧';
-      } else if(idx+1<IMAGES.length){ load(idx+1); } else { load(0); }
+      // 浏览器/调试环境：无广告 SDK，直接发放奖励（MVP 兜底）
+      if (singleMode) { grantBonus(); }
+      else if(idx+1<IMAGES.length){ load(idx+1); } else { load(0); }
     }
   }
 
@@ -510,19 +502,19 @@
   // 故用模块级 finishedAd（location.search.indexOf）判定，而不是 URLSearchParams.get。
   function handleAdReturn(){
     if (finishedAd) {
-      var nextIdx = null, curIdx = 0;
-      try {
-        nextIdx = parseInt(localStorage.getItem('bs_pending_next'), 10);
-        curIdx  = parseInt(localStorage.getItem('bs_current_idx'), 10);
-        localStorage.removeItem('bs_pending_next');
-        localStorage.removeItem('bs_current_idx');
-      } catch(e){}
       try { history.replaceState({}, document.title, location.pathname); } catch(e){}
       if (singleMode) {
-        // 单图：回到同一张并解锁下载（命中数组或动态取图均适用）
-        load(singleIdx >= 0 ? singleIdx : 0);
-        downloadUnlocked = true;
+        // 广告看完 → 奖励 3 张新美图（小程序 WebView 无法下载保存，旧「解锁保存」奖励无效）
+        reportAdReward();
+        grantBonus();
       } else {
+        var nextIdx = null, curIdx = 0;
+        try {
+          nextIdx = parseInt(localStorage.getItem('bs_pending_next'), 10);
+          curIdx  = parseInt(localStorage.getItem('bs_current_idx'), 10);
+          localStorage.removeItem('bs_pending_next');
+          localStorage.removeItem('bs_current_idx');
+        } catch(e){}
         var target = (!isNaN(nextIdx) && nextIdx>=0 && nextIdx<IMAGES.length) ? nextIdx
                    : (!isNaN(curIdx) && curIdx>=0 && curIdx<IMAGES.length) ? curIdx : 0;
         load(target);
@@ -532,19 +524,71 @@
     load(singleMode ? (singleIdx >= 0 ? singleIdx : 0) : 0);
   }
 
-  function doDownload(){
-    track('download');
-    var item = (singleMode && singleItem) ? singleItem : IMAGES[idx];
-    var u = item.url;
-    var a = document.createElement('a');
-    a.href = u;
-    a.download = 'nanrenbao_' + item.id + '.jpg';
-    a.target = '_blank';
-    document.body.appendChild(a);
-    try { a.click(); } catch(e){}
-    a.remove();
-    // 兜底：跨域 download 可能只打开新标签，提示用户长按/保存
-    setTimeout(function(){ try { window.open(u, '_blank'); } catch(e){} }, 400);
+  // ---- 广告奖励实现：后端取 3 张已审图，失败回退写死图库 ----
+  function seenIds(){
+    try { return (sessionStorage.getItem('bs_seen_ids') || '').split(',').filter(Boolean); }
+    catch(e){ return []; }
+  }
+  function markBonusSeen(id){
+    try {
+      var s = seenIds(); s.push(String(id));
+      if (s.length > 60) s = s.slice(-60);
+      sessionStorage.setItem('bs_seen_ids', s.join(','));
+    } catch(e){}
+  }
+  function fetchBonusList(excludeIds){
+    var ids = (excludeIds || []).map(function(x){ return parseInt(x, 10); })
+              .filter(function(x){ return !isNaN(x) && x > 0; });
+    var excl = ids.length ? (' AND id NOT IN (' + ids.join(',') + ')') : '';
+    var sql = "SELECT id, image_url FROM beauty_images WHERE deleted=0 AND review_status='approved'" + excl + " ORDER BY RAND() LIMIT " + BONUS_N;
+    return fetch('https://letmetry.cn/mysql/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sql: sql })
+    }).then(function(r){ return r.json(); }).then(function(arr){
+      var rows = Array.isArray(arr) ? arr : (arr && arr.data) || [];
+      return rows.map(function(x){ return { id: x.id, url: x.image_url, bonus: true }; })
+                 .filter(function(x){ return x.url; });
+    }).catch(function(){ return []; });
+  }
+  function fallbackBonusList(excludeIds){
+    var ex = {}; (excludeIds || []).forEach(function(x){ ex[String(x)] = 1; });
+    return IMAGES.filter(function(x){ return !ex[String(x.id)]; })
+                 .slice(0, BONUS_N)
+                 .map(function(x){ return { id: x.id, url: x.url, bonus: true }; });
+  }
+  function grantBonus(){
+    var exclude = seenIds();
+    var curId = (singleItem && singleItem.id) || parseInt(_rawId, 10);
+    if (curId) exclude.push(String(curId));
+    loading.style.display = '';
+    fetchBonusList(exclude).then(function(list){
+      if (!list.length) list = fallbackBonusList(exclude);
+      bonusQueue = list.slice(0, BONUS_N);
+      if (!bonusQueue.length){ loading.style.display = 'none'; load(singleIdx >= 0 ? singleIdx : 0); return; }
+      bonusPos = 0;
+      load(0, bonusQueue[0]);
+    });
+  }
+  // 按任务归因的服务端广告完成埋点（补「看下一张」无服务端数据的缺口），失败静默
+  function reportAdReward(){
+    var fromId = (singleItem && singleItem.id) || parseInt(_rawId, 10);
+    if (!fromId) return;
+    try {
+      fetch('https://letmetry.cn/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event: 'ad_reward',
+          appId: 'nanrenbao-scratch',
+          from_photo_id: Number(fromId),
+          source: 'beauty_scratch',
+          timestamp: Date.now(),
+          date: new Date().toISOString().split('T')[0]
+        }),
+        keepalive: true
+      }).catch(function(){});
+    } catch(e){}
   }
 
   cv.addEventListener('pointerdown',onDown);
@@ -552,8 +596,14 @@
   window.addEventListener('pointerup',onUp);
   window.addEventListener('pointercancel',onUp);
 
-  nextBtn.addEventListener('click',function(){ showAdForNext(); });
-  downloadBtn.addEventListener('click',function(){ doDownload(); });
+  nextBtn.addEventListener('click',function(){
+    if (singleMode && curIsBonus && bonusPos < bonusQueue.length - 1) {
+      bonusPos++;
+      load(0, bonusQueue[bonusPos]);
+      return;
+    }
+    showAdForNext();
+  });
   // 画廊入口埋点：刮刮乐→欣赏画廊 衍生漏斗（衡量导流入口转化，失败静默，不影响体验）。
   // 位置刻意放在 nextBtn（激励视频广告，收入主路径）之后做 ghost 次级按钮，避免蚕食广告点击。
   $('galleryBtn').addEventListener('click',function(){
@@ -613,11 +663,12 @@
       if (!url) { loading.style.display='none'; alert('未找到该美图，或尚未审核通过'); return; }
       singleItem = { id: parseInt(_rawId, 10), url: url };
       bumpViewCount(singleItem.id, singleItem.url);
+      markBonusSeen(singleItem.id);
       handleAdReturn();
     });
   } else {
     // 命中写死数组的单图深链同样计一次；轮播模式（无 id）不计数
-    if (singleMode && singleItem) bumpViewCount(singleItem.id, singleItem.url);
+    if (singleMode && singleItem) { bumpViewCount(singleItem.id, singleItem.url); markBonusSeen(singleItem.id); }
     handleAdReturn();
   }
 })();
