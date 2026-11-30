@@ -52,6 +52,12 @@
      */
     function getChannel() {
         var params = new URLSearchParams(window.location.search);
+        // 总线挂卡格式 ?channel=<语义id>&utm_source=ks：channel 优先于 utm_source，
+        // 否则 utm_source=ks 会把语义渠道覆盖成无意义的 "ks"（2026-11-30 家长爱线自修）。
+        var ch = params.get('channel');
+        if (ch) {
+            return ch;
+        }
         var utm = params.get('utm_source');
         if (utm) {
             return utm;
