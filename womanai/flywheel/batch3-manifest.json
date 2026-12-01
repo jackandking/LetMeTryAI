@@ -1,0 +1,92 @@
+[
+  {
+    "wid": "w14",
+    "dbid": 54,
+    "name": "李白",
+    "role": "唐·谪仙人",
+    "hook": "白衣狂歌",
+    "task_title": "帅哥李白白衣谪仙仗剑载酒54",
+    "slug": "lixbai"
+  },
+  {
+    "wid": "w15",
+    "dbid": 55,
+    "name": "阮籍",
+    "role": "魏·竹林狂士",
+    "hook": "青白眼长啸",
+    "task_title": "帅哥阮籍狂士青白眼穷途啸55",
+    "slug": "ruanji"
+  },
+  {
+    "wid": "w16",
+    "dbid": 56,
+    "name": "慕容冲",
+    "role": "十六国·鲜卑凤皇",
+    "hook": "异族金羽冠",
+    "task_title": "帅哥慕容冲鲜卑凤皇金羽冠56",
+    "slug": "murongchong"
+  },
+  {
+    "wid": "w17",
+    "dbid": 57,
+    "name": "甘宁",
+    "role": "东吴·锦帆贼",
+    "hook": "锦帆铃铛",
+    "task_title": "帅哥甘宁锦帆绮罗装57",
+    "slug": "ganning"
+  },
+  {
+    "wid": "w18",
+    "dbid": 58,
+    "name": "马超",
+    "role": "蜀汉·锦马超",
+    "hook": "西凉锦衣狮盔",
+    "task_title": "帅哥马超锦马超西凉狮盔58",
+    "slug": "machao"
+  },
+  {
+    "wid": "w19",
+    "dbid": 59,
+    "name": "诸葛亮",
+    "role": "蜀汉·卧龙",
+    "hook": "羽扇纶巾鹤氅",
+    "task_title": "帅哥诸葛亮卧龙纶巾鹤氅59",
+    "slug": "zhugeliang"
+  },
+  {
+    "wid": "w20",
+    "dbid": 60,
+    "name": "张良",
+    "role": "西汉·谋臣",
+    "hook": "貌如妇人好女",
+    "task_title": "帅哥张良羽冠道袍60",
+    "slug": "zhangliang"
+  },
+  {
+    "wid": "w21",
+    "dbid": 61,
+    "name": "荆轲",
+    "role": "战国·侠客",
+    "hook": "图穷匕见",
+    "task_title": "帅哥荆轲图穷匕见61",
+    "slug": "jingke"
+  },
+  {
+    "wid": "w22",
+    "dbid": 62,
+    "name": "邹忌",
+    "role": "战国齐·美男",
+    "hook": "城北徐公照镜",
+    "task_title": "帅哥邹忌照镜城北徐公62",
+    "slug": "zouji"
+  },
+  {
+    "wid": "w23",
+    "dbid": 63,
+    "name": "孙策",
+    "role": "东吴·小霸王",
+    "hook": "江东少年霸王",
+    "task_title": "帅哥孙策小霸王江东63",
+    "slug": "sunce"
+  }
+]
