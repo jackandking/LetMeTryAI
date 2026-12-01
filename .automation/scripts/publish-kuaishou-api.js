@@ -39,7 +39,7 @@ import { enforceKuaishouImageCoverage, formatGateError } from './ks-image-covera
 
 // ─── Config ───
 const PROFILE_ID = process.env.PROFILE_ID || 'nanrenbao';
-const SOURCE_TASK_ID = process.env.SOURCE_TASK_ID || PROFILE_SOURCE_TASKS[PROFILE_ID] || '165805';
+const SOURCE_TASK_ID = process.env.SOURCE_TASK_ID || PROFILE_SOURCE_TASKS[PROFILE_ID] || '1193832';
 const AUTH_FILE = resolveKuaishouAuthFile(import.meta.url);
 const BASE_URL = 'https://daren.kuaishou.com';
 const DELAY_MS = { min: 300, max: 800 };

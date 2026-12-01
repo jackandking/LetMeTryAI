@@ -56,7 +56,9 @@ export function resolveAuthFilePath(authFile = process.env.KUAISHOU_AUTH_FILE) {
 
 // ─── Brand configuration (shared across all publish scripts) ───
 export const PROFILE_SOURCE_TASKS = {
-    nanrenbao: '165805',
+    // 2026-11-30: 165805 已「待结束/停止接单」，recreate 页面弹「已删除的资源ID」阻断流程，
+    // 换成 11-27 批次仍在进行中的广告分成任务（1193832=美女镇江金山长江战船擂750）
+    nanrenbao: '1193832',
     'elder-love': '183044',
     'parent-tools': '186229',
     womanai: '188816'

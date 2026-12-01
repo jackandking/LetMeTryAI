@@ -224,3 +224,7 @@ __pycache__/
 .automation/scripts/ks_mp_login.mjs
 .automation/scripts/ks_mp_probe.mjs
 .automation/scripts/ks_mp_probe2.mjs
+
+# 浏览器会话缓存与生成中间产物（12-02 git 卫生规则）
+.playwright-cli/
+*.gen-*/

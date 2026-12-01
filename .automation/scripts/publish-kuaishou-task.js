@@ -20,9 +20,15 @@ import {
 import { enforceKuaishouImageCoverage, formatGateError } from './ks-image-coverage-gate.js';
 
 // Configuration
-const SOURCE_TASK_ID = process.env.SOURCE_TASK_ID || '165805'; // The ID of the template task to copy
-// Direct URL to recreate the task - bypasses the list view and menu clicks!
-const BASE_URL = `https://daren.kuaishou.com/distribution-plan-create/recreate/${SOURCE_TASK_ID}`;
+const SOURCE_TASK_ID = process.env.SOURCE_TASK_ID || '1193832'; // template task (2026-11-30: 165805 停止接单致 recreate 被平台阻断，换 11-27 批次进行中任务)
+// Mode 1 (default): recreate from template task — creates a NEW plan.
+// Mode 2 (KS_EDIT_PLAN_ID set): edit an EXISTING plan in place (e.g. a rejected
+// one) — same creation wizard at /edit/<planId>, pre-filled with old values.
+// Editing avoids plan accumulation and re-audit replaces the old entry.
+const KS_EDIT_PLAN_ID = process.env.KS_EDIT_PLAN_ID || '';
+const BASE_URL = KS_EDIT_PLAN_ID
+    ? `https://daren.kuaishou.com/distribution-plan-create/edit/${KS_EDIT_PLAN_ID}`
+    : `https://daren.kuaishou.com/distribution-plan-create/recreate/${SOURCE_TASK_ID}`;
 const AUTH_FILE = resolveAuthFilePath();
 
 // ─── Startup gate: refuse to run on a destroyed session ───
@@ -521,30 +527,78 @@ async function main() {
             }
         }
         
-        // 6. Cover Image (AI Generate) inside Dialog
-        console.log('🤖 Generating AI Cover Image...');
-        // Look for "AI Generate" inside dialog
-        const aiBtn = dialog.locator('button', { hasText: /AI.*生成|智能.*生成/ }).first();
-        if (await aiBtn.isVisible()) {
-            try {
-                 // Check if it's disabled via class (common in Vue/React apps)
-                 const isClassDisabled = await aiBtn.evaluate(btn => btn.classList.contains('is-disabled') || btn.disabled);
-                 if (isClassDisabled) {
-                     console.log('⚠️ AI Button still appears disabled. Skipping click to avoid error.');
-                 } else {
-                     await aiBtn.click({ timeout: 5000 });
-                     console.log('✅ Clicked "AI Generate" button.');
-                     
-                     // Wait for generation result
-                     // Extended wait to 15s as generation might take time
-                     console.log('Waiting 15s for AI generation...');
-                     await activePage.waitForTimeout(15000); 
-                 }
-            } catch(err) {
-                 console.log('❌ Failed to click AI button:', err.message);
+        // 6. Cover Image inside Dialog
+        // 2026-11-21: Kuaishou AI cover generation is BROKEN platform-side —
+        // generated covers point to kcdn.staging.kuaishou.com (staging CDN,
+        // unloadable in production) → audit rejects with "图裂无法加载".
+        // Fix path A (KS_COVER_FILE set): upload a local square jpg/png via the
+        // dialog's ks-upload__input — deterministic, bypasses AI entirely.
+        // Fix path B (default): AI generation + broken-image verification,
+        // retry ≤3 rounds, abort if still broken — never submit a broken cover.
+        const coverFile = process.env.KS_COVER_FILE || '';
+        if (coverFile && fs.existsSync(coverFile)) {
+            console.log(`📤 Uploading local cover: ${coverFile}`);
+            const fileInput = dialog.locator('input.ks-upload__input').first();
+            await fileInput.setInputFiles(coverFile);
+            // Wait up to 20s for the preview to actually decode
+            let uploadedOk = false;
+            for (let i = 0; i < 10; i++) {
+                await activePage.waitForTimeout(2000);
+                const st = await dialog.evaluate((dlg) => {
+                    const imgs = [...dlg.querySelectorAll('img')].filter(el => {
+                        const r = el.getBoundingClientRect();
+                        return r.width > 10 && r.height > 10;
+                    });
+                    if (!imgs.length) return { imgs: 0, broken: 0 };
+                    return { imgs: imgs.length, broken: imgs.filter(el => !el.complete || el.naturalWidth === 0).length };
+                }).catch(() => ({ imgs: -1, broken: -1 }));
+                console.log(`🖼️ upload preview check #${i + 1}: imgs=${st.imgs} broken=${st.broken}`);
+                if (st.imgs > 0 && st.broken === 0) { uploadedOk = true; break; }
             }
+            if (!uploadedOk) {
+                throw new Error('COVER_UPLOAD_BROKEN: 上传后封面预览仍未加载成功（疑似平台存储 CDN 故障），已中止（不提交）。');
+            }
+            console.log('✅ Uploaded cover verified OK.');
         } else {
-            console.log('⚠️ "AI Generate" button not found in dialog.');
+            console.log('🤖 Generating AI Cover Image (with broken-image verification)...');
+            const generateCoverWithVerification = async () => {
+                const aiBtn = dialog.locator('button', { hasText: /AI.*生成|智能.*生成/ }).first();
+                if (!(await aiBtn.isVisible())) {
+                    console.log('⚠️ "AI Generate" button not found in dialog.');
+                    return;
+                }
+                const isClassDisabled = await aiBtn.evaluate(btn => btn.classList.contains('is-disabled') || btn.disabled);
+                if (isClassDisabled) {
+                    console.log('⚠️ AI Button still appears disabled. Skipping click to avoid error.');
+                    return;
+                }
+                await aiBtn.click({ timeout: 5000 });
+                console.log('✅ Clicked "AI Generate" button. Waiting 15s...');
+                await activePage.waitForTimeout(15000);
+
+                // Verify: every visible <img> in the dialog must have decoded pixels.
+                const coverState = await dialog.evaluate((dlg) => {
+                    const imgs = [...dlg.querySelectorAll('img')].filter(i => {
+                        const r = i.getBoundingClientRect();
+                        return r.width > 10 && r.height > 10;
+                    });
+                    if (!imgs.length) return { imgs: 0, broken: 0 };
+                    return { imgs: imgs.length, broken: imgs.filter(i => !i.complete || i.naturalWidth === 0).length };
+                }).catch(() => ({ imgs: -1, broken: -1 }));
+                console.log(`🖼️ cover check: imgs=${coverState.imgs} broken=${coverState.broken}`);
+                return coverState;
+            };
+            let coverOk = false;
+            for (let round = 1; round <= 3; round++) {
+                const st = await generateCoverWithVerification();
+                if (st && st.imgs > 0 && st.broken === 0) { coverOk = true; break; }
+                if (st && st.imgs === 0) { coverOk = true; break; } // no preview img in this dialog shape — nothing to verify
+                console.log(`🔁 cover broken or undetermined (round ${round}/3) — regenerating...`);
+            }
+            if (!coverOk) {
+                throw new Error('COVER_BROKEN: AI 封面 3 次生成都未通过加载校验，已中止（不提交），请稍后重试或人工检查。');
+            }
+            console.log('✅ AI cover verified OK.');
         }
 
         // 7. In the Dialog: Confirm (确认)
@@ -565,18 +619,32 @@ async function main() {
 
         const confirmBtn = activePage.locator('.ks-dialog__footer button, .ks-dialog button', { hasText: /确认|确定/ }).last(); // Use last in case of multiple
         if (await confirmBtn.isVisible()) {
-             await confirmBtn.click();
-             console.log('✅ Confirmed resource dialog.');
-             
-             // IMPORTANT: Wait for dialog/overlay to disappear
-             console.log('Waiting for dialog to close...');
-             try {
-                await expect(dialog).toBeHidden({ timeout: 5000 });
-             } catch(e) {
-                // Manual wait if expect is not available (we didn't import expect)
-                await activePage.waitForTimeout(2000);
-                await activePage.locator('.ks-overlay').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+             // 2026-11-28: occasionally the first 确定 click doesn't register (resource
+             // dialog stays open, overlay keeps swallowing later clicks). Retry up to
+             // 3x, dumping form validation errors if it persists, then ABORT (never
+             // submit from a stuck dialog).
+             let dialogClosed = false;
+             for (let attempt = 1; attempt <= 3; attempt++) {
+                 await confirmBtn.click();
+                 console.log(`✅ Confirmed resource dialog (attempt ${attempt}).`);
+                 try {
+                     await dialog.waitFor({ state: 'hidden', timeout: 6000 });
+                     dialogClosed = true;
+                     break;
+                 } catch {
+                     const state = await dialog.evaluate((d) => ({
+                         text: (d.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 250),
+                         errors: [...d.querySelectorAll('.ks-form-item__error, .is-error')].map(e => (e.innerText || '').trim()).filter(Boolean).slice(0, 6),
+                     })).catch(() => ({}));
+                     console.log(`⏳ resource dialog still open after click ${attempt}: ${JSON.stringify(state)}`);
+                     await activePage.waitForTimeout(1200);
+                 }
              }
+             if (!dialogClosed) {
+                 throw new Error('RESOURCE_DIALOG_STUCK: 点击确定后资源对话框 3 次均未关闭，已中止（不提交）。');
+             }
+             console.log('Waiting for dialog to close...');
+             await activePage.locator('.ks-overlay').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
              await activePage.waitForTimeout(2000);
         } else {
              console.log('⚠️ Could not find Confirm button in dialog.');
