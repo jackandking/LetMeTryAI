@@ -190,6 +190,9 @@ var FALLBACK_BANK = {
 /* ========== 皮肤 / 身份 ========== */
 var SKINS={parent:"家长爱",woman:"女人宝",elder:"老人爱",man:"男人宝",museum:"博物馆"};
 var q=new URLSearchParams(location.search);
+/* 星火 target 只保留第一个 & 之前内容，多参数逃逸——故用复合参数 ?v=line_channel（下划线分隔） */
+var vcomp=q.get('v')||'';
+if(vcomp.indexOf('_')>0){var vp=vcomp.split('_');if(!q.get('line'))q.set('line',vp[0]);if(!q.get('channel'))q.set('channel',vp.slice(1).join('_'));}
 var skin=q.get('line')||''; if(!SKINS[skin]){try{skin=localStorage.getItem('es_skin')||'parent';}catch(e){skin='parent';}} if(!SKINS[skin])skin='parent';
 /* 完整题库优先，回退内置 */
 BANK = (typeof ALL_BANKS!=='undefined'&&ALL_BANKS&&ALL_BANKS[skin]&&ALL_BANKS[skin].questions&&ALL_BANKS[skin].questions.length)?ALL_BANKS[skin]:FALLBACK_BANK;
