@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>高情商小练习</title>
+<script>
+  var _hmt = _hmt || [];
+  (function() {
+    var hm = document.createElement("script");
+    hm.src = "https://hm.baidu.com/hm.js?4ec6d2ddfd5746ce248a74a75c1d4fba";
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(hm, s);
+  })();
+</script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-user-select:none;user-select:none;transition:background .3s}
+  .skin-man{--bg:#0d0d14;--g1:#ff5f8f;--g2:#ff9a5f;--ink:#fff;--ink2:rgba(255,255,255,.82);--card:#17121a;--chipbg:rgba(255,255,255,.14);--ok:#4ade80;--no:#f87171}
+  .skin-woman{--bg:#160d16;--g1:#ff7eb6;--g2:#c86bff;--ink:#fff;--ink2:rgba(255,255,255,.84);--card:#1c1220;--chipbg:rgba(255,255,255,.13);--ok:#4ade80;--no:#f87171}
+  .skin-elder{--bg:#f5f1e8;--g1:#c0392b;--g2:#d97706;--ink:#2b2119;--ink2:#5a4a3a;--card:#fffdf8;--chipbg:rgba(0,0,0,.06);--ok:#15803d;--no:#b91c1c}
+  .skin-parent{--bg:#0f1b1a;--g1:#2ec4a6;--g2:#f5a623;--ink:#fff;--ink2:rgba(255,255,255,.85);--card:#0e2420;--chipbg:rgba(255,255,255,.13);--ok:#4ade80;--no:#f87171}
+  .skin-museum{--bg:#0c1420;--g1:#c9a227;--g2:#e0c56a;--ink:#fff;--ink2:rgba(255,255,255,.82);--card:#101e2e;--chipbg:rgba(255,255,255,.12);--ok:#4ade80;--no:#f87171}
+
+  .wrap{max-width:520px;margin:0 auto;min-height:100vh;padding:0 20px calc(env(safe-area-inset-bottom) + 30px);position:relative}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 16px) 0 16px;font-size:15px;font-weight:500}
+  .badge{font-size:12px;background:var(--chipbg);padding:5px 12px;border-radius:16px;color:var(--ink2)}
+  .hero{padding:26px 0 10px}
+  .kicker{display:inline-block;font-size:11px;letter-spacing:2px;color:var(--g1);font-weight:600;margin-bottom:14px}
+  h1{font-size:29px;line-height:1.35;font-weight:700;letter-spacing:-.5px}
+  h1 em{font-style:normal;color:var(--g1)}
+  .sub{font-size:14px;color:var(--ink2);line-height:1.8;margin-top:14px}
+  .promise{margin-top:24px;padding:16px 17px;background:var(--card);border-radius:14px;border-left:3px solid var(--g1)}
+  .promise .p-t{font-size:13px;font-weight:600;margin-bottom:8px}
+  .promise .p-l{font-size:13px;color:var(--ink2);line-height:1.85}
+  .promise .p-l b{color:var(--ink);font-weight:600}
+
+  .btn{display:block;width:100%;padding:17px 0;border:none;border-radius:30px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--g1),var(--g2));cursor:pointer;margin-top:22px;transition:transform .12s}
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:var(--chipbg);color:var(--ink);font-weight:500}
+  .btn.small{padding:13px 0;font-size:14px;margin-top:12px}
+
+  .stage{display:none}
+  .stage.on{display:block}
+  .progress-row{display:flex;align-items:center;gap:12px;padding:6px 0 20px}
+  .progress{flex:1;height:5px;border-radius:3px;background:var(--chipbg);overflow:hidden}
+  .progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));transition:width .5s}
+  .pnum{font-size:12px;color:var(--ink2);white-space:nowrap}
+  .grouptag{font-size:11px;color:var(--g1);border:1px solid var(--g1);border-radius:12px;padding:2px 9px;white-space:nowrap}
+
+  .scene{background:var(--card);border-radius:16px;padding:20px 19px;margin-bottom:20px;border-top:3px solid var(--g1)}
+  .q-label{font-size:11px;letter-spacing:1px;color:var(--g1);font-weight:600;margin-bottom:11px}
+  .q-text{font-size:17px;line-height:1.75;font-weight:500}
+  .hint{font-size:12px;color:var(--ink2);margin:14px 0 4px;line-height:1.6}
+
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;gap:12px;align-items:flex-start;padding:15px 15px;border-radius:13px;background:var(--card);border:1.5px solid var(--chipbg);font-size:14px;line-height:1.6;cursor:pointer;transition:border-color .2s,background .2s}
+  .opt:hover{border-color:var(--g1)}
+  .opt .k{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--chipbg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--ink2);margin-top:1px}
+  .opt.picked{border-color:var(--g1);background:var(--chipbg)}
+  .opt.right{border-color:var(--ok);background:var(--chipbg)}
+  .opt.wrong{border-color:var(--no);opacity:.72}
+  .opt.locked{cursor:default}
+  .opt.locked:hover{border-color:var(--chipbg)}
+  .opt.right .k{background:var(--ok);color:#08130c}
+  .opt.wrong .k{background:var(--no);color:#180808}
+
+  .insight{display:none;margin-top:20px;border-radius:16px;background:var(--card);padding:20px 19px;border-left:3px solid var(--g2)}
+  .insight.on{display:block;animation:rise .35s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .insight .i-tag{font-size:11px;letter-spacing:1.5px;color:var(--g2);font-weight:600;margin-bottom:12px}
+  .insight .i-title{font-size:17px;font-weight:600;line-height:1.6;margin-bottom:12px}
+  .insight .i-body{font-size:14px;color:var(--ink2);line-height:1.9}
+  .insight .i-body b{color:var(--ink);font-weight:600}
+  .insight .i-src{font-size:11px;color:var(--ink2);opacity:.65;margin-top:16px;padding-top:12px;border-top:1px solid var(--chipbg);line-height:1.6}
+
+  .gate{padding:38px 0 10px;text-align:center}
+  .gate .g-icon{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));display:flex;align-items:center;justify-content:center;margin:8px auto 22px;font-size:25px;font-weight:700;color:#fff}
+  .gate h2{font-size:24px;line-height:1.4;font-weight:700}
+  .gate .g-sub{font-size:14px;color:var(--ink2);line-height:1.8;margin-top:14px}
+  .gate .g-count{font-size:13px;color:var(--g1);font-weight:600;margin-top:18px}
+
+  .done{padding:30px 0 10px;text-align:center}
+  .done .d-score{font-size:52px;font-weight:800;color:var(--g1);line-height:1.1}
+  .done .d-label{font-size:14px;color:var(--ink2);margin-top:8px}
+  .recap{margin-top:26px;text-align:left}
+  .recap-item{background:var(--card);border-radius:12px;padding:14px 15px;margin-bottom:10px;font-size:13px;line-height:1.7;color:var(--ink2)}
+  .recap-item b{color:var(--ink);font-weight:600;display:block;margin-bottom:3px;font-size:12px}
+  .debug{display:none;margin-top:24px;font-size:11px;color:var(--ink2);opacity:.6;word-break:break-all;line-height:1.6}
+</style>
+</head>
+<body class="skin-parent">
+<div class="wrap">
+
+<div class="topbar"><span id="topTitle">高情商小练习</span><span class="badge" id="topBadge">家长爱</span></div>
+
+<div class="stage on" id="s0">
+  <div class="hero">
+    <div class="kicker">3 分钟 · 5 个真实场景</div>
+    <h1>遇到那句话，<br>你本可以<em>说得更好</em></h1>
+    <div class="sub">每个场景都是生活里真会遇到的。选一个你会怎么说——答案不是考你情商高低，是帮你看清那些"以为做对了"的瞬间。</div>
+  </div>
+  <div class="promise">
+    <div class="p-t">先说清楚</div>
+    <div class="p-l"><b>前 3 题免费</b>，每题选完都给完整解析。<br>后面的场景看一段短广告继续，<b>想练多少练多少</b>。</div>
+  </div>
+  <button class="btn" id="bStart">开始第 1 组</button>
+  <button class="btn ghost small" id="bSwitch">换个身份练习</button>
+</div>
+
+<div class="stage" id="s1">
+  <div class="progress-row"><span class="grouptag" id="gTag">第 1 组</span><div class="progress"><i id="pBar"></i></div><span class="pnum" id="pNum">1/3</span></div>
+  <div class="scene"><div class="q-label">场景</div><div class="q-text" id="qText"></div></div>
+  <div class="hint">如果这是你，你会说哪一句？</div>
+  <div class="opts" id="qOpts"></div>
+  <div class="insight" id="insight">
+    <div class="i-tag">为什么</div>
+    <div class="i-title" id="iTitle"></div>
+    <div class="i-body" id="iBody"></div>
+    <div class="i-src" id="iSrc"></div>
+  </div>
+  <button class="btn" id="bNext" style="display:none">下一题</button>
+</div>
+
+<div class="stage" id="s2">
+  <div class="gate">
+    <div class="g-icon" id="gIcon">3</div>
+    <h2>这一组练完了</h2>
+    <div class="g-sub">刚那 3 个场景，有没有一个让你愣了一下？<br>后面是同一类场景的升级版，继续练会越来越顺手。</div>
+    <div class="g-count" id="gCount">已练 3 题 · 下一组 3 题</div>
+    <button class="btn" id="bAd">看一段广告，继续下一组</button>
+    <button class="btn ghost small" id="bStop">先到这里</button>
+  </div>
+</div>
+
+<div class="stage" id="s3">
+  <div class="done">
+    <div class="d-score" id="dScore">3</div>
+    <div class="d-label">答对题数</div>
+    <div class="recap" id="dRecap"></div>
+    <button class="btn" id="bAgain">再练一组</button>
+    <button class="btn ghost small" id="bFinish">退出</button>
+  </div>
+</div>
+
+<div class="debug" id="debug"></div>
+</div>
+
+<script src="question-bank/all-banks.js"></script>
+<script>
+/* ========== 题库：优先用五线完整题库，回退到内置家长线 6 题 ========== */
+var BANK = null;
+/* 内置兜底题库（家长线 6 题），完整题库加载失败时仍可体验 */
+var FALLBACK_BANK = {
+  line:"parent", lineName:"家长爱",
+  questions:[
+    {id:"P01",scene:"孩子在公园排队等秋千，被前面一个小孩插队，他整个人僵住两秒，接着尖叫着坐到地上踢人。旁边几个家长都看过来。你的第一反应是？",
+     options:["别哭了，很快就轮到你了","你怎么这么没耐性，一点小事就发脾气","蹲下来：等了这么久被插队，真的很气，对不对？","不理他，哭累了自己会停"],
+     answer:2,wrongTypes:["否定情绪型","说教批评型","无视冷处理型"],
+     explain:"前 3 个选项看着都在'处理问题'，其实共同点是：不让孩子有情绪。'别哭了'是否定，'没耐性'是批评，'不理他'是无视——Gottman 追踪发现，被这样对待的孩子，抗压力和自控力反而更差。正确答案先说出那个情绪（命名），再处理行为。不是不设限，是顺序反了：情绪没被接住，道理进不去。",
+     source:"Gottman 情绪教练五部曲（觉察→视为机会→倾听→命名情绪→设限共解）/ 香港保护儿童会情绪类型情境题"},
+    {id:"P02",scene:"孩子放学进门，书包还没放下就说：'老师不喜欢我。'你手里正忙着做饭。你会怎么接？",
+     options:["老师怎么会不喜欢你呢，别瞎想","肯定是你哪里做得不好，老师才不喜欢你","你一定很难过吧，能跟我说说今天发生了什么吗？","妈妈明天就去学校找老师谈谈"],
+     answer:2,wrongTypes:["否定感受型","归责孩子型","越俎代庖型"],
+     explain:"'别瞎想'是最高频的安慰，但它等于告诉孩子：你的感受是错的——下次他就不说了。'肯定是你不好'更狠，是二次伤害。'我明天去找老师'看似心疼，其实抢走了他自己表达和搞明白的机会。正确做法只有两步：先接纳情绪，再开放式提问。孩子要的不是你替他解决，是有人相信他说的。",
+     source:"Gottman 情绪教练法 / 非暴力沟通（观察与评判分离）"},
+    {id:"P03",scene:"孩子拿着卷子回家，90 分。你脱口而出：'怎么没考 100 分？'孩子当场就哭了。这句话的问题在哪？",
+     options:["没问题，实话实说才能进步","孩子太脆弱了，该练练抗压","你只盯着丢掉的 10 分，把'成就'说成了'亏欠'","应该说'下次争取考 100 分'"],
+     answer:2,wrongTypes:["合理化伤害型","归咎孩子型","换汤不换药型"],
+     explain:"90 分是事实，'怎么没考 100'是评判——它把孩子已经做到的部分一笔勾销，只留下没做到的。孩子听到的不是激励，是'我不够好'。选项 D 看着温和，本质还是同一句：focus 仍在丢掉的 10 分。这就是观察 vs 评判：你以为在激励，其实在没收成就感。",
+     source:"非暴力沟通（观察/感受/需要/请求）"},
+    {id:"P04",scene:"孩子把积木推倒了，大声说'我讨厌你！'脸涨得通红。周围亲戚都在看你怎么办。",
+     options:["你说什么？我这么爱你，你怎么能说讨厌我","不许这么说，马上跟妈妈道歉","你气成这样，一定是很想让我听见你说话，对吗？","算了，小孩子不懂事，别跟他一般见识"],
+     answer:2,wrongTypes:["情绪勒索型","强制道歉型","淡化否定型"],
+     explain:"孩子说'讨厌你'通常不是宣判关系，是情绪爆表时抓到的最狠的词。选项 A 把他的话当成对自己的否定，开始辩解（情绪勒索）；B 逼道歉=教他撒谎；D 一句'不懂事'抹掉了他真实的委屈。正确做法是把攻击翻译成需要：他气成这样，是想要你听见。翻译能力强的人，养出的孩子才敢说不。",
+     source:"Gottman 情绪教练法 / 情绪确认（validation）"},
+    {id:"P05",scene:"孩子在超市地上打滚要买糖，前面排着队，你感觉所有人都在看你。",
+     options:["再闹就什么都不买了，跟我回家","好好好，买买买，别丢人了","你想要那盒糖想得不得了，现在特别想拿到，对不对？我们可以说好，这周只能买一次","你看看别人家的孩子，怎么不像你这样"],
+     answer:2,wrongTypes:["威胁型","妥协型","比较羞辱型"],
+     explain:"打滚要东西，家长最容易在两个极端跳：硬威胁 or 软妥协。威胁教他'谁嗓门大谁赢'，妥协教他'闹就有用'，比较则让他恨那个'别人家的孩子'。正确答案是第三句：接纳情绪（想要）+ 给出明确边界（只能买一次）——温柔和坚定不是反义词，是同一件事的两面。",
+     source:"Gottman 情绪教练法第五步：设限并共同解决问题"},
+    {id:"P06",scene:"孩子考砸了，一进门就说'我太笨了，我什么都学不会'。",
+     options:["怎么会笨呢，你明明很聪明","一次考试而已，没什么大不了的","你这次没考好，心里很难受，是觉得自己让谁失望了吗？","谁教你的这些话，别乱说"],
+     answer:2,wrongTypes:["空洞夸奖型","淡化感受型","追责归因型"],
+     explain:"'你很聪明'是常见的安慰，但孩子正处在'我很笨'的情绪里，这句反驳会让他更确信没人懂他。'没什么大不了'是在替他定义感受。正确答案做了两件事：说中他的难受（没考好），再猜他的担心（怕让人失望）——把一句自我否定，翻译成了一个可以被说出来的具体害怕。",
+     source:"Gottman 情绪教练法 / 情绪确认（validation）"}
+  ]
+};
+
+/* ========== 皮肤 / 身份 ========== */
+var SKINS={parent:"家长爱",woman:"女人宝",elder:"老人爱",man:"男人宝",museum:"博物馆"};
+var q=new URLSearchParams(location.search);
+var skin=q.get('line')||''; if(!SKINS[skin]){try{skin=localStorage.getItem('es_skin')||'parent';}catch(e){skin='parent';}} if(!SKINS[skin])skin='parent';
+/* 完整题库优先，回退内置 */
+BANK = (typeof ALL_BANKS!=='undefined'&&ALL_BANKS&&ALL_BANKS[skin]&&ALL_BANKS[skin].questions&&ALL_BANKS[skin].questions.length)?ALL_BANKS[skin]:FALLBACK_BANK;
+var debug=q.get('debug')==='1';
+var GROUP=3;
+var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
+var finishedAd=location.search.indexOf('finishedAd=true')!==-1;
+var STATE_KEY='emotion_scene_state_'+skin;
+
+var st={idx:0,correct:0,answered:[],unlocked:0};
+function load(){try{var s=JSON.parse(localStorage.getItem(STATE_KEY)||'null');if(s&&s.answered){st=s;st.idx=Math.min(st.answered.length,BANK.questions.length);}}catch(e){}}
+function save(){try{localStorage.setItem(STATE_KEY,JSON.stringify(st));}catch(e){}}
+function track(a,v){try{if(typeof _hmt!=='undefined'&&_hmt.push)_hmt.push(['_trackEvent','scene_exp',a,skin+'_'+GROUP,v==null?1:v]);}catch(e){}}
+
+function $(id){return document.getElementById(id);}
+function show(n){['s0','s1','s2','s3'].forEach(function(x,i){$(x).classList.toggle('on',i===n);});window.scrollTo(0,0);}
+
+function renderQuestion(){
+  var item=BANK.questions[st.idx]; if(!item){finish();return;}
+  var group=Math.floor(st.idx/GROUP)+1;
+  $('gTag').textContent='第 '+group+' 组';
+  $('pNum').textContent=(st.idx%GROUP+1)+'/'+GROUP;
+  $('pBar').style.width=((st.idx%GROUP+1)/GROUP*100)+'%';
+  $('qText').textContent=item.scene;
+  $('qOpts').innerHTML=item.options.map(function(o,i){return "<div class='opt' data-i='"+i+"'><span class='k'>"+"ABCD".charAt(i)+"</span><span>"+o+"</span></div>";}).join('');
+  $('insight').classList.remove('on');
+  $('bNext').style.display='none';
+  Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(el){
+    el.onclick=function(){pick(parseInt(el.getAttribute('data-i'),10));};
+  });
+  track('scene_show',item.id);
+}
+function pick(i){
+  var item=BANK.questions[st.idx];
+  var right=(i===item.answer);
+  if(right)st.correct++;
+  st.answered.push({id:item.id,pick:i,right:right});
+  save();track('scene_pick',item.id+'_'+(right?'1':'0'));
+
+  Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(el){
+    var k=parseInt(el.getAttribute('data-i'),10);
+    el.classList.add('locked');
+    if(k===item.answer)el.classList.add('right');
+    else if(k===i)el.classList.add('wrong');
+  });
+  $('insight').classList.add('on');
+  $('iTitle').textContent=right?'选对了。但真正值钱的是下面这段。':'你选的那一句，正是大多数人会说的。';
+  $('iBody').innerHTML=item.explain;
+  $('iSrc').textContent='依据：'+item.source;
+  $('bNext').style.display='block';
+  $('bNext').textContent=(st.idx+1)%GROUP===0?(Math.floor(st.idx/GROUP)===0?'进入下一组':'看广告继续'):'下一题';
+  setTimeout(function(){$('insight').scrollIntoView({behavior:'smooth',block:'nearest'});},120);
+}
+function gate(){
+  show(2);
+  $('gCount').textContent='已练 '+st.answered.length+' 题 · 下一组 '+GROUP+' 题';
+  track('gate_show',st.answered.length);
+}
+function finish(){
+  show(3);
+  $('dScore').textContent=st.correct;
+  $('dLabel').textContent='共 '+st.answered.length+' 题';
+  $('dRecap').innerHTML=st.answered.map(function(a,i){
+    var it=BANK.questions[i];
+    return "<div class='recap-item'><b>"+(i+1)+". "+(a.right?'选对了':'大多数人会选错')+"</b>"+(it&&it.scene.slice(0,44)+'…')+'</div>';
+  }).join('');
+  track('finish',st.answered.length+'_'+st.correct);
+}
+function unlockNext(){st.unlocked++;save();track('ad_unlock',st.unlocked);}
+
+/* ========== 广告：快手 ks.navigateTo → finishedAd 返回；浏览器直接解锁 ========== */
+function watchAd(){
+  var state=JSON.stringify(st);
+  try{localStorage.setItem('es_pending',state);localStorage.setItem('es_skin',skin);}catch(e){}
+  track('ad_click',st.unlocked+1);
+  if(IS_KS){
+    try{ks.navigateTo({url:'/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=common/emotion-scene'});}catch(e){afterAd();}
+  }else{
+    var b=$('bAd');b.textContent='广告播放中…';b.disabled=true;
+    setTimeout(afterAd,1100);
+  }
+}
+function afterAd(){
+  try{history.replaceState({},document.title,location.pathname);}catch(e){}
+  unlockNext();
+  st.idx=Math.min(st.answered.length,BANK.questions.length);
+  save();
+  if(st.idx>=BANK.questions.length){finish();return;}
+  renderQuestion();show(1);
+}
+
+/* ========== 流程 ========== */
+load();
+document.body.className='skin-'+skin;
+$('topBadge').textContent=SKINS[skin];
+if(debug){$('debug').style.display='block';$('debug').textContent='line='+skin+' IS_KS='+IS_KS+' finishedAd='+finishedAd+' idx='+st.idx;}
+
+if(finishedAd){
+  try{var p=JSON.parse(localStorage.getItem('es_pending')||'null');if(p&&p.answered)st=p;}catch(e){}
+  afterAd();
+}else if(st.answered.length>0&&st.idx<BANK.questions.length){
+  show(0);
+}
+
+$('bStart').onclick=function(){track('start');renderQuestion();show(1);};
+$('bSwitch').onclick=function(){
+  var keys=Object.keys(SKINS),n=keys.indexOf(skin);
+  location.href=location.pathname+'?line='+keys[(n+1)%keys.length];
+};
+$('bNext').onclick=function(){
+  if((st.idx+1)%GROUP===0){gate();return;}
+  st.idx=Math.min(st.answered.length,BANK.questions.length);save();renderQuestion();
+};
+$('bAd').onclick=watchAd;
+$('bStop').onclick=finish;
+$('bAgain').onclick=function(){st={idx:0,correct:0,answered:[],unlocked:st.unlocked};save();renderQuestion();show(1);};
+$('bFinish').onclick=function(){try{window.history.back();}catch(e){}};
+</script>
+</body>
+</html>
