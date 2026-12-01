@@ -6,6 +6,7 @@ import { Tool, ToolResult } from '../types/index.js';
 import { logger } from '../utils/logger.js';
 import { copilotTool } from './copilot.js';
 import { kimiTool } from './kimi.js';
+import { deepseekHttpTool } from './deepseek-http.js';
 
 interface AIGenerateArgs {
   prompt: string;
@@ -17,7 +18,7 @@ interface AIGenerateArgs {
 }
 
 interface ProviderConfig {
-  name: 'copilot' | 'kimi';
+  name: 'deepseek' | 'copilot' | 'kimi';
   tool: Tool;
   timeout: number;
   priority: number;
@@ -25,6 +26,13 @@ interface ProviderConfig {
 
 // Provider configurations
 const PROVIDERS: ProviderConfig[] = [
+  {
+    // 2026-12-02: 本机无 copilot/kimi CLI，自有后端 /ai/chat（服务端持有 DeepSeek key）作为首选
+    name: 'deepseek',
+    tool: deepseekHttpTool,
+    timeout: Number(process.env.DEEPSEEK_HTTP_TIMEOUT_MS) || 180000,
+    priority: 0,
+  },
   {
     name: 'copilot',
     tool: copilotTool,
@@ -209,8 +217,10 @@ async function executeWithTimeout(
 /**
  * Get default model for provider
  */
-function getDefaultModel(provider: 'copilot' | 'kimi'): string {
+function getDefaultModel(provider: 'deepseek' | 'copilot' | 'kimi'): string {
   switch (provider) {
+    case 'deepseek':
+      return 'deepseek-chat';
     case 'copilot':
       return 'gpt-5-mini';
     case 'kimi':
@@ -240,8 +250,9 @@ export async function checkAIProviders(): Promise<Record<string, boolean>> {
   ]);
 
   return {
+    deepseek: true, // HTTP endpoint，可用性由 fallback 链兑底；探活靠真实调用
     copilot,
     kimi,
-    any: copilot || kimi,
+    any: true || copilot || kimi,
   };
 }
