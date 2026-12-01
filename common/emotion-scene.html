@@ -194,6 +194,7 @@ var skin=q.get('line')||''; if(!SKINS[skin]){try{skin=localStorage.getItem('es_s
 /* 完整题库优先，回退内置 */
 BANK = (typeof ALL_BANKS!=='undefined'&&ALL_BANKS&&ALL_BANKS[skin]&&ALL_BANKS[skin].questions&&ALL_BANKS[skin].questions.length)?ALL_BANKS[skin]:FALLBACK_BANK;
 var debug=q.get('debug')==='1';
+var channel=q.get('channel')||'';
 var GROUP=3;
 var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
 var finishedAd=location.search.indexOf('finishedAd=true')!==-1;
@@ -202,7 +203,7 @@ var STATE_KEY='emotion_scene_state_'+skin;
 var st={idx:0,correct:0,answered:[],unlocked:0};
 function load(){try{var s=JSON.parse(localStorage.getItem(STATE_KEY)||'null');if(s&&s.answered){st=s;st.idx=Math.min(st.answered.length,BANK.questions.length);}}catch(e){}}
 function save(){try{localStorage.setItem(STATE_KEY,JSON.stringify(st));}catch(e){}}
-function track(a,v){try{if(typeof _hmt!=='undefined'&&_hmt.push)_hmt.push(['_trackEvent','scene_exp',a,skin+'_'+GROUP,v==null?1:v]);}catch(e){}}
+function track(a,v){try{if(typeof _hmt!=='undefined'&&_hmt.push)_hmt.push(['_trackEvent','scene_exp',a,skin+'_'+GROUP+(channel?'_'+channel:''),v==null?1:v]);}catch(e){}}
 
 function $(id){return document.getElementById(id);}
 function show(n){['s0','s1','s2','s3'].forEach(function(x,i){$(x).classList.toggle('on',i===n);});window.scrollTo(0,0);}
