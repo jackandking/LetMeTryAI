@@ -1,0 +1,92 @@
+[
+  {
+    "wid": "w24",
+    "dbid": 64,
+    "name": "吕布",
+    "role": "东汉末·飞将",
+    "hook": "人中吕布猛男",
+    "task_title": "帅哥吕布人中飞将方天戟64",
+    "slug": "lubu"
+  },
+  {
+    "wid": "w25",
+    "dbid": 65,
+    "name": "项羽",
+    "role": "秦末·西楚霸王",
+    "hook": "力拔山兮猛男",
+    "task_title": "帅哥项羽霸王力拔山兮65",
+    "slug": "xiangyu"
+  },
+  {
+    "wid": "w26",
+    "dbid": 66,
+    "name": "子都",
+    "role": "春秋·郑国美男",
+    "hook": "孟子认证美男",
+    "task_title": "帅哥子都春秋郑国美男66",
+    "slug": "zidu"
+  },
+  {
+    "wid": "w27",
+    "dbid": 67,
+    "name": "卫青",
+    "role": "西汉·大将军",
+    "hook": "骑奴逆袭大将军",
+    "task_title": "帅哥卫青七战七捷大将军67",
+    "slug": "weiqing"
+  },
+  {
+    "wid": "w28",
+    "dbid": 68,
+    "name": "王羲之",
+    "role": "东晋·书圣",
+    "hook": "东床快婿",
+    "task_title": "帅哥王羲之东床快婿68",
+    "slug": "wangxizhi"
+  },
+  {
+    "wid": "w29",
+    "dbid": 69,
+    "name": "韩寿",
+    "role": "西晋·偷香",
+    "hook": "韩寿偷香窃玉",
+    "task_title": "帅哥韩寿偷香窃玉69",
+    "slug": "hanshou"
+  },
+  {
+    "wid": "w30",
+    "dbid": 70,
+    "name": "沈约",
+    "role": "南朝·沈郎",
+    "hook": "沈腰潘鬓禁欲",
+    "task_title": "帅哥沈约沈腰潘鬓70",
+    "slug": "shenxue"
+  },
+  {
+    "wid": "w31",
+    "dbid": 71,
+    "name": "司马相如",
+    "role": "西汉·琴挑",
+    "hook": "琴挑文君夜奔",
+    "task_title": "帅哥司马相如琴挑文君71",
+    "slug": "siamaxiangru"
+  },
+  {
+    "wid": "w32",
+    "dbid": 72,
+    "name": "杜牧",
+    "role": "唐·扬州梦",
+    "hook": "青楼风流才子",
+    "task_title": "帅哥杜牧扬州风流才子72",
+    "slug": "dumu"
+  },
+  {
+    "wid": "w33",
+    "dbid": 73,
+    "name": "唐寅",
+    "role": "明·风流才子",
+    "hook": "桃花庵主",
+    "task_title": "帅哥唐寅桃花庵风流才子73",
+    "slug": "tangyin"
+  }
+]
