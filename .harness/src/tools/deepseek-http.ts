@@ -18,7 +18,13 @@ export function extractJsonFromContent(content: string): unknown {
   const jsonMatch =
     content.match(/```json\s*([\s\S]*?)```/) ||
     content.match(/```\s*([\s\S]*?)```/);
-  const raw = jsonMatch ? jsonMatch[1].trim() : content.trim();
+  let raw = jsonMatch ? jsonMatch[1].trim() : content.trim();
+  // 贪心提取最外层大括号：容忍 JSON 前后的说明文字（DeepSeek 常见行为）
+  if (!jsonMatch && raw.startsWith('{') === false) {
+    const first = raw.indexOf('{');
+    const last = raw.lastIndexOf('}');
+    if (first !== -1 && last > first) raw = raw.slice(first, last + 1);
+  }
   try {
     return JSON.parse(raw);
   } catch {
