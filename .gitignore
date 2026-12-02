@@ -209,6 +209,9 @@ nanrenbao/flywheel/batch-*/
 nanrenbao/flywheel/*contact-sheet*.png
 nanrenbao/flywheel/A_hyperrealistic*.png
 nanrenbao/flywheel/daily-run-marker.json
+elder-love/flywheel/images/
+womanai/flywheel/images/
+womanai/flywheel/batch*-publish-results.json
 
 # Agent-local runtime state and temp probes (never commit)
 .workbuddy/
