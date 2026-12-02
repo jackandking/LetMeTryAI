@@ -255,6 +255,16 @@
                     <li>宁缺毋滥，本本值得反复读</li>
                 </ul>
             </div>
+            <div class="activity-card" onclick="openEmotionScene()" style="cursor:pointer;" data-pl-event="tool_open" data-pl-tool="emotion-scene">
+                <span class="category">亲子沟通</span>
+                <h3>🧠 高情商家长测试</h3>
+                <div style="width:100%;height:160px;background:linear-gradient(135deg,#ff6b6b,#f06595);border-radius:10px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;font-size:4em;">🧠</div>
+                <ul>
+                    <li>20 个真实带娃场景选择题</li>
+                    <li>选完揭晓高情商回应+解析</li>
+                    <li>头 3 题免费，看看你能答对几题</li>
+                </ul>
+            </div>
             <div class="activity-card">
                 <span class="category">户外运动</span>
                 <h3>运动健身类</h3>
@@ -493,6 +503,15 @@
             }
         }
 
+        function openEmotionScene() {
+            if (typeof ks !== 'undefined' && ks.navigateTo) {
+                ks.navigateTo({
+                    url: '/pages/rewardedWebview/rewardedWebview?target=common/emotion-scene?v=parent_hub&showAd=true'
+                });
+            } else {
+                window.location.href = '/common/emotion-scene?v=parent_hub';
+            }
+        }
         function openChildTravelMap() {
             if (typeof ks !== 'undefined' && ks.navigateTo) {
                 ks.navigateTo({
