@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="baidu_union_verify" content="a474889f17de23d877149d511beb790d">
+    <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
+    <script>
+        var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "https://hm.baidu.com/hm.js?4ec6d2ddfd5746ce248a74a75c1d4fba";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+    <title>你在南方穿短袖，我在北方裹棉袄，这天气你咋应对？</title>
+    <script src="../util.js"></script>
+    <script src="app.js?v=2"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1 id="pageTitle">你在南方穿短袖，我在北方裹棉袄，这天气你咋应对？</h1>
+        </header>
+
+        <main>
+            <form id="questionnaire">
+                <div class="question" id="questionArea">
+                    <p id="questionText" class="question-text">你在南方穿短袖，我在北方裹棉袄，这天气你咋应对？</p>
+                    <div class="options-grid" id="optionsContainer">
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="layer-up-down">
+                            <div class="card-image">
+                                <img src="images/layer-up-down.svg" alt="老人出门带外套随时增减衣物" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">多穿一件随时增减</h3>
+                                <p class="option-desc">出门多带件外套，热了脱冷了穿</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="hot-soup-warm">
+                            <div class="card-image">
+                                <img src="images/hot-soup-warm.svg" alt="一碗热汤暖身暖胃" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">喝热汤暖身子</h3>
+                                <p class="option-desc">天冷就煲锅热汤，喝完全身暖和</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="warm-home-items">
+                            <div class="card-image">
+                                <img src="images/warm-home-items.svg" alt="家中备好热水袋厚袜子等保暖用品" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">家里备好保暖小物</h3>
+                                <p class="option-desc">热水袋、厚袜子、暖手宝都备齐</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="check-weather-go">
+                            <div class="card-image">
+                                <img src="images/check-weather-go.svg" alt="老人出门前查看天气预报" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">看天出门不硬扛</h3>
+                                <p class="option-desc">出门前先看天气预报，刮风下雨就改天</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+
+            <div class="result" id="result">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>正在获取最新数据...</p>
+                </div>
+            </div>
+
+            <button class="show-result-btn" id="showResultBtn" onclick="showAd()" style="display:none;">
+                <span>查看结果</span>
+            </button>
+        </main>
+
+        <footer class="page-footer">
+            <div class="more" id="more">
+                <a target="_blank" onclick="jumpToIndex()">返回主页查看更多</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('debug') === 'true') {
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/vconsole@3.15.1/dist/vconsole.min.js';
+                script.onload = function() {
+                    if (window.VConsole) new window.VConsole();
+                };
+                document.head.appendChild(script);
+            }
+        })();
+    </script>
+<div style="text-align:center;font-size:12px;color:#999;padding:8px 0 16px;"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#999;text-decoration:none;">京ICP备2024092319号-1</a></div>
+</body>
+</html>
