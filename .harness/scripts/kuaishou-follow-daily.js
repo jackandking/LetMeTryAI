@@ -2,6 +2,9 @@ import { spawn } from 'child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { chromium } from 'playwright';
+import smtpMail from './lib/smtp-mail.cjs';
+
+const { sendViaVault } = smtpMail;
 
 import { resolveKuaishouAuthFile, readAuthStateFile, hasLoggedInKuaishouAuth, assertAuthValid } from './kuaishou-follow-auth.js';
 import { buildPastDayRange, fetchOfficialPastDayData, formatDateInTimeZone, writeExportFile } from './kuaishou-follow-api.js';
@@ -582,29 +585,20 @@ export async function sendDailyFollowReport({
     writeJsonFile(summaryFile, report.summary);
     writeFileSync(bodyFile, report.body, 'utf-8');
 
-    await new Promise((resolve, reject) => {
-        const child = spawn('python3', [
-            join(repoRoot, '.harness', 'scripts', 'send-kuaishou-follow-report.py'),
-            report.subject,
-            recipient,
-            bodyFile,
-            summaryFile
-        ], {
-            stdio: ['ignore', 'pipe', 'pipe']
+    // 直发 SMTP（凭据运行时从 Vault 取），不依赖本机 postfix/sendmail。
+    // 发信失败不阻断关注任务：报告文件已落盘，且不写 sentAt，下一轮可重试。
+    try {
+        const sent = await sendViaVault({
+            to: recipient,
+            subject: report.subject,
+            text: report.body,
+            fromName: '快手关注助手'
         });
-        let stderr = '';
-        child.stderr.on('data', chunk => {
-            stderr += String(chunk);
-        });
-        child.on('exit', code => {
-            if (code === 0) {
-                resolve(null);
-                return;
-            }
-            reject(new Error(stderr.trim() || `send report exited with code ${code}`));
-        });
-        child.on('error', reject);
-    });
+        console.log(`Follow report emailed via ${sent.host} to ${recipient}`);
+    } catch (error) {
+        console.error(`Follow report email failed; report saved at ${bodyFile}: ${error.message}`);
+        return { ...report, toEmail: recipient, emailError: error.message };
+    }
 
     const sentReport = {
         sentAt: new Date().toISOString(),
