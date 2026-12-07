@@ -84,6 +84,23 @@ async function main() {
     try { ingestSetCookies(await resp.headerValues('set-cookie'), resp.url()); } catch (_) {}
   });
 
+  // 切到「扫码登录」tab：必须只匹配叶子节点。快手登录页有父容器 textContent 也含"扫码登录"，
+  // 用 find() 会命中父容器导致点击无效（页面停在密码表单、二维码永不出现）。
+  async function ensureQrTab() {
+    const clicked = await page.evaluate(() => {
+      const els = [...document.querySelectorAll('*')]
+        .filter(e => e.children.length === 0 && (e.textContent || '').trim() === '扫码登录');
+      if (els.length) { els[0].click(); return true; }
+      return false;
+    }).catch(() => false);
+    if (clicked) await page.waitForTimeout(800);
+    // 确认二维码元素真的出现了（img[src^=data:image] 或 canvas）
+    const hasQr = await page.evaluate(() =>
+      !!document.querySelector('img[src^="data:image"]') || !!document.querySelector('canvas')
+    ).catch(() => false);
+    return hasQr;
+  }
+
   // live QR server — on EVERY request, ensure the page shows a FRESH QR, then screenshot
   const server = http.createServer(async (req, res) => {
     const url = (req.url || '/').split('?')[0];
@@ -95,11 +112,8 @@ async function main() {
       try {
         await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
         await page.waitForTimeout(2200);
-        await page.evaluate(() => {
-          const t = [...document.querySelectorAll('*')].find(e => e.textContent && e.textContent.trim() === '扫码登录');
-          if (t) t.click();
-        }).catch(() => {});
-        await page.waitForTimeout(1200);
+        const qrOk = await ensureQrTab();
+        if (!qrOk) log('  ⚠️ /new: 未切出二维码元素', '\x1b[33m');
         await shotQr();
         res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
         res.end(fs.readFileSync(QR_FILE));
@@ -123,11 +137,7 @@ async function main() {
         if (st.expired || !st.onLogin) {
           await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
           await page.waitForTimeout(2200);
-          await page.evaluate(() => {
-            const t = [...document.querySelectorAll('*')].find(e => e.textContent && e.textContent.trim() === '扫码登录');
-            if (t) t.click();
-          }).catch(() => {});
-          await page.waitForTimeout(1200);
+          await ensureQrTab();
         }
         await shotQr();
         res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
@@ -152,22 +162,17 @@ async function main() {
   // go to passport login page
   await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(e => log('goto warn: ' + e.message, '\x1b[33m'));
   await page.waitForTimeout(2500);
-  // ensure scan tab (default on passport page is usually QR)
-  await page.evaluate(() => {
-    const t = [...document.querySelectorAll('*')].find(e => e.textContent && e.textContent.trim() === '扫码登录');
-    if (t) t.click();
-  }).catch(() => {});
-  await page.waitForTimeout(1500);
+  // ensure scan tab（必须用叶子节点匹配，父容器命中会导致点击无效）
+  const bootQrOk = await ensureQrTab();
+  log(`  ${bootQrOk ? '✅ 二维码已就绪' : '⚠️ 未检测到二维码元素'}`, bootQrOk ? '\x1b[32m' : '\x1b[33m');
   await page.screenshot({ path: QR_FILE }).catch(() => {});
 
   const deadline = Date.now() + TIMEOUT_MS;
-  let lastUrl = '';
   let loggedIn = false;
-  let lastNav = Date.now();
   // helper: screenshot ONLY the QR element (tight, large, easy to scan from album)
   async function shotQr() {
     const box = await page.evaluate(() => {
-      const el = document.querySelector('img[src^="data:image/png"]') || document.querySelector('canvas');
+      const el = document.querySelector('img[src^="data:image"]') || document.querySelector('canvas');
       if (!el) return null;
       const r = el.getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, height: r.height };
@@ -186,20 +191,9 @@ async function main() {
     const hasWebSession = currentCookies.some(c => c.name === 'kuaishou.server.webday7_st')
       && currentCookies.some(c => c.name === 'passToken');
     if (hasWebSession) { log('  ✅ 检测到 web 作用域登录 cookie（passToken + webday7_st）', '\x1b[32m'); loggedIn = true; break; }
-    // Proactively re-enter the passport login page every 50s to mint a BRAND-NEW
-    // QR token (passport tokens expire server-side in ~2 min, so stay well ahead).
-    if (Date.now() - lastNav > 50 * 1000) {
-      log('  🔄 重新进入登录页刷新二维码 token...', '\x1b[35m');
-      await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
-      await page.waitForTimeout(2200);
-      await page.evaluate(() => {
-        const t = [...document.querySelectorAll('*')].find(e => e.textContent && e.textContent.trim() === '扫码登录');
-        if (t) t.click();
-      }).catch(() => {});
-      await page.waitForTimeout(1200);
-      lastNav = Date.now();
-    }
-
+    // 不要再强制 page.goto 重进登录页：快手页面自己每 ~2min 轮换二维码 token，
+    // 强行重载会掐断「扫码后服务器确认→重定向落地写 cookie」的窗口，导致 passToken 永远写不进来。
+    // 过期刷码交给 /qr.png 路由按需处理（仅检测到页面显示已过期时才重进），且仅影响取图请求。
     if (new URL(url).hostname === TARGET_HOST && currentCookies.some(c => c.name === 'passToken')) { loggedIn = true; break; }
   }
 
