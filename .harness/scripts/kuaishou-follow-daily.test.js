@@ -202,3 +202,48 @@ test('createFollowRecord carries actorId with default fallback', async () => {
     assert.equal(museum.actorId, 'museum');
     assert.equal(fallback.actorId, 'default');
 });
+
+test('planHourlyExecution filters queue by profileId when provided', () => {
+    const mk = (profileId, key) => ({
+        queueKey: key, profileId, authorOpenId: key, authorName: key,
+        videoUrl: `https://www.kuaishou.com/short-video/${key}`,
+        attemptCount: 0, deferUntil: '', createdAt: '2026-12-08T00:00:00.000Z'
+    });
+    const queue = [
+        mk('nanrenbao', 'aaa'),
+        mk('museum', 'bbb'),
+        mk('museum', 'ccc'),
+        mk('womanai', 'ddd')
+    ];
+    const all = planHourlyExecution({ queue, history: [], dateKey: '2026-12-08', batchSize: 10 });
+    assert.equal(all.selected.length, 4); // 未指定 profile = 原行为
+
+    const scoped = planHourlyExecution({
+        queue, history: [], dateKey: '2026-12-08', batchSize: 10, profileId: 'museum'
+    });
+    assert.equal(scoped.selected.length, 2);
+    assert.ok(scoped.selected.every(c => c.profileId === 'museum'));
+});
+
+test('planHourlyExecution isolates daily quota by actorId', () => {
+    const mk = (key) => ({
+        queueKey: key, profileId: 'museum', authorOpenId: key, authorName: key,
+        videoUrl: `https://www.kuaishou.com/short-video/${key}`,
+        attemptCount: 0, deferUntil: '', createdAt: '2026-12-08T00:00:00.000Z'
+    });
+    const queue = [mk('aaa'), mk('bbb')];
+    // default 已用满 100，但 museum 无记录
+    const history = [{ status: 'followed', processedAt: '2026-12-08T01:00:00.000Z', actorId: 'default' }];
+    const museumPlan = planHourlyExecution({
+        queue, history, dateKey: '2026-12-08', batchSize: 10,
+        dailyCap: 1, profileId: 'museum', actorId: 'museum'
+    });
+    assert.equal(museumPlan.selected.length, 1, 'museum 不应继承 default 的额度占用');
+
+    const museumHistory = [{ status: 'followed', processedAt: '2026-12-08T01:00:00.000Z', actorId: 'museum' }];
+    const capped = planHourlyExecution({
+        queue, history: museumHistory, dateKey: '2026-12-08', batchSize: 10,
+        dailyCap: 1, profileId: 'museum', actorId: 'museum'
+    });
+    assert.equal(capped.stopReason, 'daily-cap-reached', 'museum 自己的额度应生效');
+});

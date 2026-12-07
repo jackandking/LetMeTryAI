@@ -422,9 +422,22 @@ export function planHourlyExecution({
     dateKey = '',
     batchSize = DEFAULT_HOURLY_BATCH_SIZE,
     dailyCap = DEFAULT_DAILY_FOLLOW_CAP,
+    profileId = '',
+    actorId = 'default',
     now = new Date()
 } = {}) {
-    const quotaUsed = computeDailyQuotaUsage(history, dateKey);
+    // F1 双 actor / 多候选源：同一队列混装多条 profile，worker 只处理自己那条。
+    // 未指定 profileId 时保持原行为（不筛选），保证老 cron 向后兼容。
+    const wantedProfile = String(profileId || '').trim();
+    const scopedQueue = wantedProfile
+        ? queue.filter(candidate => String(candidate.profileId || '').trim() === wantedProfile)
+        : queue;
+
+    // 额度按 actor 隔离：museum 新号不占用 default（试试看）的历史额度。
+    const quotaUsed = computeDailyQuotaUsage(
+        actorId === 'default' ? history : history.filter(r => String(r.actorId || 'default') === actorId),
+        dateKey
+    );
     const remainingCap = Math.max(0, Number(dailyCap || DEFAULT_DAILY_FOLLOW_CAP) - quotaUsed);
     if (remainingCap <= 0) {
         return {
@@ -435,7 +448,7 @@ export function planHourlyExecution({
         };
     }
 
-    const selected = buildRoundRobinBatch(queue, {
+    const selected = buildRoundRobinBatch(scopedQueue, {
         limit: Math.min(Number(batchSize || DEFAULT_HOURLY_BATCH_SIZE), remainingCap),
         now
     });
@@ -564,13 +577,18 @@ export async function runDailyIngestion({
     return ingestionSummary;
 }
 
-function deferEntireQueue(queue, deferUntil, now, reason) {
-    return (Array.isArray(queue) ? queue : []).map(candidate => ({
-        ...candidate,
-        deferUntil,
-        updatedAt: now,
-        lastError: reason || candidate.lastError || ''
-    }));
+function deferEntireQueue(queue, deferUntil, now, reason, profileId = '') {
+    const wanted = String(profileId || '').trim();
+    return (Array.isArray(queue) ? queue : []).map(candidate => {
+        // F1 双 actor：额度满时只推迟自己那条 profile，不连累另一 actor 的候选。
+        if (wanted && String(candidate.profileId || '').trim() !== wanted) return candidate;
+        return {
+            ...candidate,
+            deferUntil,
+            updatedAt: now,
+            lastError: reason || candidate.lastError || ''
+        };
+    });
 }
 
 export async function sendDailyFollowReport({
@@ -639,6 +657,7 @@ export async function runHourlyFollowWorker({
     now = new Date(),
     headless = true,
     actorId = String(env.KUAISHOU_FOLLOW_ACTOR || 'default').trim() || 'default',
+    profileId = String(env.KUAISHOU_FOLLOW_PROFILE || '').trim(),
     batchSize = Number(env.KUAISHOU_FOLLOW_BATCH_SIZE || DEFAULT_HOURLY_BATCH_SIZE),
     dailyCap = Number(env.KUAISHOU_FOLLOW_DAILY_CAP || DEFAULT_DAILY_FOLLOW_CAP),
     minFollowIntervalMs = Number(env.KUAISHOU_FOLLOW_MIN_INTERVAL_MS || DEFAULT_MIN_FOLLOW_INTERVAL_MS),
@@ -662,12 +681,14 @@ export async function runHourlyFollowWorker({
         dateKey: runDateKey,
         batchSize,
         dailyCap,
+        profileId,
+        actorId,
         now
     });
     let stopReason = executionPlan.stopReason;
 
     if (stopReason === 'daily-cap-reached') {
-        queue = deferEntireQueue(queue, buildNextDayResumeAt(now, DEFAULT_REPORT_HOUR), new Date().toISOString(), stopReason);
+        queue = deferEntireQueue(queue, buildNextDayResumeAt(now, DEFAULT_REPORT_HOUR), new Date().toISOString(), stopReason, profileId);
         savePendingQueue(paths.queueFile, queue);
         const dayState = appendHourlyRunState(paths.dailyRunsDir, runDateKey, {
             startedAt,
@@ -727,7 +748,7 @@ export async function runHourlyFollowWorker({
 
             if (result.status === 'rate-limited') {
                 const deferUntil = buildNextDayResumeAt(now, DEFAULT_REPORT_HOUR);
-                queue = deferEntireQueue(queue, deferUntil, new Date().toISOString(), result.reason);
+                queue = deferEntireQueue(queue, deferUntil, new Date().toISOString(), result.reason, profileId);
                 queue = updateQueuedCandidate(queue, candidate.queueKey, {
                     attemptCount: Number(candidate.attemptCount || 0) + 1,
                     lastAttemptAt: new Date().toISOString(),
@@ -740,7 +761,7 @@ export async function runHourlyFollowWorker({
 
             if (result.reason === 'not-logged-in' || result.reason === 'page-render-failed') {
                 const deferUntil = buildNextDayResumeAt(now, DEFAULT_REPORT_HOUR);
-                queue = deferEntireQueue(queue, deferUntil, new Date().toISOString(), 'auth-expired');
+                queue = deferEntireQueue(queue, deferUntil, new Date().toISOString(), 'auth-expired', profileId);
                 stopReason = 'auth-expired';
 
                 sendAuthAlert(repoRoot, env,
