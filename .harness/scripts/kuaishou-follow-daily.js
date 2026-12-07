@@ -108,7 +108,7 @@ function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function detectPageCondition(text, url = '') {
+export function detectPageCondition(text, url = '') {
     const bodyText = String(text || '');
     const urlStr = String(url || '');
 
@@ -138,9 +138,31 @@ function detectPageCondition(text, url = '') {
     return '';
 }
 
-async function getPageBodyText(page) {
+export async function getPageBodyText(page) {
     try {
-        return await page.locator('body').innerText({ timeout: 5000 });
+        const mainText = await page.locator('body').innerText({ timeout: 5000 });
+        // 快手滑块验证码渲染在跨域 iframe（captcha-gray.zt.kuaishou.com），
+        // body.innerText() 读不到 → RATE_LIMIT_KEYWORDS 的「安全验证」永不命中，
+        // 12-08 实证被误判为 follow-button-not-found 并空转重试 30+ 次。
+        // 并入 captcha frame 文本；读不到时以 URL 命中作为风控信号。
+        const captchaFrames = page.frames().filter(frame => {
+            try { return /captcha/i.test(frame.url()); } catch { return false; }
+        });
+        const parts = [mainText];
+        for (const frame of captchaFrames.slice(0, 3)) {
+            // URL 命中即风控信号，与 iframe 文案语言无关（实测快手验证码在中/英间切换）。
+            parts.push('安全验证');
+            let frameText = '';
+            try {
+                frameText = await frame.locator('body').innerText({ timeout: 2000 });
+            } catch {
+                frameText = '';
+            }
+            if (frameText) {
+                parts.push(frameText);
+            }
+        }
+        return parts.filter(Boolean).join('\n');
     } catch {
         return '';
     }
