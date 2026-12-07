@@ -11,7 +11,13 @@ import {
     ensureFollowRuntime,
     savePendingQueue
 } from './kuaishou-follow-workflow.js';
-import { planHourlyExecution, runDailyIngestion, runHourlyFollowWorker } from './kuaishou-follow-daily.js';
+import {
+    detectPageCondition,
+    getPageBodyText,
+    planHourlyExecution,
+    runDailyIngestion,
+    runHourlyFollowWorker
+} from './kuaishou-follow-daily.js';
 
 test('planHourlyExecution stops immediately when daily cap is exhausted', () => {
     const history = [
@@ -145,4 +151,46 @@ test('runHourlyFollowWorker sends a report after queue-empty runs', async () => 
     } finally {
         rmSync(tempRoot, { recursive: true, force: true });
     }
+});
+
+test('getPageBodyText includes captcha iframe text so rate-limit keywords can match', async () => {
+    const mainFrame = {
+        locator: () => ({ innerText: async () => '视频正文' })
+    };
+    const captchaFrame = {
+        url: () => 'https://captcha-gray.zt.kuaishou.com/iframe/index.html?captchaSession=xxx',
+        locator: () => ({ innerText: async () => '请完成安全验证 向右拖动滑块填充拼图' })
+    };
+    const page = {
+        locator: () => ({ innerText: async () => '视频正文' }),
+        frames: () => [mainFrame, captchaFrame]
+    };
+
+    const text = await getPageBodyText(page);
+    assert.match(text, /请完成安全验证/);
+    assert.equal(detectPageCondition(text), 'rate-limited');
+});
+
+test('getPageBodyText treats captcha iframe URL as signal when text unreadable', async () => {
+    const captchaFrame = {
+        url: () => 'https://captcha-gray.zt.kuaishou.com/iframe/index.html',
+        locator: () => ({ innerText: async () => { throw new Error('cross-origin'); } })
+    };
+    const page = {
+        locator: () => ({ innerText: async () => '' }),
+        frames: () => [captchaFrame]
+    };
+
+    const text = await getPageBodyText(page);
+    assert.equal(detectPageCondition(text), 'rate-limited');
+});
+
+test('getPageBodyText without captcha frame does not false-positive', async () => {
+    const page = {
+        locator: () => ({ innerText: async () => '正常视频页面' }),
+        frames: () => []
+    };
+    const text = await getPageBodyText(page);
+    assert.equal(text, '正常视频页面');
+    assert.equal(detectPageCondition(text), '');
 });
