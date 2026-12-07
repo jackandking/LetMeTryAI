@@ -10,12 +10,15 @@ import fs from 'fs';
 import path from 'path';
 import http from 'http';
 import { chromium } from 'playwright';
+import { resolveActorAuthFile } from './kuaishou-follow-auth.js';
 
-const AUTH_FILE = '/Users/jak/LetMeTryAI/.harness/.local/auth/kuaishou_www_auth.json';
+const AUTH_DIR = '/Users/jak/LetMeTryAI/.harness/.local/auth';
+const ACTOR = String(process.env.KUAISHOU_FOLLOW_ACTOR || 'default').trim() || 'default';
+const AUTH_FILE = resolveActorAuthFile(AUTH_DIR, 'https://www.kuaishou.com', ACTOR);
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const LOGIN_URL = 'https://passport.kuaishou.com/pc/account/login?sid=kuaishou.creator.marketing&redirectURL=https%3A%2F%2Fwww.kuaishou.com';
 const TARGET_HOST = 'www.kuaishou.com';
-const QR_FILE = '/tmp/ks-follow-qr.png';
+const QR_FILE = ACTOR === 'default' ? '/tmp/ks-follow-qr.png' : `/tmp/ks-follow-qr.${ACTOR}.png`;
 const SERVE_PORT = Number(process.argv[2] || 8742);
 const TIMEOUT_MS = 2 * 60 * 60 * 1000; // 2h：用户不在电脑旁，给足扫码窗口
 
@@ -70,7 +73,8 @@ const QR_HTML = `<!doctype html><html lang="zh"><head><meta charset="utf-8">
 </body></html>`;
 
 async function main() {
-  log('\n🔐 启动浏览器（完整 passport SSO 登录，捕获 passToken）...', '\x1b[36m');
+  log(`\n🔐 启动浏览器（actor=${ACTOR}，完整 passport SSO 登录，捕获 passToken）...`, '\x1b[36m');
+  log(`  📁 登录态将写入: ${AUTH_FILE}（不会覆盖其他 actor）`, '\x1b[36m');
   const browser = await chromium.launch({
     headless: true,
     executablePath: CHROME,
