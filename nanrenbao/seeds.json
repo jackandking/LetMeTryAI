@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-06T01:05:03.043977Z",
+  "updated_at": "2026-12-07T01:05:03.181143Z",
   "source": "evolve.py",
   "note": "胜出 DNA 维度与冠军种子；skill 运行时 fetch 失败回退内置兜底。",
   "dimension_leaderboard": {
@@ -13,9 +13,9 @@
       },
       {
         "value": "电影感·东方武侠时尚大片·超写实",
-        "sum": 61,
+        "sum": 64,
         "n": 1,
-        "avg": 61.0
+        "avg": 64.0
       },
       {
         "value": "电影感·异域华贵时尚大片·超写实",
@@ -51,9 +51,9 @@
       },
       {
         "value": "冷调晨雾柔光·漫射散射·电影感冷调调色",
-        "sum": 61,
+        "sum": 64,
         "n": 1,
-        "avg": 61.0
+        "avg": 64.0
       },
       {
         "value": "秋日暖金逆光·轮廓光·电影感暖调色",
@@ -71,9 +71,9 @@
     "wardrobe": [
       {
         "value": "月白狐火纹长袍（全遮蔽 opaque proper coverage, elegant gown）",
-        "sum": 931,
+        "sum": 932,
         "n": 1,
-        "avg": 931.0
+        "avg": 932.0
       },
       {
         "value": "赤色绣金丝战袍（银甲叶镶边·革带束腰·全遮蔽不透明，着衣非内衣），紧裹丰盈巨乳呈饱满曲线; NEVER 露点/透视/高透",
@@ -95,17 +95,17 @@
       },
       {
         "value": "极小月白淡青 dudou（淡银刺绣）+ 单条高透冷纱 at hip，opaque<1/4; NEVER drape/robe/gown/hanfu/veil",
-        "sum": 61,
+        "sum": 64,
         "n": 1,
-        "avg": 61.0
+        "avg": 64.0
       }
     ],
     "mood": [
       {
         "value": "妖异·青丘九尾",
-        "sum": 931,
+        "sum": 932,
         "n": 1,
-        "avg": 931.0
+        "avg": 932.0
       },
       {
         "value": "英气·飒爽·自信·威严",
@@ -127,9 +127,9 @@
       },
       {
         "value": "清冷·孤高·隐忍·仙气",
-        "sum": 61,
+        "sum": 64,
         "n": 1,
-        "avg": 61.0
+        "avg": 64.0
       }
     ],
     "composition": [
@@ -141,9 +141,9 @@
       },
       {
         "value": "中近景环境人像·冷山雾虚化背景",
-        "sum": 61,
+        "sum": 64,
         "n": 1,
-        "avg": 61.0
+        "avg": 64.0
       },
       {
         "value": "中近景环境人像·暖金虚化背景",
@@ -167,9 +167,9 @@
     "camera": [
       {
         "value": "85mm",
-        "sum": 3057,
+        "sum": 3098,
         "n": 247,
-        "avg": 12.4
+        "avg": 12.5
       },
       {
         "value": "85mm f/1.8 shallow depth of field.",
@@ -233,7 +233,7 @@
     {
       "table": "beauty_images",
       "id": 826,
-      "view_count": 931,
+      "view_count": 932,
       "dna": {
         "subject": "九尾狐（山海经·青丘）reinterpret，非真人仿冒",
         "scene": "青丘月下·九尾如焰·狐火幽幽",
@@ -339,7 +339,7 @@
     {
       "table": "beauty_images",
       "id": 653,
-      "view_count": 61,
+      "view_count": 64,
       "dna": {
         "subject": "周芷若（倚天屠龙记）reinterpret，非真人仿冒",
         "scene": "峨眉山金顶·云雾松林·冷调晨雾",
