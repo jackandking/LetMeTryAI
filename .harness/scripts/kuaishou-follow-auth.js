@@ -39,10 +39,27 @@ export function inferKuaishouAuthScope(url = '') {
 }
 
 export function resolveKuaishouAuthFile(authDir, url = '') {
-    const filename = inferKuaishouAuthScope(url) === 'web'
+    return resolveActorAuthFile(authDir, url, 'default');
+}
+
+/**
+ * F1 双 actor 支持：default 沿用原文件名（向后兼容，现有「试试看」不受影响），
+ * 其他 actor 用 `<basename>.<actorId>.json` 隔离登录态。
+ * 例：kuaishou_www_auth.museum.json = 博物馆号的 www cookie。
+ */
+export function resolveActorAuthFile(authDir, url = '', actorId = 'default') {
+    const baseFilename = inferKuaishouAuthScope(url) === 'web'
         ? WEB_AUTH_FILENAME
         : PLATFORM_AUTH_FILENAME;
-    return join(authDir, filename);
+    const actor = String(actorId || 'default').trim();
+    if (!actor || actor === 'default') {
+        return join(authDir, baseFilename);
+    }
+    const dot = baseFilename.lastIndexOf('.');
+    const suffixed = dot >= 0
+        ? `${baseFilename.slice(0, dot)}.${actor}${baseFilename.slice(dot)}`
+        : `${baseFilename}.${actor}`;
+    return join(authDir, suffixed);
 }
 
 export function readAuthStateFile(authFile) {

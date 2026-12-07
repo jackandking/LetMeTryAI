@@ -194,3 +194,11 @@ test('getPageBodyText without captcha frame does not false-positive', async () =
     assert.equal(text, '正常视频页面');
     assert.equal(detectPageCondition(text), '');
 });
+
+test('createFollowRecord carries actorId with default fallback', async () => {
+    const { createFollowRecord } = await import('./kuaishou-follow-workflow.js');
+    const museum = createFollowRecord({ actorId: 'museum', creatorId: 'abc', status: 'followed' });
+    const fallback = createFollowRecord({ creatorId: 'abc', status: 'followed' });
+    assert.equal(museum.actorId, 'museum');
+    assert.equal(fallback.actorId, 'default');
+});

@@ -21,6 +21,7 @@ import {
     backupAuthStateFile,
     hasLoggedInKuaishouAuth,
     readAuthStateFile,
+    resolveActorAuthFile,
     resolveKuaishouAuthFile
 } from './kuaishou-follow-auth.js';
 import {
@@ -272,7 +273,12 @@ Options:
 }
 
 function getAuthFile(targetUrl = DEFAULT_START_URL) {
-    return resolveKuaishouAuthFile(PATHS.auth, targetUrl);
+    const actorId = String(process.env.KUAISHOU_FOLLOW_ACTOR || 'default').trim();
+    // F1 双 actor：default 走原 resolveKuaishouAuthFile（行为不变），
+    // 其他 actor 用 `kuaishou_www_auth.<actorId>.json` 隔离登录态。
+    return actorId && actorId !== 'default'
+        ? resolveActorAuthFile(PATHS.auth, targetUrl, actorId)
+        : resolveKuaishouAuthFile(PATHS.auth, targetUrl);
 }
 
 function loadAuthState(targetUrl = DEFAULT_START_URL, { required = true } = {}) {
@@ -1289,8 +1295,10 @@ async function handleRunHourly(options) {
         headless: true
     });
 
+    const actorId = String(process.env.KUAISHOU_FOLLOW_ACTOR || 'default').trim() || 'default';
     console.log([
         'Kuaishou Hourly Follow Worker',
+        `Actor: ${actorId}`,
         `Attempted: ${summary.attempted}`,
         `Followed: ${summary.followed}`,
         `Already followed: ${summary.alreadyFollowed}`,

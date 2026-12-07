@@ -638,6 +638,7 @@ export async function runHourlyFollowWorker({
     env = process.env,
     now = new Date(),
     headless = true,
+    actorId = String(env.KUAISHOU_FOLLOW_ACTOR || 'default').trim() || 'default',
     batchSize = Number(env.KUAISHOU_FOLLOW_BATCH_SIZE || DEFAULT_HOURLY_BATCH_SIZE),
     dailyCap = Number(env.KUAISHOU_FOLLOW_DAILY_CAP || DEFAULT_DAILY_FOLLOW_CAP),
     minFollowIntervalMs = Number(env.KUAISHOU_FOLLOW_MIN_INTERVAL_MS || DEFAULT_MIN_FOLLOW_INTERVAL_MS),
@@ -649,9 +650,15 @@ export async function runHourlyFollowWorker({
     let queue = loadPendingQueue(paths.queueFile);
     const history = readFollowHistory(paths.historyFile);
     const startedAt = now instanceof Date ? now.toISOString() : String(now);
+    // F1 双 actor：限频按 actor 隔离（博物馆号 50 粉新号不能照抄老号额度）。
+    // 老回执无 actorId 字段，归到 default，保证向后兼容不丢历史额度。
+    const actorHistory = history.filter(record => {
+        const recordActor = String(record?.actorId || 'default').trim() || 'default';
+        return recordActor === actorId;
+    });
     const executionPlan = planHourlyExecution({
         queue,
-        history,
+        history: actorHistory,
         dateKey: runDateKey,
         batchSize,
         dailyCap,
@@ -764,6 +771,7 @@ export async function runHourlyFollowWorker({
                 });
             } else {
                 appendFollowRecord(paths.historyFile, createFollowRecord({
+                    actorId,
                     creatorId: candidate.authorOpenId,
                     displayName: candidate.authorName,
                     status: result.status === 'already-followed' ? 'already-followed' : result.status,

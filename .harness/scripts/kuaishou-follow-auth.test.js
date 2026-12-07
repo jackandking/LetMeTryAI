@@ -113,3 +113,19 @@ test('hasLoggedInKuaishouAuth only accepts states with real login cookies', () =
         ]
     }), true);
 });
+
+test('resolveActorAuthFile isolates non-default actors while default is unchanged', async () => {
+    const { resolveActorAuthFile, WEB_AUTH_FILENAME, PLATFORM_AUTH_FILENAME } = await import('./kuaishou-follow-auth.js');
+    const webUrl = 'https://www.kuaishou.com/short-video/abc';
+    const platformUrl = 'https://open.kuaishou.com/console';
+    assert.equal(resolveActorAuthFile('/tmp/auth', webUrl, 'default'), `/tmp/auth/${WEB_AUTH_FILENAME}`);
+    assert.equal(resolveActorAuthFile('/tmp/auth', webUrl, ''), `/tmp/auth/${WEB_AUTH_FILENAME}`);
+    assert.equal(
+        resolveActorAuthFile('/tmp/auth', webUrl, 'museum'),
+        '/tmp/auth/kuaishou_www_auth.museum.json'
+    );
+    assert.equal(
+        resolveActorAuthFile('/tmp/auth', platformUrl, 'museum'),
+        '/tmp/auth/kuaishou_auth.museum.json'
+    );
+});
