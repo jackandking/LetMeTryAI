@@ -14,15 +14,23 @@
  *   2 — critical (needs manual intervention)
  */
 
-import { existsSync, readFileSync, readdirSync } from 'fs';
-import { join } from 'path';
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'fs';
+import { dirname, join } from 'path';
 import { checkCookieExpiry } from './kuaishou-follow-auth.js';
+import smtpMail from './lib/smtp-mail.cjs';
+
+const { sendViaVault } = smtpMail;
 
 const HISTORY_FILE = 'follow-history.jsonl';
 const DAILY_RUNS_DIR = 'daily-runs';
 const PENDING_QUEUE_FILE = 'pending-queue.json';
 const HOURS_WINDOW = 24;
 const ZERO_FOLLOW_STREAK_DAYS = Number(process.env.KUAISHOU_FOLLOW_ZERO_DAYS || 3) || 3;
+// 告警邮件：仅当显式提供收件人时发送（10:30 cron 设置；run-cron-health-check.sh 不设，避免双发）
+const ALERT_EMAIL_TO = String(process.env.KUAISHOU_HEALTH_EMAIL_TO || '').trim();
+const REPEAT_ALERT_DAYS = Number(process.env.KUAISHOU_HEALTH_REPEAT_DAYS || 3) || 3;
+const ALERT_STATE_FILE = 'health-alert-state.json';
+const LOGIN_HINT = '刷新登录态: cd .harness && npm run kuaishou:follow -- start --url https://www.kuaishou.com';
 
 function readJsonLines(filePath) {
     if (!existsSync(filePath)) {
@@ -240,7 +248,57 @@ function analyzeHealth(repoRoot) {
     };
 }
 
-function main() {
+function loadAlertState(filePath) {
+    return readJsonFile(filePath, { level: null, alertedAt: null, count: 0 }) || { level: null, alertedAt: null, count: 0 };
+}
+
+/**
+ * 告警去重：
+ *   - healthy → 异常：立即发（新事件）
+ *   - 异常等级变化（degraded↔critical）：立即发
+ *   - 同一异常等级持续：每 REPEAT_ALERT_DAYS 天提醒一次，避免每天轰炸
+ *   - 恢复 healthy：发一封恢复通知（仅一次）
+ */
+function decideAlert(level, prev, nowMs) {
+    if (level === 'healthy') {
+        return prev.level && prev.level !== 'healthy' ? { send: true, reason: 'recovery' } : { send: false };
+    }
+    if (!prev.level || prev.level === 'healthy') return { send: true, reason: 'new' };
+    if (prev.level !== level) return { send: true, reason: 'level-change' };
+    const elapsedDays = (nowMs - Number(prev.alertedAt || 0)) / 86400000;
+    if (elapsedDays >= REPEAT_ALERT_DAYS) return { send: true, reason: 'repeat' };
+    return { send: false, reason: 'suppressed', nextInDays: (REPEAT_ALERT_DAYS - elapsedDays).toFixed(1) };
+}
+
+function buildAlertEmail(result, statusIcon, statusText, decision) {
+    const s = result.summary;
+    const dateKey = getRunDateKey();
+    const label = decision.reason === 'recovery' ? '恢复通知' : decision.reason === 'repeat' ? '持续告警' : '告警';
+    const subject = `[快手关注] ${statusIcon} ${statusText}${label} - ${dateKey}`;
+    const lines = [
+        `快手关注线健康体检：${statusIcon} ${statusText}`,
+        `时间：${new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}`,
+        `触发：${decision.reason}${decision.nextInDays ? `（同类告警已静默，约 ${decision.nextInDays} 天后再次提醒）` : ''}`,
+        '',
+    ];
+    if (result.issues.length > 0) {
+        lines.push('问题清单：');
+        for (const issue of result.issues) lines.push(`  - ${issue}`);
+        lines.push('');
+    }
+    lines.push(
+        `运行摘要：近24h ${s.totalRecent} 条记录 / ${s.failedRecent} 失败 (${s.failureRate}%)，队列 ${s.queueSize}，` +
+        `关注 ${s.totalFollowed}，失败 ${s.totalFailed}`,
+        `最后有效关注：${s.lastFollowedDate || '未找到'}，连续 0 关注天数：${s.zeroFollowStreak}`,
+    );
+    if (result.level !== 'healthy') {
+        lines.push('', '---', LOGIN_HINT);
+    }
+    lines.push('', '（本邮件由每日 10:30 健康检查自动发出；同一状态每 ' + REPEAT_ALERT_DAYS + ' 天提醒一次，恢复时通知一次）');
+    return { subject, text: lines.join('\n') };
+}
+
+async function main() {
     const repoRoot = process.argv[2] || process.cwd();
     const result = analyzeHealth(repoRoot);
 
@@ -259,7 +317,35 @@ function main() {
     const s = result.summary;
     console.log(`Summary: ${s.totalRecent} records, ${s.failedRecent} failed (${s.failureRate}%), queue=${s.queueSize}, followed=${s.totalFollowed}, failed=${s.totalFailed}`);
 
+    // 告警邮件（可选）：失败不影响退出码，退出码供 run-cron-health-check.sh 判定状态
+    if (ALERT_EMAIL_TO) {
+        try {
+            const stateDir = join(repoRoot, '.harness', '.local', 'state', 'kuaishou-follow');
+            const statePath = join(stateDir, ALERT_STATE_FILE);
+            const prev = loadAlertState(statePath);
+            const decision = decideAlert(result.level, prev, Date.now());
+            console.log(`Alert decision: ${decision.send ? 'send (' + decision.reason + ')' : 'skip (' + (decision.reason || 'none') + ')'}`);
+            if (decision.send) {
+                const mail = buildAlertEmail(result, statusIcon, statusText, decision);
+                const sent = await sendViaVault({ to: ALERT_EMAIL_TO, subject: mail.subject, text: mail.text, fromName: '快手关注健康巡检' });
+                console.log(`Health alert emailed via ${sent.host} to ${ALERT_EMAIL_TO}`);
+                mkdirSync(dirname(statePath), { recursive: true });
+                writeFileSync(statePath, JSON.stringify({
+                    level: result.level,
+                    alertedAt: Date.now(),
+                    count: Number(prev.count || 0) + 1,
+                    lastReason: decision.reason,
+                }, null, 2), 'utf-8');
+            }
+        } catch (error) {
+            console.error(`Health alert email failed (exit code unaffected): ${error.message}`);
+        }
+    }
+
     process.exit(result.level === 'healthy' ? 0 : result.level === 'degraded' ? 1 : 2);
 }
 
-main();
+main().catch(error => {
+    console.error(`Health check crashed: ${error.stack || error.message}`);
+    process.exit(3);
+});
