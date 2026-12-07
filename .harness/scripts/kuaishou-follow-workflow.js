@@ -115,6 +115,7 @@ export function completeSession(session, {
 export function createFollowRecord({
     sessionId = '',
     planId = '',
+    actorId = 'default',
     creatorId = '',
     handle = '',
     displayName = '',
@@ -139,6 +140,7 @@ export function createFollowRecord({
     return {
         sessionId,
         planId: planId ? String(planId) : '',
+        actorId: String(actorId || 'default').trim() || 'default',
         creatorId: normalizedCreatorId,
         handle: normalizedHandle,
         displayName: normalizedDisplayName,
