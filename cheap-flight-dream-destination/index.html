@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="baidu_union_verify" content="a474889f17de23d877149d511beb790d">
+    <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
+    <script>
+        var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "https://hm.baidu.com/hm.js?4ec6d2ddfd5746ce248a74a75c1d4fba";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+    <title>机票跌成“地板价”，你心里头一个想飞去哪？</title>
+    <script src="../util.js"></script>
+    <script src="app.js?v=2"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1 id="pageTitle">机票跌成“地板价”，你心里头一个想飞去哪？</h1>
+        </header>
+
+        <main>
+            <form id="questionnaire">
+                <div class="question" id="questionArea">
+                    <p id="questionText" class="question-text">机票跌成“地板价”，你心里头一个想飞去哪？</p>
+                    <div class="options-grid" id="optionsContainer">
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="hometown-visit">
+                            <div class="card-image">
+                                <img src="images/hometown-visit.svg" alt="长辈回老家看望老屋和老街坊的画面" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">回老家看看</h3>
+                                <p class="option-desc">回老家看看老屋和老街坊，走走小时候的路</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="visit-children-city">
+                            <div class="card-image">
+                                <img src="images/visit-children-city.svg" alt="长辈飞往儿女所在城市团聚的画面" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">去儿女所在的城市</h3>
+                                <p class="option-desc">飞去儿女工作的城市，看看他们生活的地方</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="youth-memory-place">
+                            <div class="card-image">
+                                <img src="images/youth-memory-place.svg" alt="长辈回到年轻时待过的地方怀旧的画面" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">年轻时待过的地方</h3>
+                                <p class="option-desc">回到年轻时工作或生活过的地方，找找当年的回忆</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="dream-faraway-place">
+                            <div class="card-image">
+                                <img src="images/dream-faraway-place.svg" alt="长辈望向远方风景心怀向往的画面" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">一直想去没去成的远方</h3>
+                                <p class="option-desc">心里一直惦记的那个远方，趁机票便宜去看看</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+
+            <div class="result" id="result">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>正在获取最新数据...</p>
+                </div>
+            </div>
+
+            <button class="show-result-btn" id="showResultBtn" onclick="showAd()" style="display:none;">
+                <span>查看结果</span>
+            </button>
+        </main>
+
+        <footer class="page-footer">
+            <div class="more" id="more">
+                <a target="_blank" onclick="jumpToIndex()">返回主页查看更多</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('debug') === 'true') {
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/vconsole@3.15.1/dist/vconsole.min.js';
+                script.onload = function() {
+                    if (window.VConsole) new window.VConsole();
+                };
+                document.head.appendChild(script);
+            }
+        })();
+    </script>
+<div style="text-align:center;font-size:12px;color:#999;padding:8px 0 16px;"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#999;text-decoration:none;">京ICP备2024092319号-1</a></div>
+</body>
+</html>
