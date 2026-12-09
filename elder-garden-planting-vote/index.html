@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="baidu_union_verify" content="a474889f17de23d877149d511beb790d">
+    <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
+    <script>
+        var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "https://hm.baidu.com/hm.js?4ec6d2ddfd5746ce248a74a75c1d4fba";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+    <title>老辈子种菜真是没轻没重的，你家菜园子也这样吗？</title>
+    <script src="../util.js"></script>
+    <script src="app.js?v=2"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1 id="pageTitle">老辈子种菜真是没轻没重的，你家菜园子也这样吗？</h1>
+        </header>
+
+        <main>
+            <form id="questionnaire">
+                <div class="question" id="questionArea">
+                    <p id="questionText" class="question-text">老辈子种菜真是没轻没重的，你家菜园子也这样吗？</p>
+                    <div class="options-grid" id="optionsContainer">
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="plant-too-much">
+                            <div class="card-image">
+                                <img src="images/plant-too-much.svg" alt="菜园里一垄垄长得密密麻麻的青菜" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">种太多吃不完</h3>
+                                <p class="option-desc">一撒种子就一大片，收的时候吃不完，左邻右舍跟着分</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="no-thinning">
+                            <div class="card-image">
+                                <img src="images/no-thinning.svg" alt="老人蹲在菜地边看着密密麻麻的小菜苗" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">舍不得间苗</h3>
+                                <p class="option-desc">苗出得再密也舍不得拔，说「都是命」，结果挤成一小片</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="casual-cutting">
+                            <div class="card-image">
+                                <img src="images/casual-cutting.svg" alt="随手插在土里的菜枝长出新叶" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">随手插枝就活</h3>
+                                <p class="option-desc">掐根枝往土里一插，浇点水就长，菜园子越扩越大</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="seasonal-farming">
+                            <div class="card-image">
+                                <img src="images/seasonal-farming.svg" alt="整齐划一的菜畦和按节气插的小牌子" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">按节气精耕细作</h3>
+                                <p class="option-desc">什么时候下种、什么时候浇水，心里有本账，菜园子整整齐齐</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+
+            <div class="result" id="result">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>正在获取最新数据...</p>
+                </div>
+            </div>
+
+            <button class="show-result-btn" id="showResultBtn" onclick="showAd()" style="display:none;">
+                <span>查看结果</span>
+            </button>
+        </main>
+
+        <footer class="page-footer">
+            <div class="more" id="more">
+                <a target="_blank" onclick="jumpToIndex()">返回主页查看更多</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('debug') === 'true') {
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/vconsole@3.15.1/dist/vconsole.min.js';
+                script.onload = function() {
+                    if (window.VConsole) new window.VConsole();
+                };
+                document.head.appendChild(script);
+            }
+        })();
+    </script>
+<div style="text-align:center;font-size:12px;color:#999;padding:8px 0 16px;"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#999;text-decoration:none;">京ICP备2024092319号-1</a></div>
+</body>
+</html>
