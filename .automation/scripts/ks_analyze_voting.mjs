@@ -3,7 +3,8 @@
 // and split into (voting + zero-volume) downlist candidates vs (voting + has-volume).
 import fs from 'fs';
 
-const AUTH = '/Users/jak/LetMeTryAI/.automation/.local/auth/kuaishou_auth.json';
+// 多账号支持：KUAISHOU_AUTH_FILE 指向要用的账号 cookie 文件；默认管理员号。
+const AUTH = process.env.KUAISHOU_AUTH_FILE || '/Users/jak/LetMeTryAI/.automation/.local/auth/kuaishou_auth.json';
 const TASKS = '/Users/jak/WorkBuddy/2026-09-28-06-19-53/ks_tasks_all.json';
 const OUT = '/Users/jak/WorkBuddy/2026-09-28-06-19-53/ks_voting_analysis.json';
 

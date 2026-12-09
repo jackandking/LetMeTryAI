@@ -3,7 +3,8 @@
 import fs from 'fs';
 import path from 'path';
 
-const AUTH = '/Users/jak/LetMeTryAI/.automation/.local/auth/kuaishou_auth.json';
+// 多账号支持：KUAISHOU_AUTH_FILE 指向要用的账号 cookie 文件；默认管理员号。
+const AUTH = process.env.KUAISHOU_AUTH_FILE || '/Users/jak/LetMeTryAI/.automation/.local/auth/kuaishou_auth.json';
 const OUT = process.argv[2] || '/Users/jak/WorkBuddy/2026-09-28-06-19-53/ks_tasks_all.json';
 
 const d = JSON.parse(fs.readFileSync(AUTH, 'utf8'));

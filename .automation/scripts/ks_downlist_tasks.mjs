@@ -3,7 +3,9 @@
 // DRY-RUN by default. Pass --execute to actually issue the update.
 import fs from 'fs';
 
-const AUTH = '/Users/jak/LetMeTryAI/.automation/.local/auth/kuaishou_auth.json';
+// 多账号支持：KUAISHOU_AUTH_FILE 指向要用的账号 cookie 文件；默认管理员号。
+// 两个账号（管理员号 2134847594 / 原账号 3362934542）cookie 同名但值互斥，必须分文件存放。
+const AUTH = process.env.KUAISHOU_AUTH_FILE || '/Users/jak/LetMeTryAI/.automation/.local/auth/kuaishou_auth.json';
 const BASE = 'https://daren.kuaishou.com';
 
 const args = process.argv.slice(2);
