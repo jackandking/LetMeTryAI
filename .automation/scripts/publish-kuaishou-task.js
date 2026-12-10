@@ -475,7 +475,10 @@ async function main() {
             
             // Construct new URL
             // Format: pages/rewardedWebview/rewardedWebview?target=rockets-king&showAd=true
-            const newUrl = `pages/rewardedWebview/rewardedWebview?target=${appId}&showAd=true`;
+            // KS_SHOW_AD=false: keep only the target (tools with their own in-page
+            // rewarded gates must not fire the entry interstitial in rewardedWebview).
+            const showAd = process.env.KS_SHOW_AD !== 'false';
+            const newUrl = `pages/rewardedWebview/rewardedWebview?target=${appId}${showAd ? '&showAd=true' : ''}`;
             
             await urlInput.fill(newUrl);
             console.log(`✅ Updated URL to: ${newUrl}`);
