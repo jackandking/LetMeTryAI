@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="baidu_union_verify" content="a474889f17de23d877149d511beb790d">
+    <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
+    <script>
+        var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "https://hm.baidu.com/hm.js?4ec6d2ddfd5746ce248a74a75c1d4fba";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+    <title>养老金又要涨了，这笔钱你打算咋花？</title>
+    <script src="../util.js"></script>
+    <script src="app.js?v=2"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1 id="pageTitle">养老金又要涨了，这笔钱你打算咋花？</h1>
+        </header>
+
+        <main>
+            <form id="questionnaire">
+                <div class="question" id="questionArea">
+                    <p id="questionText" class="question-text">养老金又要涨了，这笔钱你打算咋花？</p>
+                    <div class="options-grid" id="optionsContainer">
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="save-for-rainy-day">
+                            <div class="card-image">
+                                <img src="images/save-for-rainy-day.svg" alt="老人把存折放进抽屉里" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">存起来备用</h3>
+                                <p class="option-desc">先存着，心里踏实，万一有个急用不慌</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="buy-good-food">
+                            <div class="card-image">
+                                <img src="images/buy-good-food.svg" alt="餐桌上摆着热腾腾的饭菜" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">买点好吃的补补</h3>
+                                <p class="option-desc">添点好菜好水果，一家人吃得开心</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="red-packet-for-grandkids">
+                            <div class="card-image">
+                                <img src="images/red-packet-for-grandkids.svg" alt="老人笑着把红包递给孙辈" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">给孙辈包个红包</h3>
+                                <p class="option-desc">给孙子孙女添点零花，看孩子笑就高兴</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="travel-with-spouse">
+                            <div class="card-image">
+                                <img src="images/travel-with-spouse.svg" alt="老两口在公园里散步拍照" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">和老伴出去转转</h3>
+                                <p class="option-desc">报个短途团，和老伴看看外面的风景</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+
+            <div class="result" id="result">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>正在获取最新数据...</p>
+                </div>
+            </div>
+
+            <button class="show-result-btn" id="showResultBtn" onclick="showAd()" style="display:none;">
+                <span>查看结果</span>
+            </button>
+        </main>
+
+        <footer class="page-footer">
+            <div class="more" id="more">
+                <a target="_blank" onclick="jumpToIndex()">返回主页查看更多</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('debug') === 'true') {
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/vconsole@3.15.1/dist/vconsole.min.js';
+                script.onload = function() {
+                    if (window.VConsole) new window.VConsole();
+                };
+                document.head.appendChild(script);
+            }
+        })();
+    </script>
+<div style="text-align:center;font-size:12px;color:#999;padding:8px 0 16px;"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#999;text-decoration:none;">京ICP备2024092319号-1</a></div>
+</body>
+</html>
