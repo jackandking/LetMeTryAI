@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>提前还贷计算器 · 输入你的数字算清楚</title>
+<style>
+  :root{
+    --ink:#1c1c28; --ink2:#5a5a70; --line:#ece7e1; --card:#fff;
+    --bg:#f7f8fa; --brand:#ff5a1f; --brand2:#ff8a4c;
+    --ok:#13a06a; --warn:#c0392b;
+  }
+  *{margin:0;padding:0;box-sizing:-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px 56px}
+  header{background:linear-gradient(135deg,#2b1a0e,#7a3a12);color:#fff;padding:30px 18px 26px;text-align:center}
+  header h1{font-size:23px;letter-spacing:.5px}
+  header p{margin-top:8px;font-size:13.5px;color:rgba(255,255,255,.82)}
+  .tag{display:inline-block;margin-bottom:10px;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:2px 12px;font-size:12px;color:rgba(255,255,255,.9)}
+  section{display:none;padding-top:20px}
+  section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  .card h2{font-size:17px;margin-bottom:12px}
+  .hint{font-size:12.5px;color:var(--ink2);margin-top:8px}
+  label{display:block;font-size:13.5px;color:var(--ink2);margin:12px 0 5px}
+  input,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px 13px;font-size:16px;outline:none;background:#fff;color:var(--ink)}
+  input:focus,select:focus{border-color:var(--brand)}
+  .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+  .btn{display:block;width:100%;border:none;border-radius:11px;padding:14px;font-size:16px;font-weight:700;letter-spacing:.5px;cursor:pointer;text-align:center}
+  .btn-main{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;margin-top:16px}
+  .btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+  .btn:disabled{opacity:.55}
+  .free{background:#f0fbf6;border:1px solid #cdebdc;border-radius:12px;padding:14px;margin-top:14px}
+  .free .lbl{font-size:12px;color:var(--ok);font-weight:700}
+  .metrics{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .metric{flex:1;min-width:110px;background:#fff;border:1px solid #dff0e7;border-radius:10px;padding:10px}
+  .metric .k{font-size:12px;color:var(--ink2)}
+  .metric .v{font-size:20px;font-weight:800;color:var(--ink);margin-top:2px}
+  .metric .v small{font-size:12px;font-weight:600;margin-left:2px}
+  .gate{background:#fff8f3;border:1.5px solid #ffd9c2;border-radius:12px;padding:16px;margin-top:14px}
+  .gate b{font-size:16px}
+  .gate p{font-size:13.5px;color:var(--ink2);margin-top:6px}
+  .gate .reward{color:var(--brand);font-weight:700}
+  .note{font-size:12px;color:#9a9aa8;margin-top:10px;text-align:center}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--ink2);font-weight:600;background:#fafafa}
+  .plan{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;font-size:14px}
+  .plan b{color:var(--brand)}
+  .plan.best{border-color:#9ad9bd;background:#f4fbf7}
+  .plan.best b{color:var(--ok)}
+  canvas{max-width:100%;width:100%;border-radius:12px;border:1px solid var(--line);margin-top:12px}
+  .warn{color:var(--warn);font-size:13px;margin-top:8px}
+  .disc{font-size:11.5px;color:#a0a0ac;text-align:center;padding:18px 12px 0;line-height:1.7}
+  #dbg{display:none;font-size:11px;color:#999;word-break:break-all;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">纯本地计算 · 不上传你的数字</div>
+  <h1>提前还贷，到底能省多少？</h1>
+  <p>输入你自己的金额和年限，算给你看</p>
+</header>
+
+<div class="wrap">
+<!-- 第 1 步：免费摘要 -->
+<section id="s1" class="on">
+  <div class="card">
+    <h2>先算你的月供（免费）</h2>
+    <div class="row">
+      <div><label>贷款金额（万元）</label><input id="fPrincipal" type="number" inputmode="decimal" value="100"></div>
+      <div><label>年利率（%）</label><input id="fRate" type="number" inputmode="decimal" step="0.01" value="4.2"></div>
+    </div>
+    <div class="row">
+      <div><label>贷款年限（年）</label><input id="fYears" type="number" inputmode="numeric" value="30"></div>
+      <div><label>还款方式</label><select id="fMethod"><option value="equal">等额本息</option><option value="principal">等额本金</option></select></div>
+    </div>
+    <button class="btn btn-main" id="bCalc">算一下</button>
+    <div class="free" id="freeBox" style="display:none">
+      <div class="lbl">免费摘要</div>
+      <div class="metrics" id="freeMetrics"></div>
+      <p class="hint" id="freeNote"></p>
+    </div>
+    <div class="gate" id="g1" style="display:none">
+      <b>想看每一期怎么还？</b>
+      <p>看一段约 30 秒视频，解锁 <span class="reward">完整还款明细</span>（每月本金、利息、剩余本金）。不看也能用上面的免费结果。</p>
+      <button class="btn btn-main" id="bAd1">看视频 · 解锁完整还款明细</button>
+    </div>
+    <button class="btn btn-ghost" id="bNext1" style="display:none">下一步：算提前还贷</button>
+  </div>
+</section>
+
+<!-- 第 2 步：还款明细 -->
+<section id="s2">
+  <div class="card">
+    <h2>完整还款明细</h2>
+    <div id="planSummary"></div>
+    <table id="planTable"><thead><tr><th>期数</th><th>月供</th><th>利息</th><th>剩余本金</th></tr></thead><tbody></tbody></table>
+    <p class="hint" id="planMore"></p>
+    <button class="btn btn-main" id="bNext2">下一步：提前还贷对比</button>
+  </div>
+</section>
+
+<!-- 第 3 步：提前还贷对比 -->
+<section id="s3">
+  <div class="card">
+    <h2>提前还贷能省多少？</h2>
+    <div class="row">
+      <div><label>已经还了（月）</label><input id="fPaid" type="number" inputmode="numeric" value="36"></div>
+      <div><label>准备提前还（万元）</label><input id="fPrepay" type="number" inputmode="decimal" value="10"></div>
+    </div>
+    <div class="gate" id="g2" style="display:none">
+      <b>结果需要你自己的数字</b>
+      <p>看一段约 30 秒视频，解锁 <span class="reward">两种提前还贷方案对比</span>：月供不变省多少、期限不变省多少。</p>
+      <button class="btn btn-main" id="bAd2">看视频 · 解锁提前还贷对比</button>
+    </div>
+    <div id="compareBox" style="display:none"></div>
+    <button class="btn btn-ghost" id="bNext3" style="display:none">最后一步：生成结果卡</button>
+  </div>
+</section>
+
+<!-- 第 4 步：结果卡 -->
+<section id="s4">
+  <div class="card">
+    <h2>结果卡</h2>
+    <div class="gate" id="g3" style="display:none">
+      <b>把结果存下来慢慢看</b>
+      <p>看一段约 30 秒视频，解锁 <span class="reward">可保存的结果卡</span>。不解锁也能直接看上面的数字。</p>
+      <button class="btn btn-main" id="bAd3">看视频 · 解锁结果卡</button>
+    </div>
+    <div id="cardBox" style="display:none">
+      <canvas id="resultCanvas" width="640" height="760"></canvas>
+      <p class="hint">长按图片可保存；也可以复制下面的文字。</p>
+      <textarea id="copyText" rows="5" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;margin-top:8px"></textarea>
+      <button class="btn btn-ghost" id="bCopy">复制结果文字</button>
+    </div>
+  </div>
+</section>
+
+<p class="disc">计算结果仅供参考，实际以贷款合同和银行核算为准。<br>本页面所有计算都在你的手机本地完成，不上传金额、利率等个人数字。</p>
+<div id="dbg"></div>
+</div>
+
+<script>
+/* ========== 状态 ========== */
+var KEY='mc_state_v1';
+var st={principal:100,rate:4.2,years:30,method:'equal',paid:36,prepay:10,
+        unlocked:{plan:false,compare:false,card:false},pending:null,step:1};
+var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
+var finishedAd=location.search.indexOf('finishedAd=true')!==-1;
+
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.unlocked){st=s;if(!st.unlocked)st.unlocked={plan:false,compare:false,card:false};}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function fmt(n,d){d=d==null?2:d;return Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function wan(n){return fmt(n/10000,2)+' 万';}
+function track(a,v){try{fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({appId:'tools.mortgage-calculator',event:a,value:v==null?1:v,landing_path:location.pathname}),keepalive:true}).catch(function(){});}catch(e){}}
+
+/* ========== 计算：纯本地 ========== */
+function planOf(P,annual,years,method){
+  var r=annual/100/12,n=Math.max(1,Math.round(years*12));
+  if(method==='principal'){
+    var prin=P/n;
+    return {method:'principal',r:r,n:n,P:P,first:prin+P*r,step:prin*r,interest:P*r*(n+1)/2,total:P+P*r*(n+1)/2};
+  }
+  var M=r===0?P/n:P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+  return {method:'equal',r:r,n:n,P:P,M:M,interest:M*n-P,total:M*n};
+}
+function remainingOf(pl,k){
+  k=Math.max(0,Math.min(pl.n,k));
+  if(pl.method==='principal')return Math.max(0,pl.P-pl.P/pl.n*k);
+  if(pl.r===0)return Math.max(0,pl.P-pl.M*k);
+  return Math.max(0,pl.P*Math.pow(1+pl.r,k)-pl.M*(Math.pow(1+pl.r,k)-1)/pl.r);
+}
+function remainInterestOf(pl,k){
+  var rem=remainingOf(pl,k),m=pl.n-k;
+  if(pl.method==='principal')return rem*pl.r*(m+1)/2;
+  return Math.max(0,pl.M*m-rem);
+}
+function fixedPayment(rem,r,M){
+  var bal=rem,it=0,m=0,guard=0;
+  while(bal>0.01&&guard<1200){var x=bal*r;it+=x;bal=bal+x-M;m++;guard++;}
+  return {months:m,interest:it,done:bal<=0.01};
+}
+function fixedTerm(rem,r,m){
+  var M=r===0?rem/m:rem*r*Math.pow(1+r,m)/(Math.pow(1+r,m)-1);
+  return {months:m,payment:M,interest:Math.max(0,M*m-rem)};
+}
+
+/* ========== 渲染 ========== */
+function show(n){st.step=n;save();['s1','s2','s3','s4'].forEach(function(x,i){$(x).classList.toggle('on',i===n-1);});window.scrollTo(0,0);}
+function renderFree(){
+  var P=parseFloat($('fPrincipal').value),rate=parseFloat($('fRate').value),years=parseFloat($('fYears').value),method=$('fMethod').value;
+  if(!(P>0)||!(years>0)||isNaN(rate)){alert('请填有效的金额、利率和年限');return;}
+  st.principal=P;st.rate=rate;st.years=years;st.method=method;save();
+  var pl=planOf(P*10000,rate,years,method);
+  var main=method==='equal'?pl.M:pl.first;
+  $('freeMetrics').innerHTML=
+    '<div class="metric"><div class="k">'+(method==='equal'?'月供':'首月月供')+'</div><div class="v">'+fmt(main,0)+'<small>元</small></div></div>'+
+    '<div class="metric"><div class="k">支付利息</div><div class="v">'+fmt(pl.interest/10000,1)+'<small>万</small></div></div>'+
+    '<div class="metric"><div class="k">本息合计</div><div class="v">'+fmt(pl.total/10000,1)+'<small>万</small></div></div>';
+  $('freeNote').textContent=method==='equal'?'每月还款一样，共 '+pl.n+' 期。':'首月 '+fmt(pl.first,0)+' 元，每月递减约 '+fmt(pl.step,0)+' 元，共 '+pl.n+' 期。';
+  $('freeBox').style.display='block';
+  $('g1').style.display=st.unlocked.plan?'none':'block';
+  $('bNext1').style.display=st.unlocked.plan?'block':'none';
+  track('calc',method+'_'+years);
+}
+function renderPlan(){
+  var pl=planOf(st.principal*10000,st.rate,st.years,st.method);
+  var bal=pl.P,rows='';
+  var loop=Math.min(pl.n,12);
+  if(pl.method==='equal'){
+    for(var i=1;i<=loop;i++){var it=bal*pl.r,pr=pl.M-it;bal=Math.max(0,bal-pr);rows+='<tr><td>第'+i+'期</td><td>'+fmt(pl.M,0)+'</td><td>'+fmt(it,0)+'</td><td>'+fmt(bal,0)+'</td></tr>';}
+  }else{
+    for(var j=1;j<=loop;j++){var it2=bal*pl.r,pr2=pl.P/pl.n;bal=Math.max(0,bal-pr2);rows+='<tr><td>第'+j+'期</td><td>'+fmt(pr2+it2,0)+'</td><td>'+fmt(it2,0)+'</td><td>'+fmt(bal,0)+'</td></tr>';}
+  }
+  $('planTable').querySelector('tbody').innerHTML=rows;
+  $('planSummary').innerHTML='<div class="plan">按 <b>'+fmt(st.principal,0)+' 万 / '+fmt(st.rate,2)+'% / '+st.years+' 年</b> 计算：'+(st.method==='equal'?'月供 '+fmt(pl.M,0):'首月月供 '+fmt(pl.first,0))+' 元，总利息 <b>'+wan(pl.interest)+'</b>。</div>';
+  $('planMore').textContent='上面展示前 12 期，完整 '+pl.n+' 期规律相同。';
+}
+function renderCompare(){
+  var pl=planOf(st.principal*10000,st.rate,st.years,st.method);
+  var k=Math.max(0,Math.min(pl.n-1,parseInt($('fPaid').value,10)||0));
+  var prepay=Math.max(0,parseFloat($('fPrepay').value)||0)*10000;
+  var rem=remainingOf(pl,k),origInt=remainInterestOf(pl,k);
+  if(prepay<=0||prepay>=rem){$('compareBox').innerHTML='<p class="warn">提前还款金额需在 0 到剩余本金 '+wan(rem)+' 之间。</p>';return;}
+  var after=rem-prepay,m=pl.n-k,A,B;
+  if(pl.method==='equal'){
+    A=fixedPayment(after,pl.r,pl.M);
+    B=fixedTerm(after,pl.r,m);
+  }else{
+    var curPay=pl.P/pl.n+rem*pl.r;
+    A=fixedPayment(after,pl.r,curPay);
+    var newPrin=after/m;
+    B={months:m,payment:newPrin+after*pl.r,interest:after*pl.r*(m+1)/2};
+  }
+  var saveA=origInt-A.interest,saveB=origInt-B.interest;
+  $('compareBox').innerHTML=
+    '<div class="plan">已还 '+k+' 期，剩余本金 <b>'+wan(rem)+'</b>，原方案剩余利息 '+wan(origInt)+'。本次提前还 <b>'+wan(prepay)+'</b>。</div>'+
+    (A.done?'<div class="plan best"><b>方案 A · 月供不变，缩短年限</b><br>还需 '+A.months+' 期（约 '+fmt(A.months/12,1)+' 年），剩余利息 '+wan(A.interest)+'，预计省 <b>'+wan(Math.max(0,saveA))+'</b>。</div>':'<div class="plan"><b>方案 A · 月供不变</b><br>当前月供不足以在 100 年内还清，建议优先选方案 B 或增加月供。</div>')+
+    '<div class="plan"><b>方案 B · 年限不变，月供降低</b><br>'+(pl.method==='equal'?'月供':'首月月供')+'降到 '+fmt(B.payment,0)+' 元，剩余利息 '+wan(B.interest)+'，预计省 <b>'+wan(Math.max(0,saveB))+'</b>。</div>'+
+    '<p class="hint">哪种更划算取决于你的资金收益率：钱能赚到比贷款利率更高的回报，少提前还反而更好。</p>';
+  st._last={pl:pl,k:k,prepay:prepay,rem:rem,origInt:origInt,A:A,B:B,saveA:Math.max(0,saveA),saveB:Math.max(0,saveB)};save();
+  $('bNext3').style.display='block';
+}
+function renderCard(){
+  var d=st._last;if(!d)return;
+  var c=$('resultCanvas'),x=c.getContext('2d');
+  x.fillStyle='#fff8f3';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#2b1a0e';x.fillRect(0,0,c.width,120);
+  x.fillStyle='#fff';x.font='bold 38px sans-serif';x.fillText('提前还贷 · 你的结果',40,68);
+  x.font='20px sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText(fmt(st.principal,0)+'万 / '+fmt(st.rate,2)+'% / '+st.years+'年 / '+(st.method==='equal'?'等额本息':'等额本金'),40,100);
+  var yy=170;
+  function line(k,v,color){x.font='22px sans-serif';x.fillStyle='#6a6a7a';x.fillText(k,40,yy);x.font='bold 34px sans-serif';x.fillStyle=color||'#1c1c28';x.fillText(v,40,yy+42);yy+=100;}
+  line('剩余本金',wan(d.rem));
+  line('原方案剩余利息',wan(d.origInt));
+  line('方案A 月供不变 · 预计省',wan(d.saveA),'#13a06a');
+  line('方案B 年限不变 · 预计省',wan(d.saveB));
+  x.font='18px sans-serif';x.fillStyle='#9a9aa8';x.fillText('结果仅供参考，以银行核算为准',40,c.height-36);
+  var txt='【提前还贷测算】'+fmt(st.principal,0)+'万/'+fmt(st.rate,2)+'%/'+st.years+'年，已还'+d.k+'期，提前还'+wan(d.prepay)+'。剩余本金'+wan(d.rem)+'，原剩余利息'+wan(d.origInt)+'；月供不变省'+wan(d.saveA)+'，年限不变省'+wan(d.saveB)+'。仅供参考。';
+  $('copyText').value=txt;
+  $('cardBox').style.display='block';
+  track('card_show');
+}
+
+/* ========== 广告：每屏只有一个入口，看完才发奖 ========== */
+function watchAd(gate){
+  st.pending=gate;save();
+  track('ad_click_'+gate);
+  if(IS_KS){
+    try{ks.navigateTo({url:'/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=tools/mortgage-calculator'});}
+    catch(e){afterAd();}
+  }else{
+    var b=$('bAd'+({plan:1,compare:2,card:3}[gate]));
+    if(b){b.textContent='广告播放中…';b.disabled=true;}
+    setTimeout(afterAd,1100);
+  }
+}
+function afterAd(){
+  var g=st.pending;
+  if(g&&st.unlocked[g]!==true){st.unlocked[g]=true;track('ad_unlock_'+g);}
+  st.pending=null;save();
+  try{history.replaceState({},document.title,location.pathname);}catch(e){}
+  if(g){var gate=$('g'+({plan:1,compare:2,card:3}[g]));if(gate)gate.style.display='none';var btn=$('bAd'+({plan:1,compare:2,card:3}[g]));if(btn){btn.disabled=false;btn.textContent='看视频 · 解锁内容';}}
+  if(g==='plan'){renderPlan();show(2);}
+  else if(g==='compare'){renderCompare();}
+  else if(g==='card'){renderCard();}
+}
+function bindAd(id,gate){$(id).onclick=function(){watchAd(gate);};}
+
+/* ========== 流程 ========== */
+load();
+$('fPrincipal').value=st.principal;$('fRate').value=st.rate;$('fYears').value=st.years;$('fMethod').value=st.method;
+$('fPaid').value=st.paid;$('fPrepay').value=st.prepay;
+$('dbg').textContent='IS_KS='+IS_KS+' finishedAd='+finishedAd+' pending='+st.pending+' unlocked='+JSON.stringify(st.unlocked);
+
+if(finishedAd){afterAd();}
+else{show(1);if(st.unlocked.plan&&st.principal>0){renderFree();}}
+
+bindAd('bAd1','plan');bindAd('bAd2','compare');bindAd('bAd3','card');
+$('bCalc').onclick=renderFree;
+$('bNext1').onclick=function(){renderPlan();show(2);};
+$('bNext2').onclick=function(){show(3);if(st.unlocked.compare){renderCompare();}else{$('g2').style.display='block';}};
+$('bNext3').onclick=function(){show(4);if(st.unlocked.card){renderCard();}else{$('g3').style.display='block';}};
+$('fPaid').onchange=function(){st.paid=parseInt(this.value,10)||0;save();};
+$('fPrepay').onchange=function(){st.prepay=parseFloat(this.value)||0;save();};
+$('bCopy').onclick=function(){
+  var t=$('copyText');t.select();
+  try{document.execCommand('copy');this.textContent='已复制';}catch(e){this.textContent='请长按文字复制';}
+};
+</script>
+</body>
+</html>
