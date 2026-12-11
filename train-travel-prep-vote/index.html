@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="baidu_union_verify" content="a474889f17de23d877149d511beb790d">
+    <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
+    <script>
+        var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "https://hm.baidu.com/hm.js?4ec6d2ddfd5746ce248a74a75c1d4fba";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+    <title>坐车前你会提前准备啥？</title>
+    <script src="../util.js"></script>
+    <script src="app.js?v=2"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1 id="pageTitle">衣服被高铁门夹住拖行，你出门坐车会提前做哪些准备？</h1>
+        </header>
+
+        <main>
+            <form id="questionnaire">
+                <div class="question" id="questionArea">
+                    <p id="questionText" class="question-text">衣服被高铁门夹住拖行，你出门坐车会提前做哪些准备？</p>
+                    <div class="options-grid" id="optionsContainer">
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="arrive-early">
+                            <div class="card-image">
+                                <img src="images/arrive-early.svg" alt="提前到站候车的老人" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">提前到站不赶时间</h3>
+                                <p class="option-desc">宁可早到半小时，也不掐着点赶车</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="tidy-clothes-bag">
+                            <div class="card-image">
+                                <img src="images/tidy-clothes-bag.svg" alt="整理衣角和背包带的乘客" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">收好衣角背包带</h3>
+                                <p class="option-desc">上车前把衣角、围巾和背包带收利索</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="fixed-pocket-docs">
+                            <div class="card-image">
+                                <img src="images/fixed-pocket-docs.svg" alt="把证件放进固定口袋" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">证件车票放固定口袋</h3>
+                                <p class="option-desc">身份证和车票固定放一个口袋，随手能摸到</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="watch-door-edge">
+                            <div class="card-image">
+                                <img src="images/watch-door-edge.svg" alt="乘客留意车门边缘" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">上下车多看一眼门边</h3>
+                                <p class="option-desc">上下车时多留意门边，不抢那一秒</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+
+            <div class="result" id="result">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>正在获取最新数据...</p>
+                </div>
+            </div>
+
+            <button class="show-result-btn" id="showResultBtn" onclick="showAd()" style="display:none;">
+                <span>查看结果</span>
+            </button>
+        </main>
+
+        <footer class="page-footer">
+            <div class="more" id="more">
+                <a target="_blank" onclick="jumpToIndex()">返回主页查看更多</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('debug') === 'true') {
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/vconsole@3.15.1/dist/vconsole.min.js';
+                script.onload = function() {
+                    if (window.VConsole) new window.VConsole();
+                };
+                document.head.appendChild(script);
+            }
+        })();
+    </script>
+<div style="text-align:center;font-size:12px;color:#999;padding:8px 0 16px;"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#999;text-decoration:none;">京ICP备2024092319号-1</a></div>
+</body>
+</html>

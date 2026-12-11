@@ -1,0 +1,18 @@
+{
+  "id": "train-travel-prep-vote",
+  "name": "出门坐车准备小调查",
+  "description": "围绕出门坐车前的准备习惯做图文投票，帮助爱老人用户交流实用生活经验，场景具体、参与门槛低。",
+  "category": "实用生活",
+  "profileId": "elder-love",
+  "keywords": [
+    "坐车准备",
+    "高铁出行",
+    "生活经验",
+    "中老年出行",
+    "投票",
+    "爱老人"
+  ],
+  "coverImage": "train-travel-prep-vote/images/arrive-early.svg",
+  "generatedFrom": "fighter-jets",
+  "generatedAt": "2026-12-11T18:00:05.152Z"
+}
