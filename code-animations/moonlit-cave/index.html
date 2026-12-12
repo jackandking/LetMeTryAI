@@ -5,259 +5,338 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>月夜洞穴</title>
 <style>
-  html,body{margin:0;height:100%;background:#050a14;overflow:hidden}
-  canvas{display:block;width:100vw;height:100vh}
+  html,body{margin:0;height:100%;background:#03060d;overflow:hidden}
+  canvas{position:absolute;inset:0;width:100vw;height:100vh;display:block}
+  #hint{position:fixed;left:0;right:0;bottom:12px;text-align:center;color:#8fb0e0;font:12px system-ui;opacity:.55;pointer-events:none}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="gl"></canvas>
+<canvas id="fg"></canvas>
+<div id="hint">移动鼠标 / 手指：视差与风 · 点击：惊起萤火虫</div>
 <script>
 // ===== 可调参数 =====
 const CONFIG = {
-  hair: '#07070d',
-  robe: 'rgba(235,240,255,0.92)',
-  robeShade: 'rgba(150,170,215,0.9)',
-  skin: '#e9d3cc',
-  rim: 'rgba(150,200,255,0.8)',
-  charX: 0.5,        // 屏幕宽度比例
-  charH: 0.72,       // 人物高度占屏幕比例
-  fireflies: 70,
+  charX: 0.5,       // 人物水平位置(屏幕宽度比例)
+  charH: 0.74,      // 人物高度(屏幕高度比例)
+  fireflies: 90,
+  hair: '#05060c',
+  skin: [232, 206, 198],
+  robe: [226, 233, 250],
 };
 
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-let W, H, DPR, mx = 0, my = 0, tmx = 0, tmy = 0;
+// ===== WebGL 背景:夜空 / 云 / 月 / 洞穴岩壁 / 光束 / 水面 / 雾 =====
+const glc = document.getElementById('gl');
+const gl = glc.getContext('webgl', { antialias: false });
+const VS = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+const FS = `
+precision highp float;
+uniform vec2 R; uniform float T; uniform vec2 M; uniform float G;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*vn(p);p=p*2.03+vec2(7.1,3.7);a*=.5;}return s;}
+void main(){
+  vec2 uv=gl_FragCoord.xy/R; float asp=R.x/R.y;
+  vec2 p=(uv-.5)*vec2(asp,1.);
+  vec3 col;
+  // 夜空
+  vec3 top=vec3(.02,.05,.13), mid=vec3(.05,.13,.30);
+  col=mix(mid,top,smoothstep(.2,1.,uv.y));
+  // 月亮
+  vec2 mp=vec2(.19*asp,.28)+M*vec2(.02,.01);
+  float md=length(p-mp);
+  float disc=smoothstep(.062,.058,md);
+  float craters=fbm((p-mp)*22.)*.35;
+  vec3 moon=vec3(.92,.96,1.)*(1.-craters*.6);
+  col+=vec3(.35,.5,.8)*.10/(md*md*60.+.1);
+  col+=vec3(.5,.65,1.)*exp(-md*5.5)*.35;
+  col=mix(col,moon,disc);
+  // 云:多层 fbm,被月光边缘照亮
+  for(int i=0;i<3;i++){
+    float fi=float(i);
+    vec2 cp=p*(1.2+fi*.7)+vec2(T*(.012+fi*.008)+M.x*(.03+fi*.02),fi*3.1);
+    float c=fbm(cp+fbm(cp*1.7+T*.01)*.8);
+    c=smoothstep(.45,.85,c)*(.55-fi*.12)*smoothstep(-.1,.35,uv.y);
+    float near=exp(-md*(2.4+fi));
+    vec3 cc=mix(vec3(.04,.08,.17),vec3(.55,.68,.95),near*1.1);
+    col=mix(col,cc,c*.85);
+  }
+  // 星
+  vec2 sp=uv*vec2(asp,1.)*90.; float st=h21(floor(sp));
+  float tw=.5+.5*sin(T*2.+st*50.);
+  col+=vec3(.7,.8,1.)*step(.9965,st)*smoothstep(.3,.0,length(fract(sp)-.5))*tw*.8;
+  // 月光束(穿过洞口)
+  vec2 d=p-mp; float ang=atan(d.y,d.x);
+  float ray=pow(fbm(vec2(ang*7.,T*.05)),2.2)*exp(-md*1.6)*smoothstep(0.,.1,md);
+  col+=vec3(.35,.5,.85)*ray*.9;
+
+  // 洞穴岩壁(两侧 + 顶部),双层视差
+  // 由远及近 3 层,每层 = 两侧岩壁 + 顶部拱形,中间留出洞口
+  for(int L=0;L<3;L++){
+    float fl=float(L);
+    vec2 q=p+vec2(M.x*(.015+.03*fl),M.y*.008*fl);
+    float hw=max(asp,.85)*.5*(.95-.2*fl);
+    float wob=(fbm(vec2(q.y*3.+fl*7.,fl))-.5)*.22+.04*sin(q.y*5.+fl*2.);
+    float prof=abs(q.x)-(hw+wob);                       // >0 即侧壁岩石
+    float tp=.50-.05*fl+(fbm(vec2(q.x*3.+fl*5.,2.))-.5)*.16-.14*pow(q.x/hw,2.);
+    float topd=q.y-tp;                                  // >0 即顶部岩石
+    float d=max(prof,topd);                             // 到洞口边缘的符号距离
+    float mm=smoothstep(-.003,.003,d);
+    float n=fbm(q*9.+fl*10.), n2=fbm(q*30.+fl);
+    float shade=.05+.07*n+.03*n2;
+    vec3 base=vec3(shade*.8,shade*1.1,shade*1.9);
+    float rimg=smoothstep(.05,.0,d)*step(0.,d);         // 洞口边缘的蓝色湿岩反光
+    float wet=smoothstep(.62,.8,n2)*(.6+.4*sin(T*.7+n*20.));
+    vec3 lit=base+vec3(.08,.26,.6)*rimg*(.5+.9*n)*(1.-.2*fl)+vec3(.05,.15,.32)*wet*.35;
+    lit*=.8+.1*fl;
+    col=mix(col,lit,mm);
+  }
+  // 地面 + 水面
+  float gy=.16;
+  if(uv.y<gy){
+    float k=(gy-uv.y)/gy;
+    vec2 wp=vec2(p.x*(1.+k*3.),k*4.);
+    float rip=fbm(wp*vec2(6.,14.)+vec2(T*.08,-T*.15));
+    // 月亮倒影
+    float refl=exp(-pow((p.x-mp.x)*3.5,2.)*(.6+k*1.5))*(rip*1.3)*(1.-k*.5);
+    vec3 water=mix(vec3(.02,.05,.10),vec3(.01,.02,.05),k);
+    water+=vec3(.5,.65,1.)*refl*.7;
+    water+=vec3(.05,.12,.28)*smoothstep(.55,.9,rip)*.8;
+    col=mix(col,water,smoothstep(gy,gy-.012,uv.y));
+  }
+  // 低处雾
+  float fog=fbm(vec2(p.x*2.2+T*.03,p.y*5.+T*.02))*smoothstep(.55,.0,uv.y);
+  col+=vec3(.07,.15,.30)*fog*.55;
+  // 暖色萤火虫环境光(随 G 脉动)
+  col+=vec3(.25,.12,.03)*fbm(p*3.+T*.1)*.04*G;
+  // 暗角 + 色调 + 颗粒
+  col*=1.-.55*smoothstep(.35,.95,length(uv-.5)*1.3);
+  col=pow(col,vec3(.92));
+  col+=(h21(gl_FragCoord.xy+T)-.5)*.02;
+  gl_FragColor=vec4(col,1.);
+}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
+  if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;}
+const pg=gl.createProgram();
+gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));
+gl.linkProgram(pg);gl.useProgram(pg);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const al=gl.getAttribLocation(pg,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+const uR=gl.getUniformLocation(pg,'R'),uT=gl.getUniformLocation(pg,'T'),uM=gl.getUniformLocation(pg,'M'),uG=gl.getUniformLocation(pg,'G');
+
+// ===== 前景 2D:人物 / 萤火虫 =====
+const fgc = document.getElementById('fg'), ctx = fgc.getContext('2d');
+let W, H, DPR, mx = 0, my = 0, tmx = 0, tmy = 0, gust = 0;
 function resize(){
-  DPR = Math.min(devicePixelRatio || 1, 2);
+  DPR = Math.min(devicePixelRatio || 1, 1.5);
   W = innerWidth; H = innerHeight;
-  cv.width = W * DPR; cv.height = H * DPR;
+  for (const c of [glc, fgc]) { c.width = W*DPR|0; c.height = H*DPR|0; }
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  buildRocks();
+  gl.viewport(0,0,glc.width,glc.height);
 }
 addEventListener('resize', resize);
-addEventListener('pointermove', e => { tmx = e.clientX / W - .5; tmy = e.clientY / H - .5; });
-
+addEventListener('pointermove', e => { tmx = e.clientX/W-.5; tmy = e.clientY/H-.5; });
+addEventListener('pointerdown', e => {
+  gust = 1;
+  for (const f of flies) { const dx=f.x*W-e.clientX, dy=f.y*H-e.clientY, d=Math.hypot(dx,dy)+1;
+    if (d<260) { f.vx += dx/d*.02; f.vy += dy/d*.02; } }
+});
 const rnd = (a,b) => a + Math.random()*(b-a);
 
-// ===== 岩壁 =====
-let rocks = [];
-function buildRocks(){
-  rocks = [];
-  for (const side of [-1, 1]) {
-    for (let layer = 0; layer < 3; layer++) {
-      const pts = [];
-      const n = 14;
-      for (let i = 0; i <= n; i++) {
-        const y = H * i / n;
-        const base = (0.14 + layer * 0.06) + 0.07 * Math.sin(i * 1.3 + layer * 2 + side) + rnd(-.015,.015);
-        pts.push([y, W * base * (1 + (i > n*.7 ? (i-n*.7)*.08 : 0))]);
-      }
-      rocks.push({ side, layer, pts });
-    }
-  }
-}
-function drawRocks(){
-  // 远 -> 近
-  const order = [...rocks].sort((a,b) => b.layer - a.layer);
-  for (const r of order) {
-    const par = (3 - r.layer) * 10;
-    const ox = mx * par;
-    const shade = 8 + (2 - r.layer) * 5;
-    ctx.beginPath();
-    const x0 = r.side < 0 ? -50 : W + 50;
-    ctx.moveTo(x0, -20);
-    for (const [y, w] of r.pts) ctx.lineTo(r.side < 0 ? w + ox : W - w + ox, y);
-    ctx.lineTo(x0, H + 20);
-    ctx.closePath();
-    ctx.fillStyle = `rgb(${shade},${shade+6},${shade+18})`;
-    ctx.fill();
-    ctx.strokeStyle = `rgba(80,150,230,${0.12 + (2 - r.layer) * 0.1})`;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-  // 地面
-  const g = ctx.createLinearGradient(0, H*.8, 0, H);
-  g.addColorStop(0, 'rgba(10,18,34,0)');
-  g.addColorStop(1, 'rgba(6,10,20,0.95)');
-  ctx.fillStyle = g; ctx.fillRect(0, H*.8, W, H*.2);
-}
-
-// ===== 天空/月/云 =====
-const clouds = Array.from({length: 9}, () => ({
-  x: Math.random(), y: rnd(.05,.5), s: rnd(.15,.4), v: rnd(.004,.012), a: rnd(.08,.2)
-}));
-function drawSky(t){
-  const g = ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#0a1730'); g.addColorStop(.6,'#0c2142'); g.addColorStop(1,'#050a14');
-  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
-  const mxp = W*.78 + mx*20, myp = H*.09 + my*10, mr = Math.min(W,H)*.055;
-  const pulse = 1 + Math.sin(t*.8)*.05;
-  const halo = ctx.createRadialGradient(mxp,myp,mr*.5,mxp,myp,mr*7*pulse);
-  halo.addColorStop(0,'rgba(190,215,255,.55)'); halo.addColorStop(1,'rgba(190,215,255,0)');
-  ctx.fillStyle = halo; ctx.fillRect(0,0,W,H);
-  ctx.beginPath(); ctx.arc(mxp,myp,mr,0,7);
-  ctx.fillStyle = '#e8f0ff'; ctx.fill();
-  ctx.fillStyle = 'rgba(150,170,200,.35)';
-  for (const [dx,dy,r] of [[-.3,-.2,.25],[.25,.15,.3],[-.1,.35,.18]]) {
-    ctx.beginPath(); ctx.arc(mxp+dx*mr,myp+dy*mr,r*mr,0,7); ctx.fill();
-  }
-  for (const c of clouds) {
-    c.x += c.v / 60;
-    if (c.x > 1.3) c.x = -.3;
-    const cx = c.x*W + mx*30, cy = c.y*H, r = c.s*W*.3;
-    for (let i = 0; i < 4; i++) {
-      const px = cx + (i-1.5)*r*.5, py = cy + Math.sin(i*2)*r*.1;
-      const cg = ctx.createRadialGradient(px,py,0,px,py,r*.6);
-      cg.addColorStop(0,`rgba(120,150,200,${c.a})`); cg.addColorStop(1,'rgba(120,150,200,0)');
-      ctx.fillStyle = cg; ctx.fillRect(px-r,py-r,r*2,r*2);
-    }
-  }
-}
-
-// ===== 萤火虫 =====
+// 萤火虫:带速度的漂移 + 闪烁 + 光晕,有拖尾
 const flies = Array.from({length: CONFIG.fireflies}, () => ({
-  x: Math.random(), y: Math.random(), z: rnd(.3,1), ph: rnd(0,7), sp: rnd(.2,.7), a: rnd(0,7)
+  x: Math.random(), y: rnd(.1,1), z: rnd(.3,1), ph: rnd(0,7), vx: 0, vy: 0, a: rnd(0,7), sp: rnd(.4,1)
 }));
 function drawFlies(t, dt){
   ctx.globalCompositeOperation = 'lighter';
   for (const f of flies) {
-    f.a += rnd(-.15,.15);
-    f.x += Math.cos(f.a) * f.sp * dt * .02;
-    f.y += Math.sin(f.a) * f.sp * dt * .02 - dt * .004;
-    if (f.x < 0) f.x = 1; if (f.x > 1) f.x = 0;
-    if (f.y < 0) { f.y = 1; f.x = Math.random(); }
-    const tw = .5 + .5*Math.sin(t*2 + f.ph);
-    const x = f.x*W + mx*40*f.z, y = f.y*H + my*20*f.z, r = 2 + f.z*5;
-    const g = ctx.createRadialGradient(x,y,0,x,y,r*3);
-    g.addColorStop(0,`rgba(255,190,90,${.9*tw})`);
-    g.addColorStop(.3,`rgba(255,140,40,${.35*tw})`);
-    g.addColorStop(1,'rgba(255,120,20,0)');
-    ctx.fillStyle = g; ctx.fillRect(x-r*3,y-r*3,r*6,r*6);
+    f.a += rnd(-.25,.25)*dt*.06;
+    f.vx += Math.cos(f.a)*.00035*f.sp; f.vy += Math.sin(f.a)*.00035*f.sp - .00005;
+    f.vx *= .985; f.vy *= .985;
+    f.x += f.vx*dt*.06; f.y += f.vy*dt*.06;
+    if (f.x<-.05) f.x=1.05; if (f.x>1.05) f.x=-.05;
+    if (f.y<.05) { f.y = 1; f.x = Math.random(); } if (f.y>1.05) f.y=.05;
+    const tw = Math.pow(.5+.5*Math.sin(t*(1.5+f.sp)+f.ph), 2);
+    const x = f.x*W + mx*50*f.z, y = f.y*H + my*25*f.z, r = (1.5+f.z*4.5)*(H/900);
+    const g = ctx.createRadialGradient(x,y,0,x,y,r*5);
+    g.addColorStop(0,`rgba(255,225,150,${.95*tw})`);
+    g.addColorStop(.12,`rgba(255,170,60,${.55*tw})`);
+    g.addColorStop(1,'rgba(255,110,20,0)');
+    ctx.fillStyle = g; ctx.fillRect(x-r*5,y-r*5,r*10,r*10);
   }
   ctx.globalCompositeOperation = 'source-over';
 }
 
-// ===== 人物(风格化矢量角色)=====
-// 坐标系:原点在脚底中心,单位=人物高度/100,向上为 -y
-function drawCharacter(t){
-  const h = H * CONFIG.charH, u = h / 100;
-  const sway = Math.sin(t*1.1), breathe = Math.sin(t*1.6);
-  ctx.save();
-  ctx.translate(W*CONFIG.charX + mx*12, H*.97 + my*4);
-  ctx.scale(u,u);
-
-  // 地面月光倒影
-  const sg = ctx.createRadialGradient(0,0,0,0,0,40);
-  sg.addColorStop(0,'rgba(140,190,255,.25)'); sg.addColorStop(1,'rgba(140,190,255,0)');
-  ctx.save(); ctx.scale(1,.2); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0,0,40,0,7); ctx.fill(); ctx.restore();
-
-  // 披纱(后层,随风飘)
-  ctx.beginPath();
-  ctx.moveTo(-6,-52);
-  ctx.bezierCurveTo(-30,-40+sway*2,-34+sway*5,-15,-36+sway*8,0);
-  ctx.lineTo(8,0);
-  ctx.bezierCurveTo(6,-20,4,-40,8,-52);
-  ctx.closePath();
-  const vg = ctx.createLinearGradient(-30,-50,10,0);
-  vg.addColorStop(0,'rgba(210,225,255,.55)'); vg.addColorStop(1,'rgba(160,185,235,.2)');
-  ctx.fillStyle = vg; ctx.fill();
-
-  // 马尾(后层)
-  ctx.save();
-  ctx.translate(2,-90);
-  ctx.beginPath();
-  ctx.moveTo(0,0);
-  ctx.bezierCurveTo(-14+sway*3,6,-20+sway*6,26,-16+sway*9,46);
-  ctx.bezierCurveTo(-11+sway*7,34,-5+sway*3,16,4,3);
-  ctx.closePath();
-  ctx.fillStyle = CONFIG.hair; ctx.fill();
-  ctx.strokeStyle = CONFIG.rim; ctx.lineWidth = .3; ctx.stroke();
-  ctx.restore();
-
-  // 腿(被长裙遮挡,仅留下摆)
-  // 长袍主体
-  ctx.beginPath();
-  ctx.moveTo(-9,-56+breathe*.3);
-  ctx.bezierCurveTo(-13,-40,-17,-18,-18+sway*1.5,0);
-  ctx.lineTo(14+sway*1.5,0);
-  ctx.bezierCurveTo(13,-20,11,-40,9,-56+breathe*.3);
-  ctx.closePath();
-  const rg = ctx.createLinearGradient(-15,0,15,0);
-  rg.addColorStop(0,CONFIG.robeShade); rg.addColorStop(.35,CONFIG.robe); rg.addColorStop(1,'rgba(190,205,240,.9)');
-  ctx.fillStyle = rg; ctx.fill();
-  ctx.strokeStyle = CONFIG.rim; ctx.lineWidth = .35; ctx.stroke();
-  // 衣褶
-  ctx.strokeStyle = 'rgba(110,130,180,.35)'; ctx.lineWidth = .3;
-  for (let i = -2; i <= 2; i++) {
-    ctx.beginPath(); ctx.moveTo(i*3,-38); ctx.quadraticCurveTo(i*4.5+sway*.8,-18,i*5.5+sway*1.5,-1); ctx.stroke();
+// ===== 人物:Verlet 物理(马尾 / 裙摆 / 披纱) =====
+// 局部坐标:原点=脚底中心,单位=人物高度/100,y 向上为负
+class Chain {
+  constructor(n, len){ this.n=n; this.len=len; this.p=[]; this.q=[]; this.rest=[]; }
+  init(x,y,dx,dy){ for(let i=0;i<this.n;i++){ const px=x+dx*i, py=y+dy*i; this.p.push([px,py]); this.q.push([px,py]); this.rest.push([px,py]); } }
+  step(ax, ay, wind, stiff, damp){
+    this.p[0][0]=ax; this.p[0][1]=ay;
+    for(let i=1;i<this.n;i++){
+      const p=this.p[i], q=this.q[i];
+      const vx=(p[0]-q[0])*damp, vy=(p[1]-q[1])*damp;
+      q[0]=p[0]; q[1]=p[1];
+      p[0]+=vx+wind*(1+i*.15); p[1]+=vy+.02;
+      // 回复力保持造型
+      const r=this.rest[i]; p[0]+=(r[0]+ax-this.rest[0][0]-p[0])*stiff; p[1]+=(r[1]+ay-this.rest[0][1]-p[1])*stiff;
+    }
+    for(let k=0;k<4;k++) for(let i=1;i<this.n;i++){
+      const a=this.p[i-1], b=this.p[i];
+      let dx=b[0]-a[0], dy=b[1]-a[1]; const d=Math.hypot(dx,dy)||1e-4, diff=(d-this.len)/d;
+      if(i===1){ b[0]-=dx*diff; b[1]-=dy*diff; } else { a[0]+=dx*diff*.5; a[1]+=dy*diff*.5; b[0]-=dx*diff*.5; b[1]-=dy*diff*.5; }
+    }
   }
-  // 腰带
-  ctx.fillStyle = 'rgba(120,150,210,.9)';
-  ctx.beginPath(); ctx.roundRect(-9,-58+breathe*.3,18,3,1.2); ctx.fill();
+}
+// 马尾 3 缕
+const tails = [0,1,2].map(i => { const c=new Chain(14,3.3); c.init(3,-93,-.5-i*.25,3.2); c.i=i; return c; });
+// 裙摆 13 列(从腰到地面)
+const SK = 13, skirt = Array.from({length: SK}, (_,i) => {
+  const t=i/(SK-1)-.5, c=new Chain(9,6);
+  c.init(t*15,-56,t*3.4,5.9); return c;
+});
+// 后披纱 5 列
+const veil = Array.from({length: 6}, (_,i) => {
+  const c=new Chain(10,5.2); c.init(-6+i*1.4,-76,-.7-i*.1,5); return c;
+});
+let simT = 0;
+function stepPhysics(t){
+  const gs = gust; gust *= .96;
+  const base = .018 + .014*Math.sin(t*.9) + .01*Math.sin(t*2.3);
+  const breath = Math.sin(t*1.5);
+  const bob = breath*.35;
+  tails.forEach((c,i)=>c.step(2.8, -93+bob, -(base*1.6+gs*.05)+Math.sin(t*3+i)*.004, .006, .975));
+  skirt.forEach((c,i)=>{ const x=(i/(SK-1)-.5)*15;
+    c.step(x, -56+bob, base*.55+gs*.02+Math.sin(t*1.2+i*.4)*.003, .02, .965); });
+  veil.forEach((c,i)=>c.step(-6+i*1.4, -76+bob, -(base*1.3+gs*.04)+Math.sin(t*2+i)*.004, .008, .97));
+}
+function strokeChain(c, w0, w1, color){
+  ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=color;
+  for(let i=0;i<c.n-1;i++){
+    const k=i/(c.n-1); ctx.lineWidth=w0+(w1-w0)*k;
+    ctx.beginPath(); ctx.moveTo(c.p[i][0],c.p[i][1]); ctx.lineTo(c.p[i+1][0],c.p[i+1][1]); ctx.stroke();
+  }
+}
+function drawCharacter(t){
+  const h=H*CONFIG.charH, u=h/100, bob=Math.sin(t*1.5)*.35;
+  const [sr,sg,sb]=CONFIG.skin, [rr,rg,rb]=CONFIG.robe;
+  ctx.save();
+  ctx.translate(W*CONFIG.charX+mx*14, H*.935+my*5);
+  ctx.scale(u,u);
+  // 脚下水面倒影(月光冷色)
+  ctx.save(); ctx.scale(1,.18); const rg0=ctx.createRadialGradient(0,0,0,0,0,32);
+  rg0.addColorStop(0,'rgba(150,200,255,.28)'); rg0.addColorStop(1,'rgba(150,200,255,0)');
+  ctx.fillStyle=rg0; ctx.beginPath(); ctx.arc(0,0,32,0,7); ctx.fill(); ctx.restore();
 
-  // 上身(高领交领上衣)
+  // 披纱(半透明,身后)
+  for(let j=0;j<veil.length-1;j++) for(let i=0;i<veil[j].n-1;i++){
+    const a=veil[j].p[i], b=veil[j+1].p[i], c2=veil[j+1].p[i+1], d=veil[j].p[i+1];
+    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c2[0],c2[1]); ctx.lineTo(d[0],d[1]); ctx.closePath();
+    ctx.fillStyle=`rgba(${190+i*2},${210+i*2},255,${.2-i*.012})`; ctx.fill();
+  }
+  // 马尾
+  tails.forEach((c,i)=>{ strokeChain(c, 3.4-i*.6, .25, CONFIG.hair); });
+  tails.forEach((c,i)=>{ ctx.globalAlpha=.55; strokeChain(c, .5, .15, 'rgba(130,180,255,1)'); ctx.globalAlpha=1; });
+
+  // 裙摆:网格填充,月光自右侧(+x)照亮
+  for(let i=0;i<SK-1;i++) for(let r=0;r<skirt[i].n-1;r++){
+    const a=skirt[i].p[r], b=skirt[i+1].p[r], c2=skirt[i+1].p[r+1], d=skirt[i].p[r+1];
+    const lit=.35+.65*(i/(SK-1)), fade=.8+.2*r/8;
+    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c2[0],c2[1]); ctx.lineTo(d[0],d[1]); ctx.closePath();
+    const L=(.55+.45*lit);
+    ctx.fillStyle=`rgba(${rr*L*.82|0},${rg*L*.86|0},${Math.min(255,rb*L*.98)|0},.97)`;
+    ctx.fill(); ctx.strokeStyle=ctx.fillStyle; ctx.lineWidth=.35; ctx.stroke();
+  }
+  // 衣褶阴影线
+  ctx.strokeStyle='rgba(70,95,160,.28)'; ctx.lineWidth=.3;
+  for(let i=1;i<SK-1;i+=2){ ctx.beginPath(); skirt[i].p.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); }
+
+  // 躯干(交领上衣),轻微起伏
+  const sY=-78+bob, wY=-57+bob*.6;
   ctx.beginPath();
-  ctx.moveTo(-9.5,-58+breathe*.3);
-  ctx.quadraticCurveTo(-11,-70,-8,-77+breathe*.4);
-  ctx.lineTo(8,-77+breathe*.4);
-  ctx.quadraticCurveTo(11,-70,9.5,-58+breathe*.3);
-  ctx.closePath();
-  ctx.fillStyle = CONFIG.robe; ctx.fill();
-  ctx.strokeStyle = CONFIG.rim; ctx.lineWidth = .3; ctx.stroke();
-  ctx.strokeStyle = 'rgba(110,130,180,.6)';
-  ctx.beginPath(); ctx.moveTo(-5,-77); ctx.lineTo(1,-62); ctx.lineTo(6,-77); ctx.stroke();
-
-  // 手臂(抱于身前)
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = CONFIG.robeShade; ctx.lineWidth = 4.2;
-  ctx.beginPath(); ctx.moveTo(-9,-75+breathe*.4); ctx.quadraticCurveTo(-14,-62,-4,-60); ctx.stroke();
-  ctx.strokeStyle = CONFIG.skin; ctx.lineWidth = 2.6;
-  ctx.beginPath(); ctx.moveTo(-5,-60.5); ctx.lineTo(2,-61); ctx.stroke();
+  ctx.moveTo(-8.5,sY+1); ctx.quadraticCurveTo(-9,-67,-6.2,wY);
+  ctx.lineTo(6.2,wY); ctx.quadraticCurveTo(9,-67,8.5,sY+1);
+  ctx.quadraticCurveTo(0,sY-2.5,-8.5,sY+1); ctx.closePath();
+  const tg=ctx.createLinearGradient(-9,0,9,0);
+  tg.addColorStop(0,'rgba(165,185,225,1)'); tg.addColorStop(.6,'rgba(232,238,252,1)'); tg.addColorStop(1,'rgba(205,225,255,1)');
+  ctx.fillStyle=tg; ctx.fill();
+  ctx.strokeStyle='rgba(160,205,255,.9)'; ctx.lineWidth=.35; ctx.stroke();
+  // 衣领 V + 绣纹
+  ctx.strokeStyle='rgba(95,115,175,.75)'; ctx.lineWidth=.35;
+  ctx.beginPath(); ctx.moveTo(-4.2,sY-.4); ctx.lineTo(.8,-63+bob*.7); ctx.lineTo(5,sY-.4); ctx.stroke();
+  ctx.strokeStyle='rgba(120,150,215,.5)';
+  ctx.beginPath(); ctx.moveTo(2.2,-72+bob); ctx.bezierCurveTo(4.5,-70,2,-67,4.2,-65); ctx.stroke();
+  // 腰带 + 飘带
+  ctx.fillStyle='rgba(120,150,215,1)'; ctx.beginPath(); ctx.roundRect(-6.6,wY-1.6,13.2,3.2,1.4); ctx.fill();
+  const sw=Math.sin(t*2.2);
+  ctx.strokeStyle='rgba(150,175,230,.95)'; ctx.lineWidth=1.1; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(4.5,wY); ctx.quadraticCurveTo(7+sw*1.4,wY+8,5+sw*2.6,wY+16); ctx.stroke();
 
   // 颈
-  ctx.fillStyle = CONFIG.skin;
-  ctx.fillRect(-2.2,-82+breathe*.3,4.4,6);
-
-  // 头
-  const hx = Math.sin(t*.7)*.6;
-  ctx.save(); ctx.translate(hx,-89+breathe*.3); ctx.rotate(Math.sin(t*.7)*.03);
-  ctx.beginPath(); ctx.ellipse(0,0,6,7.3,0,0,7);
-  ctx.fillStyle = CONFIG.skin; ctx.fill();
-  // 发与刘海
-  ctx.fillStyle = CONFIG.hair;
-  ctx.beginPath();
-  ctx.moveTo(-6.6,1); ctx.bezierCurveTo(-8,-12,8,-12,6.6,1);
-  ctx.bezierCurveTo(6.4,-3,5,-5.5,3.5,-5.2);
-  ctx.lineTo(0,-3.6); ctx.lineTo(-3.5,-5.2);
-  ctx.bezierCurveTo(-5,-5.5,-6.4,-3,-6.6,1);
-  ctx.fill();
+  ctx.fillStyle=`rgb(${sr-14},${sg-14},${sb-10})`; ctx.fillRect(-1.9,-83+bob,3.8,6);
+  // 头(轻微摆动)
+  const hr=Math.sin(t*.6)*.035;
+  ctx.save(); ctx.translate(Math.sin(t*.6)*.5,-89.5+bob); ctx.rotate(hr);
+  // 后发
+  ctx.fillStyle=CONFIG.hair; ctx.beginPath(); ctx.ellipse(.4,.4,6.8,7.8,0,0,7); ctx.fill();
+  // 脸
+  const fgd=ctx.createLinearGradient(-5,0,5,0);
+  fgd.addColorStop(0,`rgb(${sr-24},${sg-26},${sb-20})`); fgd.addColorStop(.7,`rgb(${sr},${sg},${sb})`); fgd.addColorStop(1,`rgb(${sr+10},${sg+12},${sb+14})`);
+  ctx.fillStyle=fgd; ctx.beginPath(); ctx.moveTo(-5.2,-2.5);
+  ctx.bezierCurveTo(-5.4,3.5,-2.6,7.4,0,7.7); ctx.bezierCurveTo(2.6,7.4,5.4,3.5,5.2,-2.5);
+  ctx.bezierCurveTo(4,-6,-4,-6,-5.2,-2.5); ctx.fill();
+  // 刘海(齐刘海 + 两侧垂发)
+  ctx.fillStyle=CONFIG.hair; ctx.beginPath();
+  ctx.moveTo(-6.4,2.5); ctx.bezierCurveTo(-8,-9,8,-9,6.4,2.5);
+  ctx.bezierCurveTo(6.2,-.5,5.6,-3,4.4,-3.6); ctx.bezierCurveTo(2.4,-2.6,.4,-2.8,-1,-3.8);
+  ctx.bezierCurveTo(-2.8,-2.8,-4.6,-3,-5.2,-1); ctx.bezierCurveTo(-5.8,0,-6.2,1.4,-6.4,2.5); ctx.fill();
+  ctx.strokeStyle='rgba(120,170,255,.55)'; ctx.lineWidth=.3; ctx.beginPath(); ctx.moveTo(-1.5,-6.2); ctx.bezierCurveTo(2,-6.8,5,-5,6,-1.4); ctx.stroke();
   // 发饰
-  ctx.fillStyle = '#c8d6ff'; ctx.beginPath(); ctx.arc(2,-8.2,.9,0,7); ctx.fill();
-  // 眼(偶尔眨眼)
-  const blink = (t % 4.5) < .12 ? .15 : 1;
-  ctx.fillStyle = '#1a1420';
-  for (const ex of [-2.5, 2.5]) { ctx.beginPath(); ctx.ellipse(ex,.3,.9,.9*blink,0,0,7); ctx.fill(); }
-  // 微笑
-  ctx.strokeStyle = '#b4575f'; ctx.lineWidth = .35;
-  ctx.beginPath(); ctx.moveTo(-1.8,3.6); ctx.quadraticCurveTo(0,5,1.8,3.6); ctx.stroke();
+  ctx.fillStyle='#cfdcff'; ctx.beginPath(); ctx.arc(3.8,-6,.85,0,7); ctx.fill();
+  // 眼睛:眼白+瞳+高光,眨眼
+  const bl=(t%4.2)<.13?.12:1;
+  for(const ex of [-2.2,2.4]){
+    ctx.fillStyle='rgba(245,240,240,.95)'; ctx.beginPath(); ctx.ellipse(ex,.9,1.25,1.0*bl,0,0,7); ctx.fill();
+    ctx.fillStyle='#14101a'; ctx.beginPath(); ctx.ellipse(ex+.1,.9,.72,.72*bl,0,0,7); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(ex+.4,.55,.22,0,7); ctx.fill();
+    ctx.strokeStyle='#0a0810'; ctx.lineWidth=.35; ctx.beginPath(); ctx.moveTo(ex-1.4,.5*bl+.3); ctx.quadraticCurveTo(ex,-.5,ex+1.5,.3); ctx.stroke();
+  }
+  // 腮红 + 微笑
+  ctx.fillStyle='rgba(235,120,130,.22)'; for(const ex of [-3.4,3.6]){ ctx.beginPath(); ctx.ellipse(ex,3.5,1.3,.8,0,0,7); ctx.fill(); }
+  ctx.strokeStyle='#b2525e'; ctx.lineWidth=.38; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-1.6,4.9); ctx.quadraticCurveTo(.2,6,2.0,4.8); ctx.stroke();
   ctx.restore();
 
+  // 手臂:双手交叠于腹前
+  ctx.lineCap='round';
+  ctx.strokeStyle='rgba(176,196,236,1)'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(-7.8,sY+3); ctx.quadraticCurveTo(-11,-66+bob*.5,-3.5,-59+bob*.5); ctx.stroke();
+  ctx.strokeStyle='rgba(226,236,255,1)'; ctx.lineWidth=3.6;
+  ctx.beginPath(); ctx.moveTo(7.6,sY+3); ctx.quadraticCurveTo(10.5,-66+bob*.5,2.8,-59.6+bob*.5); ctx.stroke();
+  ctx.strokeStyle=`rgb(${sr},${sg},${sb})`; ctx.lineWidth=2.1;
+  ctx.beginPath(); ctx.moveTo(-3.6,-59.2+bob*.5); ctx.lineTo(1.8,-59.8+bob*.5); ctx.stroke();
+  // 轮廓边缘光(右侧,来自月光)
+  ctx.strokeStyle='rgba(170,215,255,.45)'; ctx.lineWidth=.45;
+  ctx.beginPath(); ctx.moveTo(8.5,sY+1); ctx.quadraticCurveTo(9,-67,6.2,wY); ctx.stroke();
   ctx.restore();
 }
 
-// ===== 主循环 =====
-let last = performance.now();
+let last=performance.now();
 function frame(now){
-  const dt = Math.min(now - last, 50); last = now;
-  const t = now / 1000;
-  mx += (tmx - mx) * .05; my += (tmy - my) * .05;
-  drawSky(t);
-  drawRocks();
-  drawFlies(t, dt);
+  const dt=Math.min(now-last,50); last=now;
+  const t=now/1000;
+  mx+=(tmx-mx)*.05; my+=(tmy-my)*.05;
+  // 背景
+  gl.uniform2f(uR,glc.width,glc.height); gl.uniform1f(uT,t); gl.uniform2f(uM,mx,-my); gl.uniform1f(uG,1);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  // 前景
+  ctx.clearRect(0,0,W,H);
+  stepPhysics(t);
   drawCharacter(t);
-  // 暗角
-  const vg = ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.8);
-  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,10,.55)');
-  ctx.fillStyle = vg; ctx.fillRect(0,0,W,H);
+  drawFlies(t,dt);
   requestAnimationFrame(frame);
 }
 resize();
