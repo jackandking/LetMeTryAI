@@ -270,6 +270,18 @@ async function main() {
   }
   const [appId, appName, appDesc] = args;
 
+  // ── 第3步字段填充（2026-12-13）：模板 recreate 的「任务介绍/结算说明/必选要求/
+  //    示例视频」都是旧的刮刮乐通用文案。达人乱挂无关视频的直接根因之一是
+  //    任务介绍里没有任何"必须做对题内容"的约束，且示例视频为空。
+  //    这些字段在第3步（第二个「下一步」后）才可见，用真实 locator.fill 才
+  //    能触发 Vue v-model（evaluate 直接设 value 不会更新字数统计，已验证）。
+  //    全部可选：不设环境变量则完全保持原行为（不影响已验证的 10 任务链路）。
+  const KS_TASK_INTRO = process.env.KS_TASK_INTRO || '';
+  const KS_TASK_SETTLEMENT = process.env.KS_TASK_SETTLEMENT || '';
+  const KS_TASK_REQUIREMENTS = process.env.KS_TASK_REQUIREMENTS || '';
+  const KS_TASK_OPTIONAL = process.env.KS_TASK_OPTIONAL || '';
+  const KS_REF_VIDEOS = (process.env.KS_REF_VIDEOS || '').split('|').map(s => s.trim()).filter(Boolean).slice(0, 3);
+
   // Brand-Path consistency check (CRITICAL: prevents mounting on wrong mini-app)
   const profileId = Object.keys(PROFILE_SOURCE_TASKS).find(k => PROFILE_SOURCE_TASKS[k] === SOURCE_TASK_ID) || 'unknown';
   const brandCheck = validateBrandPathConsistency(appId, profileId);
@@ -672,6 +684,47 @@ async function main() {
         }
     } catch(e) {
         console.log('⚠️ Error clicking 2nd "Next Step":', e.message);
+    }
+
+    // 8.5 Step-3 fields (2026-12-13): task intro / settlement / requirements /
+    //     reference videos. All fields live in step 3 and are now visible after
+    //     the 2nd "下一步". Only act when the matching env var is set, so the
+    //     previously-verified 10-task flow stays byte-for-byte unchanged.
+    const fillStep3Text = async (selector, value, label) => {
+      if (!value) return;
+      const loc = activePage.locator(selector).first();
+      if (!(await loc.count()) || !(await loc.isVisible())) {
+        console.log(`⚠️ [step3] ${label} field not visible — skipped`);
+        return;
+      }
+      await loc.fill(value);
+      console.log(`✅ [step3] ${label} filled (${value.length} chars)`);
+    };
+    await fillStep3Text('textarea[placeholder*="请简要介绍任务"]', KS_TASK_INTRO, '任务介绍');
+    await fillStep3Text('textarea[placeholder*="请简要概括结算模式"]', KS_TASK_SETTLEMENT, '结算说明');
+    await fillStep3Text('textarea[placeholder*="请填写任务的必选要求"]', KS_TASK_REQUIREMENTS, '必选要求');
+    await fillStep3Text('textarea[placeholder*="请填写任务的可选要求"]', KS_TASK_OPTIONAL, '可选要求');
+    if (KS_REF_VIDEOS.length) {
+      // 已有 1 个示例视频槽位（模板自带，置空）。先填第 1 个，其余点「添加示例视频」。
+      for (let i = 0; i < KS_REF_VIDEOS.length; i++) {
+        const refInputs = activePage.locator('input[placeholder*="示例视频"]');
+        if (i > 0) {
+          const addBtn = activePage.locator('button', { hasText: '添加示例视频' }).first();
+          if (await addBtn.isVisible().catch(() => false)) {
+            await addBtn.click();
+            await activePage.waitForTimeout(800);
+          }
+        }
+        const refInput = refInputs.nth(i);
+        if (await refInput.count() && await refInput.isVisible().catch(() => false)) {
+          await refInput.fill(KS_REF_VIDEOS[i]);
+          await refInput.press('Enter');
+          await activePage.waitForTimeout(1200);
+          console.log(`✅ [step3] 示例视频${i + 1} = ${KS_REF_VIDEOS[i]}`);
+        } else {
+          console.log(`⚠️ [step3] 示例视频${i + 1} 输入槽位不可见 — skipped`);
+        }
+      }
     }
 
     // 9. Date Selection
