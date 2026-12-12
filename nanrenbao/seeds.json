@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-11T01:05:03.644643Z",
+  "updated_at": "2026-12-12T01:05:03.320541Z",
   "source": "evolve.py",
   "note": "胜出 DNA 维度与冠军种子；skill 运行时 fetch 失败回退内置兜底。",
   "dimension_leaderboard": {
@@ -71,9 +71,9 @@
     "wardrobe": [
       {
         "value": "月白狐火纹长袍（全遮蔽 opaque proper coverage, elegant gown）",
-        "sum": 934,
+        "sum": 937,
         "n": 1,
-        "avg": 934.0
+        "avg": 937.0
       },
       {
         "value": "赤色绣金丝战袍（银甲叶镶边·革带束腰·全遮蔽不透明，着衣非内衣），紧裹丰盈巨乳呈饱满曲线; NEVER 露点/透视/高透",
@@ -89,9 +89,9 @@
       },
       {
         "value": "冰川天女冰绡仙裙（冰纹，全遮蔽 opaque proper coverage, elegant celestial gown）",
-        "sum": 78,
+        "sum": 83,
         "n": 1,
-        "avg": 78.0
+        "avg": 83.0
       },
       {
         "value": "极小月白淡青 dudou（淡银刺绣）+ 单条高透冷纱 at hip，opaque<1/4; NEVER drape/robe/gown/hanfu/veil",
@@ -103,9 +103,9 @@
     "mood": [
       {
         "value": "妖异·青丘九尾",
-        "sum": 934,
+        "sum": 937,
         "n": 1,
-        "avg": 934.0
+        "avg": 937.0
       },
       {
         "value": "英气·飒爽·自信·威严",
@@ -121,9 +121,9 @@
       },
       {
         "value": "冰魄·冰川仙子",
-        "sum": 78,
+        "sum": 83,
         "n": 1,
-        "avg": 78.0
+        "avg": 83.0
       },
       {
         "value": "清冷·孤高·隐忍·仙气",
@@ -167,9 +167,9 @@
     "camera": [
       {
         "value": "85mm",
-        "sum": 3223,
+        "sum": 3251,
         "n": 247,
-        "avg": 13.0
+        "avg": 13.2
       },
       {
         "value": "85mm f/1.8 shallow depth of field.",
@@ -233,7 +233,7 @@
     {
       "table": "beauty_images",
       "id": 826,
-      "view_count": 934,
+      "view_count": 937,
       "dna": {
         "subject": "九尾狐（山海经·青丘）reinterpret，非真人仿冒",
         "scene": "青丘月下·九尾如焰·狐火幽幽",
@@ -302,7 +302,7 @@
     {
       "table": "beauty_images",
       "id": 764,
-      "view_count": 78,
+      "view_count": 83,
       "dna": {
         "subject": "冰川天女（冰川天女传·冰宫）reinterpret，非真人仿冒",
         "scene": "冰川天女宫·冰峰玉阙·雪月交辉",
