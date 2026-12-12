@@ -1,0 +1,16 @@
+{
+  "id": "code-animations",
+  "name": "编程动画",
+  "description": "用 vibe coding 让 AI 写代码做出的动画作品，点开就能看。",
+  "category": "编程动画",
+  "directory": "code-animations",
+  "url": "code-animations",
+  "tags": [
+    "编程动画",
+    "vibe coding",
+    "Canvas",
+    "AI"
+  ],
+  "featured": true,
+  "status": "active"
+}
