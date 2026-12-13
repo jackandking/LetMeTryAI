@@ -231,3 +231,7 @@ __pycache__/
 # 浏览器会话缓存与生成中间产物（12-02 git 卫生规则）
 .playwright-cli/
 *.gen-*/
+
+# 达人积累飞轮：主库 talent-pool.json + config 需跟踪；日报/快照不进 git
+.automation/talent-pool/daily/
+.automation/talent-pool/snapshots/
