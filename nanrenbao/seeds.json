@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-12T01:05:03.320541Z",
+  "updated_at": "2026-12-13T01:05:03.570382Z",
   "source": "evolve.py",
   "note": "胜出 DNA 维度与冠军种子；skill 运行时 fetch 失败回退内置兜底。",
   "dimension_leaderboard": {
@@ -89,9 +89,9 @@
       },
       {
         "value": "冰川天女冰绡仙裙（冰纹，全遮蔽 opaque proper coverage, elegant celestial gown）",
-        "sum": 83,
+        "sum": 86,
         "n": 1,
-        "avg": 83.0
+        "avg": 86.0
       },
       {
         "value": "极小月白淡青 dudou（淡银刺绣）+ 单条高透冷纱 at hip，opaque<1/4; NEVER drape/robe/gown/hanfu/veil",
@@ -121,9 +121,9 @@
       },
       {
         "value": "冰魄·冰川仙子",
-        "sum": 83,
+        "sum": 86,
         "n": 1,
-        "avg": 83.0
+        "avg": 86.0
       },
       {
         "value": "清冷·孤高·隐忍·仙气",
@@ -167,7 +167,7 @@
     "camera": [
       {
         "value": "85mm",
-        "sum": 3251,
+        "sum": 3272,
         "n": 247,
         "avg": 13.2
       },
@@ -184,16 +184,16 @@
         "avg": 8.0
       },
       {
+        "value": "50mm",
+        "sum": 13,
+        "n": 2,
+        "avg": 6.5
+      },
+      {
         "value": "85mm f/1.8, shallow DOF, vertical 9:16.",
         "sum": 26,
         "n": 4,
         "avg": 6.5
-      },
-      {
-        "value": "50mm",
-        "sum": 12,
-        "n": 2,
-        "avg": 6.0
       }
     ],
     "body_type": [
@@ -302,7 +302,7 @@
     {
       "table": "beauty_images",
       "id": 764,
-      "view_count": 83,
+      "view_count": 86,
       "dna": {
         "subject": "冰川天女（冰川天女传·冰宫）reinterpret，非真人仿冒",
         "scene": "冰川天女宫·冰峰玉阙·雪月交辉",
