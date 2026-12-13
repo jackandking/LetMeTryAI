@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>壁纸盒子 · 高清壁纸免费领</title>
+<style>
+  :root{
+    --ink:#1c1c28; --ink2:#5a5a70; --line:#e8e6ef; --card:#fff;
+    --bg:#f6f6fa; --brand:#7c4dff; --brand2:#a97cff;
+    --ok:#13a06a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .wrap{max-width:680px;margin:0 auto;padding:0 14px 56px}
+  header{background:linear-gradient(135deg,#1b1033,#4a2a8a 60%,#7c4dff);color:#fff;padding:26px 18px 22px;text-align:center}
+  header h1{font-size:22px;letter-spacing:.5px}
+  header p{margin-top:6px;font-size:13px;color:rgba(255,255,255,.82)}
+  .tag{display:inline-block;margin-bottom:8px;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:2px 12px;font-size:12px;color:rgba(255,255,255,.9)}
+  .tabs{display:flex;gap:8px;margin:14px 0 4px;overflow-x:auto;padding-bottom:2px}
+  .tab{flex-shrink:0;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer}
+  .tab.on{background:linear-gradient(90deg,var(--brand),var(--brand2));border-color:transparent;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .cell{position:relative;border-radius:12px;overflow:hidden;background:#ddd;cursor:pointer;aspect-ratio:9/16}
+  .cell img{width:100%;height:100%;object-fit:cover;display:block}
+  .cell .nm{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.62));color:#fff;font-size:11.5px;padding:16px 7px 6px}
+  .cell .ok{position:absolute;top:6px;right:6px;background:var(--ok);color:#fff;border-radius:999px;font-size:10.5px;padding:1.5px 7px;font-weight:700}
+  .groupbar{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+  .groupbar h2{font-size:16.5px}
+  .groupbar .all{border:none;background:#f1ebff;color:var(--brand);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .groupbar .all.done{background:#e7f7ef;color:var(--ok)}
+  .hint{font-size:12.5px;color:var(--ink2);margin-top:8px}
+  /* 大图弹层 */
+  #viewer{position:fixed;inset:0;background:rgba(8,6,18,.94);z-index:50;display:none;flex-direction:column;align-items:center;overflow-y:auto}
+  #viewer.on{display:flex}
+  #viewer .top{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;color:#fff}
+  #viewer .top b{font-size:15px}
+  #viewer .close{background:rgba(255,255,255,.14);border:none;color:#fff;border-radius:999px;padding:6px 16px;font-size:13px;cursor:pointer}
+  #viewer .stage{width:100%;max-width:560px;padding:0 16px 10px;display:flex;justify-content:center}
+  #viewer .stage img,#viewer .stage canvas{max-width:100%;border-radius:12px;display:block}
+  #viewer .gatebox{width:100%;max-width:560px;padding:0 16px 30px}
+  .gate{background:#17102b;border:1.5px solid #3d2a66;border-radius:14px;padding:16px;color:#eee}
+  .gate b{font-size:16px;color:#fff}
+  .gate p{font-size:13.5px;color:#b9b3d0;margin-top:6px}
+  .gate .reward{color:#c9b4ff;font-weight:700}
+  .btn{display:block;width:100%;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;letter-spacing:.5px;cursor:pointer;text-align:center}
+  .btn-main{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;margin-top:14px}
+  .btn-ghost{background:rgba(255,255,255,.1);color:#e7e2f5;border:1.5px solid #3d2a66;margin-top:10px}
+  .savehint{display:none;background:#132b1f;border:1px solid #1f5e40;border-radius:12px;padding:12px 14px;margin-top:12px;color:#bfe9d4;font-size:13.5px}
+  .disc{font-size:11.5px;color:#9a9aa8;text-align:center;padding:16px 12px 0;line-height:1.7}
+  #dbg{display:none;font-size:11px;color:#999;word-break:break-all;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">原创AI壁纸 · 免费领</div>
+  <h1>壁纸盒子</h1>
+  <p>看上的壁纸，看段视频就能保存原图</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="groupbar"><h2 id="gTitle"></h2><button class="all" id="bAll"></button></div>
+  <div class="grid" id="grid"></div>
+  <p class="hint">点开任意一张即可预览；缩略图仅供挑选，保存高清原图需解锁。</p>
+</div>
+
+<div id="viewer">
+  <div class="top"><b id="vName"></b><button class="close" id="vClose">关闭</button></div>
+  <div class="stage" id="vStage"></div>
+  <div class="gatebox" id="vGatebox"></div>
+</div>
+
+<p class="disc">壁纸均为本站原创生成，仅限个人手机壁纸用途。<br>图片保存在你手机本地，不上传任何个人信息。</p>
+<div id="dbg"></div>
+
+<script>
+/* ========== 数据 ========== */
+var GROUPS=[
+ {id:'guofeng',name:'国风幻想',imgs:[
+   {id:'g1',name:'灯笼夜城'},{id:'g2',name:'樱花古镇'},{id:'g3',name:'云海仙山'}]},
+ {id:'fengjing',name:'治愈风景',imgs:[
+   {id:'f1',name:'雪山日出'},{id:'f2',name:'夏日海边'},{id:'f3',name:'萤火森林'}]},
+ {id:'xingkong',name:'星空宇宙',imgs:[
+   {id:'s1',name:'深空星云'},{id:'s2',name:'极光湖面'},{id:'s3',name:'流金抽象'}]},
+ {id:'wenzi',name:'情绪文字',imgs:[
+   {id:'w1',name:'慢慢来'},{id:'w2',name:'风与好运'},{id:'w3',name:'好好生活'},
+   {id:'w4',name:'每步都算数'},{id:'w5',name:'开心最大'},{id:'w6',name:'恰逢其时'}]}
+];
+var QUOTES={
+ w1:{t:'慢慢来',s:'谁不是一边受伤\n一边长大',g:['#1b1033','#7c4dff','#d76ad0']},
+ w2:{t:'风与好运',s:'风会带走烦恼\n也会带来好运',g:['#0e2a3a','#2a8fbd','#8fd8e8']},
+ w3:{t:'好好生活',s:'今天也要\n好好吃饭 好好睡觉',g:['#3a1b10','#e8814d','#ffd08a']},
+ w4:{t:'每步都算数',s:'你走的每一步\n都算数',g:['#10231a','#2f9e6b','#bfe9c8']},
+ w5:{t:'开心最大',s:'世界很大\n开心最重要',g:['#3a1030','#c2458f','#ffb3d9']},
+ w6:{t:'恰逢其时',s:'所有的相遇\n都是恰逢其时',g:['#22243d','#5a6bc0','#aeb8ff']}
+};
+var IMG_BASE='../assets/wallpapers/';
+
+/* ========== 状态 ========== */
+var KEY='wp_state_v1';
+var st={cur:'guofeng',unlocked:{},unlockedGroup:{},pending:null};
+var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
+var finishedAd=location.search.indexOf('finishedAd=true')!==-1;
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.unlocked){st=s;st.unlocked=st.unlocked||{};st.unlockedGroup=st.unlockedGroup||{};st.pending=st.pending||null;}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function track(a,v){try{fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({appId:'tools.wallpaper-hub',event:a,value:v==null?1:v,landing_path:location.pathname}),keepalive:true}).catch(function(){});}catch(e){}}
+function isUnlocked(gid,iid){return st.unlockedGroup[gid]||st.unlocked[iid];}
+
+/* ========== 文字壁纸 canvas ========== */
+function drawQuote(iid,w){
+  var q=QUOTES[iid];
+  var h=Math.round(w*16/9);
+  var c=document.createElement('canvas');c.width=w;c.height=h;
+  var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,q.g[0]);g.addColorStop(.55,q.g[1]);g.addColorStop(1,q.g[2]);
+  x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle='rgba(255,255,255,.10)';
+  x.beginPath();x.arc(w*0.82,h*0.22,w*0.3,0,7);x.fill();
+  x.beginPath();x.arc(w*0.15,h*0.8,w*0.22,0,7);x.fill();
+  var fs=Math.round(w*0.15);
+  x.fillStyle='rgba(255,255,255,.92)';
+  x.font='bold '+fs+'px "PingFang SC","Microsoft YaHei",sans-serif';
+  x.textAlign='center';
+  x.fillText(q.t,w/2,h*0.46);
+  x.font=(fs*0.36)+'px "PingFang SC",sans-serif';
+  x.fillStyle='rgba(255,255,255,.85)';
+  var lines=q.s.split('\n');
+  for(var i=0;i<lines.length;i++)x.fillText(lines[i],w/2,h*0.60+i*fs*0.55);
+  x.font=(fs*0.22)+'px sans-serif';
+  x.fillStyle='rgba(255,255,255,.55)';
+  x.fillText('— 壁纸盒子 —',w/2,h*0.90);
+  return c;
+}
+
+/* ========== 列表 ========== */
+function curGroup(){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i].id===st.cur)return GROUPS[i];return GROUPS[0];}
+function renderTabs(){
+  var h='';
+  for(var i=0;i<GROUPS.length;i++){
+    var g=GROUPS[i];
+    h+='<button class="tab'+(g.id===st.cur?' on':'')+'" data-g="'+g.id+'">'+g.name+'</button>';
+  }
+  $('tabs').innerHTML=h;
+  var bs=$('tabs').querySelectorAll('.tab');
+  for(var j=0;j<bs.length;j++)bs[j].onclick=function(){st.cur=this.getAttribute('data-g');save();renderTabs();renderGroup();track('switch_group',st.cur);};
+}
+function renderGroup(){
+  var g=curGroup();
+  $('gTitle').textContent=g.name;
+  var allDone=!!st.unlockedGroup[g.id];
+  var bAll=$('bAll');
+  bAll.textContent=allDone?'✓ 本组已解锁':'看视频 · 解锁本组全部';
+  bAll.className='all'+(allDone?' done':'');
+  bAll.onclick=function(){if(!allDone)watchAd({type:'group',id:g.id});};
+  var h='';
+  for(var i=0;i<g.imgs.length;i++){
+    var im=g.imgs[i],u=isUnlocked(g.id,im.id);
+    var src=im.id.charAt(0)==='w'?drawQuote(im.id,200).toDataURL('image/jpeg',0.8):IMG_BASE+'thumb-'+im.id+'.jpg';
+    h+='<div class="cell" data-i="'+im.id+'">'+
+       (u?'<span class="ok">已解锁</span>':'')+
+       '<img loading="lazy" src="'+src+'" alt="'+im.name+'">'+
+       (im.id.charAt(0)==='w'?'':'<span class="nm">'+im.name+'</span>')+'</div>';
+  }
+  $('grid').innerHTML=h;
+  var cs=$('grid').querySelectorAll('.cell');
+  for(var k=0;k<cs.length;k++)cs[k].onclick=function(){openViewer(this.getAttribute('data-i'));};
+}
+
+/* ========== 大图弹层 ========== */
+var vCur=null;
+function openViewer(iid){
+  vCur={gid:st.cur,iid:iid};
+  track('view_full',iid);
+  var g=curGroup(),im=null;
+  for(var i=0;i<g.imgs.length;i++)if(g.imgs[i].id===iid)im=g.imgs[i];
+  $('vName').textContent=g.name+' · '+im.name;
+  renderViewer();
+  $('viewer').classList.add('on');
+}
+function renderViewer(){
+  var gid=vCur.gid,iid=vCur.iid,u=isUnlocked(gid,iid);
+  var stage=$('vStage'),gatebox=$('vGatebox');
+  if(iid.charAt(0)==='w'){
+    stage.innerHTML='';
+    if(u){
+      var big=drawQuote(iid,1080);
+      var img=document.createElement('img');
+      img.src=big.toDataURL('image/png');
+      stage.appendChild(img);
+    }else{
+      stage.appendChild(drawQuote(iid,360));
+    }
+  }else{
+    stage.innerHTML='<img '+(u?'src="'+IMG_BASE+iid+'.jpg"':'src="'+IMG_BASE+'thumb-'+iid+'.jpg" style="filter:blur(1.5px)"')+' alt="">';
+  }
+  if(u){
+    gatebox.innerHTML='<div class="savehint" style="display:block">✅ 已解锁高清原图。长按上面的图片，选择「保存图片」即可设为壁纸。</div>';
+  }else{
+    gatebox.innerHTML=
+      '<div class="gate"><b>保存这张高清原图</b><p>看一段约 30 秒视频，即可解锁 <span class="reward">高清原图</span>，长按就能保存。也可以回列表「解锁本组全部」。</p>'+
+      '<button class="btn btn-main" id="bOne">看视频 · 解锁这张原图</button>'+
+      '<button class="btn btn-ghost" id="bGrp">看视频 · 解锁「'+curGroup().name+'」全部</button></div>';
+    $('bOne').onclick=function(){watchAd({type:'img',id:iid});};
+    $('bGrp').onclick=function(){watchAd({type:'group',id:gid});};
+  }
+}
+function closeViewer(){$('viewer').classList.remove('on');vCur=null;renderGroup();}
+$('vClose').onclick=closeViewer;
+
+/* ========== 广告：看完才发奖 ========== */
+function watchAd(pending){
+  st.pending=pending;save();
+  track('ad_click_'+pending.type,pending.id);
+  if(IS_KS){
+    try{ks.navigateTo({url:'/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=tools/wallpaper-hub'});}
+    catch(e){afterAd();}
+  }else{
+    setTimeout(afterAd,1100);
+  }
+}
+function afterAd(){
+  var p=st.pending;
+  if(p){
+    if(p.type==='img'&&!st.unlocked[p.id]){st.unlocked[p.id]=true;track('ad_unlock_img',p.id);}
+    if(p.type==='group'&&!st.unlockedGroup[p.id]){st.unlockedGroup[p.id]=true;track('ad_unlock_group',p.id);}
+  }
+  st.pending=null;save();
+  try{history.replaceState({},document.title,location.pathname);}catch(e){}
+  renderGroup();
+  if(vCur)renderViewer();
+}
+
+/* ========== 启动 ========== */
+load();
+$('dbg').textContent='IS_KS='+IS_KS+' finishedAd='+finishedAd+' pending='+JSON.stringify(st.pending);
+if(finishedAd){afterAd();}
+else{renderTabs();renderGroup();}
+</script>
+</body>
+</html>
