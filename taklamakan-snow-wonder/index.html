@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="baidu_union_verify" content="a474889f17de23d877149d511beb790d">
+    <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
+    <script>
+        var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "https://hm.baidu.com/hm.js?4ec6d2ddfd5746ce248a74a75c1d4fba";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+    <title>沙漠下雪奇景，您见过吗？</title>
+    <script src="../util.js"></script>
+    <script src="app.js?v=2"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1 id="pageTitle">塔克拉玛干沙漠下雪了，您见过这样的奇景吗？</h1>
+        </header>
+
+        <main>
+            <form id="questionnaire">
+                <div class="question" id="questionArea">
+                    <p id="questionText" class="question-text">塔克拉玛干沙漠下雪了，您见过这样的奇景吗？</p>
+                    <div class="options-grid" id="optionsContainer">
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="seen-snow-in-desert">
+                            <div class="card-image">
+                                <img src="images/seen-snow-in-desert.svg" alt="沙漠沙丘上覆盖着白雪的奇景" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">亲眼见过沙漠下雪</h3>
+                                <p class="option-desc">亲眼见过，雪落沙丘的画面很难忘</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="seen-on-tv">
+                            <div class="card-image">
+                                <img src="images/seen-on-tv.svg" alt="电视画面中播放沙漠下雪的场景" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">只在电视上见过</h3>
+                                <p class="option-desc">在电视或手机上看到过，觉得挺稀奇</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="first-time-hearing">
+                            <div class="card-image">
+                                <img src="images/first-time-hearing.svg" alt="老人看着手机里沙漠下雪新闻露出好奇表情" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">头一回听说</h3>
+                                <p class="option-desc">头一回听说沙漠也会下雪，真想去看看</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="want-to-see-photos">
+                            <div class="card-image">
+                                <img src="images/want-to-see-photos.svg" alt="沙漠雪景照片展示在手机屏幕上" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">想看看雪景照片</h3>
+                                <p class="option-desc">没见过，但很想看看沙漠雪景的照片</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+
+            <div class="result" id="result">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>正在获取最新数据...</p>
+                </div>
+            </div>
+
+            <button class="show-result-btn" id="showResultBtn" onclick="showAd()" style="display:none;">
+                <span>查看结果</span>
+            </button>
+        </main>
+
+        <footer class="page-footer">
+            <div class="more" id="more">
+                <a target="_blank" onclick="jumpToIndex()">返回主页查看更多</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('debug') === 'true') {
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/vconsole@3.15.1/dist/vconsole.min.js';
+                script.onload = function() {
+                    if (window.VConsole) new window.VConsole();
+                };
+                document.head.appendChild(script);
+            }
+        })();
+    </script>
+<div style="text-align:center;font-size:12px;color:#999;padding:8px 0 16px;"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#999;text-decoration:none;">京ICP备2024092319号-1</a></div>
+</body>
+</html>
