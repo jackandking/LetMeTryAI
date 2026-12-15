@@ -9,6 +9,7 @@
     <script src="../config.js"></script>
     <script src="points-system.js"></script>
         <script src="harem.js"></script>
+    <script src="name-badge.js"></script>
     <script>
         var _hmt = _hmt || [];
         (function() {
@@ -139,6 +140,28 @@
             height: 300px;
             overflow: hidden;
         }
+
+        /* 卡片人物名称角标（名字来自图片 DNA 的 subject，与男人宝一致） */
+        .wnb-name-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: rgba(20, 20, 30, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            color: #fff;
+            line-height: 1.15;
+            pointer-events: none;
+            max-width: 60%;
+        }
+        .wnb-name-badge-name { font-size: 0.8em; font-weight: 700; letter-spacing: 0.5px; }
+        .wnb-name-badge-src { font-size: 0.62em; opacity: 0.75; }
 
         .gallery-item img {
             width: 100%;
@@ -281,6 +304,10 @@
             .gallery-item .image-wrapper {
                 height: 200px;
             }
+
+            .wnb-name-badge { padding: 3px 6px; border-radius: 6px; }
+            .wnb-name-badge-name { font-size: 0.72em; }
+            .wnb-name-badge-src { font-size: 0.58em; }
 
             .gallery-item img {
                 height: 200px;
@@ -618,7 +645,8 @@
                     },
                     body: JSON.stringify({
                         // 快手上线要求：用户投稿须审核通过后展示（pending/rejected 不外露）
-                        sql: "SELECT id, image_url, view_count, created_at FROM handsome_images WHERE deleted = 0 AND review_status = 'approved' ORDER BY view_count DESC, created_at DESC",
+                        // subject：人物名字角标数据源（prompt_dna.subject，无则为 NULL，解析不出则不显示）
+                        sql: "SELECT id, image_url, view_count, created_at, JSON_UNQUOTE(JSON_EXTRACT(prompt_dna, '$.subject')) AS subject FROM handsome_images WHERE deleted = 0 AND review_status = 'approved' ORDER BY view_count DESC, created_at DESC",
                         params: []
                     })
                 });
@@ -677,6 +705,10 @@
                             }
                             
                                 imageWrapper.appendChild(img);
+
+                                // 人物名字角标：从 DNA subject 解析，解析不出则不显示（与男人宝一致）
+                                if (window.WnbNameBadge) window.WnbNameBadge.decorate(imageWrapper, item.subject);
+
                                 div.appendChild(imageWrapper);
 
                                 // Small top-right delete X (non-obtrusive)
