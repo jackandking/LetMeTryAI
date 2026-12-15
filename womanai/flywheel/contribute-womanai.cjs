@@ -1,4 +1,7 @@
 // 女人宝飞轮投稿：上传图 → 插 handsome_images → 自动审批（KV_ADMIN_KEY via vault nrb_admin_key）
+// 用法: node contribute-womanai.cjs [--dna-file <path> | --dna '<json>'] <img1> [img2] ...
+// --dna-file 的 JSON 会写入 prompt_dna 列（供 appreciate.html 名字角标解析 subject），
+// 不传则写 '{}'（兼容老调用，老图不显示角标）。
 const fs = require('fs'), path = require('path');
 const BASE = 'https://letmetry.cn';
 const UPLOAD_EP = `${BASE}/image/upload`;
@@ -27,12 +30,13 @@ async function getAdminKey() {
   return j.value;
 }
 
-async function submit(imgPath, sourceType) {
+async function submit(imgPath, sourceType, dnaJson) {
   const url = await uploadLocalFile(imgPath);
   const ins = await fetch(INSERT_EP, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ table: 'handsome_images', data: {
-      image_url: url, review_status: 'pending', source_type: sourceType || 'automation', submitted_at: new Date().toISOString().slice(0, 19).replace('T', ' ')
+      image_url: url, review_status: 'pending', source_type: sourceType || 'automation', submitted_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
+      prompt_dna: dnaJson || '{}'
     } })
   });
   const j = await ins.json();
@@ -50,13 +54,28 @@ async function approve(id, key) {
 }
 
 (async () => {
-  const imgs = process.argv.slice(2);
-  if (!imgs.length) { console.error('usage: node contribute-womanai.cjs <img1> [img2] ...'); process.exit(1); }
+  const argv = process.argv.slice(2);
+  let dnaJson = '{}';
+  const imgs = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--dna-file') {
+      const f = argv[++i];
+      if (!f) { console.error('--dna-file 缺少路径'); process.exit(1); }
+      dnaJson = fs.readFileSync(f, 'utf8');
+    } else if (argv[i] === '--dna') {
+      dnaJson = argv[++i];
+      if (!dnaJson) { console.error('--dna 缺少 JSON'); process.exit(1); }
+    } else {
+      imgs.push(argv[i]);
+    }
+  }
+  try { JSON.parse(dnaJson); } catch { console.error('--dna/--dna-file 必须是合法 JSON'); process.exit(1); }
+  if (!imgs.length) { console.error('usage: node contribute-womanai.cjs [--dna-file <path>] <img1> [img2] ...'); process.exit(1); }
   const key = await getAdminKey();
   if (!key) { console.error('no admin key'); process.exit(2); }
   for (const p of imgs) {
     try {
-      const { id, url } = await submit(p);
+      const { id, url } = await submit(p, undefined, dnaJson);
       const ap = await approve(id, key);
       console.log(`__WNB_JSON__${JSON.stringify({ id, url, image: p, approveStatus: ap.status })}`);
       console.log(`id=${id} approve=${ap.status} url=${url}`);
