@@ -306,9 +306,14 @@
   function showAdForNext(){
     track('advance');
     if (typeof ks !== 'undefined' && ks.navigateTo) {
-      var singleId = (singleItem && singleItem.id) || parseInt(_rawId, 10) || 0;
+      var sid = parseInt(_rawId, 10);
+      // 无有效 id 时不拼 ?id=0（会让回跳后 WHERE id=0 查空报「未找到该帅哥图」），
+      // 直接回轮播目标，广告奖励按轮播模式发放
+      var resultTarget = (singleItem && singleItem.id) ? ('womanai/handsome-scratch?id=' + singleItem.id)
+                       : (!isNaN(sid) && sid > 0) ? ('womanai/handsome-scratch?id=' + sid)
+                       : 'womanai/handsome-scratch';
       ks.navigateTo({
-        url: "/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=" + encodeURIComponent('womanai/handsome-scratch?id=' + singleId)
+        url: "/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=" + encodeURIComponent(resultTarget)
       });
     } else {
       // 浏览器/调试环境：无广告 SDK，直接发放奖励（MVP 兜底）
@@ -432,7 +437,15 @@
   function bootstrap(){
     if (singleMode) {
       fetchHandsomeUrl(_rawId).then(function(url){
-        if (!url) { loading.style.display='none'; alert('未找到该帅哥图，或尚未审核通过'); return; }
+        if (!url) {
+          // 单图查不到（id=0 深链 / 已下架 / 待审）→ 降级轮播模式，避免死胡同报错
+          fetchGalleryList().then(function(list){
+            singleMode = false; IMAGES = list;
+            if (!IMAGES.length) { loading.style.display='none'; alert('未找到该帅哥图，或尚未审核通过'); return; }
+            handleAdReturn();
+          });
+          return;
+        }
         singleItem = { id: parseInt(_rawId, 10), url: url };
         bumpViewCount(singleItem.id, singleItem.url);
         markBonusSeen(singleItem.id);
