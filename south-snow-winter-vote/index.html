@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="baidu_union_verify" content="a474889f17de23d877149d511beb790d">
+    <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
+    <script>
+        var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "https://hm.baidu.com/hm.js?4ec6d2ddfd5746ce248a74a75c1d4fba";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+    <title>南方少见暴雪，您家那边下雪时都咋过冬？</title>
+    <script src="../util.js"></script>
+    <script src="app.js?v=2"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1 id="pageTitle">南方少见暴雪，您家那边下雪时都咋过冬？</h1>
+        </header>
+
+        <main>
+            <form id="questionnaire">
+                <div class="question" id="questionArea">
+                    <p id="questionText" class="question-text">南方少见暴雪，您家那边下雪时都咋过冬？</p>
+                    <div class="options-grid" id="optionsContainer">
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="stove-fire">
+                            <div class="card-image">
+                                <img src="images/stove-fire.svg" alt="一家人围着火盆烤火取暖的画面" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">围炉烤火</h3>
+                                <p class="option-desc">一家人围着火盆烤红薯、烤橘子，火光映着脸</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="thick-quilt">
+                            <div class="card-image">
+                                <img src="images/thick-quilt.svg" alt="晒过太阳的厚棉被铺在床上的画面" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">厚棉被捂脚</h3>
+                                <p class="option-desc">晒过太阳的厚棉被，晚上捂得脚丫子暖烘烘</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="hot-soup">
+                            <div class="card-image">
+                                <img src="images/hot-soup.svg" alt="一碗冒热气的汤面摆在桌上的画面" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">热汤热饭</h3>
+                                <p class="option-desc">一锅热汤面或姜汤下肚，从头暖到脚</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="family-together">
+                            <div class="card-image">
+                                <img src="images/family-together.svg" alt="全家围坐一屋聊天打牌的画面" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">全家挤一屋</h3>
+                                <p class="option-desc">全家挤在一间屋里聊天打牌，热闹又暖和</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+
+            <div class="result" id="result">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>正在获取最新数据...</p>
+                </div>
+            </div>
+
+            <button class="show-result-btn" id="showResultBtn" onclick="showAd()" style="display:none;">
+                <span>查看结果</span>
+            </button>
+        </main>
+
+        <footer class="page-footer">
+            <div class="more" id="more">
+                <a target="_blank" onclick="jumpToIndex()">返回主页查看更多</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('debug') === 'true') {
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/vconsole@3.15.1/dist/vconsole.min.js';
+                script.onload = function() {
+                    if (window.VConsole) new window.VConsole();
+                };
+                document.head.appendChild(script);
+            }
+        })();
+    </script>
+<div style="text-align:center;font-size:12px;color:#999;padding:8px 0 16px;"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#999;text-decoration:none;">京ICP备2024092319号-1</a></div>
+</body>
+</html>
