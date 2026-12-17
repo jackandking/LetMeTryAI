@@ -61,7 +61,9 @@ async function main() {
         } catch {
             log('WARN', 'Could not find 「扫码登录」 tab (maybe already on QR view); continuing.');
         }
+        await page.waitForTimeout(2500);
         await page.screenshot({ path: '/tmp/ks-qr-login-qr.png', fullPage: false }).catch(() => {});
+        log('OK', 'QR screenshot captured after settle.');
 
         // Success = URL host is daren.kuaishou.com (after QR scan the login page
         // always redirects there). Poll the URL instead of waiting for a DOM
@@ -69,21 +71,25 @@ async function main() {
         const deadline = Date.now() + 300000; // 5 min
         let onDaren = false;
         let lastLog = 0;
+        let lastRefresh = 0;
         while (Date.now() < deadline) {
             const host = new URL(page.url()).host;
             if (host === 'daren.kuaishou.com') { onDaren = true; break; }
             // Kuaishou QR codes expire in ~2 min ("二维码已失效 点击刷新").
             // Auto-click the expired overlay to refresh and keep the QR live.
             const expired = await page.getByText('二维码已失效').first().isVisible().catch(() => false);
-            if (expired) {
-                log('REFRESH', 'QR expired — auto-clicking to refresh.');
+            if (expired && Date.now() - lastRefresh > 25000) {
+                lastRefresh = Date.now();
+                log('REFRESH', 'QR expired — auto-clicking to refresh (throttled 25s).');
                 await page.getByText('二维码已失效').first().click().catch(() => {});
-                await page.waitForTimeout(1500);
+                await page.waitForTimeout(2000);
+                await page.screenshot({ path: '/tmp/ks-qr-login-qr.png', fullPage: false }).catch(() => {});
             }
             if (Date.now() - lastLog > 15000) {
                 lastLog = Date.now();
                 log('WAIT', `still on ${host} — waiting for QR scan (${Math.round((deadline - Date.now()) / 1000)}s left)`);
                 await page.screenshot({ path: '/tmp/ks-qr-login-state.png', fullPage: false }).catch(() => {});
+                if (!expired) await page.screenshot({ path: '/tmp/ks-qr-login-qr.png', fullPage: false }).catch(() => {});
             }
             await page.waitForTimeout(2000);
         }

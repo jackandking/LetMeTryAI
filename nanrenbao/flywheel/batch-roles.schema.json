@@ -1,0 +1,7 @@
+{
+  "_meta": {
+    "purpose": "写真飞轮批次编排器的角色清单格式。24 列手写数组（gen-dna-batch-N.mjs）升级为结构化数据；文案由人/agent 创作填充，DNA 拼装/合规负向词/manifest 由脚本机械完成。",
+    "required": ["id", "py", "cn", "work", "enId", "sceneCN", "sceneEN", "momentCN", "momentEN", "actCN", "actEN", "emoCN", "emoEN", "propCN", "propEN", "wardCN", "wardEN", "coverage", "moodCN", "moodEN", "lightCN", "lightEN", "colorCN", "fgEN"],
+    "coverage_note": "遮蔽度 0-100。低遮蔽 20（dudou+高透纱）为默认；旗袍长裙=85；全遮蔽仙裙宫装=95。门禁只影响欣赏美女页曝光，不构成合规要求。"
+  }
+}
