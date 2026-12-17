@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="baidu_union_verify" content="a474889f17de23d877149d511beb790d">
+    <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
+    <script>
+        var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "https://hm.baidu.com/hm.js?4ec6d2ddfd5746ce248a74a75c1d4fba";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+    <title>2027年立春除夕春节连一块了，您家那年咋过？</title>
+    <script src="../util.js"></script>
+    <script src="app.js?v=2"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1 id="pageTitle">2027年立春除夕春节连一块了，您家那年咋过？</h1>
+        </header>
+
+        <main>
+            <form id="questionnaire">
+                <div class="question" id="questionArea">
+                    <p id="questionText" class="question-text">2027年立春除夕春节连一块了，您家那年打算咋过？</p>
+                    <div class="options-grid" id="optionsContainer">
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="zao-bei-nianhuo">
+                            <div class="card-image">
+                                <img src="images/zao-bei-nianhuo.svg" alt="老人和家人在门口贴春联备年货的温馨画面" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">早早备年货贴春联</h3>
+                                <p class="option-desc">立春一到就忙起来，扫屋、贴春联、备年货，年味从门口开始。</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="tuanyuan-fan">
+                            <div class="card-image">
+                                <img src="images/tuanyuan-fan.svg" alt="一家人围坐圆桌吃团圆饭的热闹场景" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">全家围桌吃团圆饭</h3>
+                                <p class="option-desc">除夕夜一大家子围坐一桌，热菜上桌，边吃边聊一年家常。</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="zouqin-chunjing">
+                            <div class="card-image">
+                                <img src="images/zouqin-chunjing.svg" alt="老人和亲友春节出门走亲看春景的画面" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">走亲访友看春景</h3>
+                                <p class="option-desc">春节前后串门拜年，顺便出门走走，看看立春后的好光景。</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="equipment" value="shousui-yingchun">
+                            <div class="card-image">
+                                <img src="images/shousui-yingchun.svg" alt="老人一家守岁迎春说吉祥话的怀旧画面" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">按老规矩守岁迎春</h3>
+                                <p class="option-desc">守着老习惯守岁、迎春、说吉祥话，把年过得有滋有味。</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+
+            <div class="result" id="result">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>正在获取最新数据...</p>
+                </div>
+            </div>
+
+            <button class="show-result-btn" id="showResultBtn" onclick="showAd()" style="display:none;">
+                <span>查看结果</span>
+            </button>
+        </main>
+
+        <footer class="page-footer">
+            <div class="more" id="more">
+                <a target="_blank" onclick="jumpToIndex()">返回主页查看更多</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('debug') === 'true') {
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/vconsole@3.15.1/dist/vconsole.min.js';
+                script.onload = function() {
+                    if (window.VConsole) new window.VConsole();
+                };
+                document.head.appendChild(script);
+            }
+        })();
+    </script>
+<div style="text-align:center;font-size:12px;color:#999;padding:8px 0 16px;"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#999;text-decoration:none;">京ICP备2024092319号-1</a></div>
+</body>
+</html>
