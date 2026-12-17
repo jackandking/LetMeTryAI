@@ -1,0 +1,77 @@
+{
+  "_meta": {
+    "batch": 31,
+    "name": "story-feel",
+    "date": "2026-10-27",
+    "purpose": "回归基准：从 gen-dna-batch-31.mjs 提取的 5 个角色，验证编排器生成的 DNA 与历史等价",
+    "vars": ["decisive-moment", "emotional-micro-expression", "motivated-single-light", "story-props", "motion-beyond-frame", "foreground-depth", "color-story"],
+    "baseline": "batch<=27 通用场景写法（无明确叙事时刻/通用柔光）"
+  },
+  "roles": [
+    {
+      "id": 857, "py": "zhushuzhen", "cn": "朱淑真", "work": "南宋断肠词人",
+      "enId": "Zhu Shuzhen, the heartbroken poetess of the Southern Song whose verses were gathered as the Broken-Innards poems",
+      "sceneCN": "书斋灯下·残笺墨迹·夜雨敲窗", "sceneEN": "a lamp-lit studio at night, rain tapping the paper window, finished verse sheets strewn across the desk",
+      "momentCN": "灯下搁笔·一句断肠词将成的一瞬", "momentEN": "laying down the brush, she gazes past the rainy window — the frozen instant a line of heartbreak verse completes itself, a story of a poetess who wrote her sorrow into legend told in a single frame",
+      "actCN": "书斋中搁笔而坐、侧首望向雨窗", "actEN": "seated at the desk, brush just laid down, turning her gaze toward the rainy window",
+      "emoCN": "幽怨·清醒·才情藏不住", "emoEN": "a wistful lucid micro-expression — eyes soft with unshed sorrow, a faint self-aware smile at the corner of the lips",
+      "propCN": "一支搁下的毛笔 + 满案残笺", "propEN": "a just-laid-down brush and verse sheets strewn across the desk",
+      "wardCN": "极小黛蓝 dudou（深 V 显沟）+ 单条高透黛蓝纱 at hip，opaque<1/4", "wardEN": "a tiny minimal ink-blue dudou/bikini set (small triangle top with deep V neckline showing generous cleavage + small bottom) plus a single extremely sheer ink-blue silk scarf drifting loosely at the hip",
+      "coverage": 20, "moodCN": "幽怨·灯下词成", "moodEN": "wistful, lucid, literate sorrow, lamp-lit",
+      "lightCN": "灯焰单光源·暖橙", "lightEN": "a single motivated lamp-flame source — warm orange glow on the verse sheets, deep blue shadows, nocturne color grading",
+      "colorCN": "黛蓝+灯焰暖橙", "fgEN": "the rainy window lattice and strewn verse sheets as foreground framing elements creating cinematic depth layers"
+    },
+    {
+      "id": 858, "py": "guandaosheng", "cn": "管道升", "work": "元代书画大家",
+      "enId": "Guan Daosheng, the calligrapher-painter wife of the master Zhao Mengfu of the Yuan dynasty, famed for ink bamboo and the poem Wo Nong Ci",
+      "sceneCN": "湖州书舫·墨竹影里·砚池新磨", "sceneEN": "a studio boat moored at Huzhou, fresh-grinding inkstone, finished ink-bamboo scrolls on the lattice wall",
+      "momentCN": "笔落墨竹·一竿将成的一瞬", "momentEN": "brush touching silk, the first stalk of an ink bamboo half-born — the frozen instant the leaf turns, a story of a woman who painted her marriage into a poem told in a single frame",
+      "actCN": "画案前悬腕运笔、侧首浅笑", "actEN": "at the desk, wrist suspended mid-stroke, head turned with a faint smile",
+      "emoCN": "笃定·风雅·相知相惜", "emoEN": "a confident graceful micro-expression — eyes crinkled with quiet wit, lips curved in a knowing smile",
+      "propCN": "一支长锋狼毫 + 半成墨竹图", "propEN": "a long wolf-hair brush and a half-born ink-bamboo painting on the silk",
+      "wardCN": "极小竹青 dudou（深 V 显沟）+ 单条高透竹青纱 at hip，opaque<1/4", "wardEN": "a tiny minimal bamboo-green dudou/bikini set (small triangle top with deep V neckline showing generous cleavage + small bottom) plus a single extremely sheer bamboo-green silk scarf drifting loosely at the hip",
+      "coverage": 20, "moodCN": "风雅·墨竹初成", "moodEN": "confident, graceful, wedded wit, ink-fresh",
+      "lightCN": "舫窗漫射晨光·暖白", "lightEN": "soft morning light through the boat lattice — a single motivated window source, warm and even, fresh color grading",
+      "colorCN": "竹青+墨韵", "fgEN": "the hanging bamboo scroll and the inkstone as foreground framing elements creating cinematic depth layers"
+    },
+    {
+      "id": 859, "py": "fengxiaolian", "cn": "冯小怜", "work": "北齐淑妃",
+      "enId": "Feng Xiaolian, the favored consort of Emperor Houzhu of Northern Qi who rode in war dress at the winter hunt",
+      "sceneCN": "冬猎围场·戎装骏马·朔风卷雪", "sceneEN": "a winter hunting ground under a pale sun, snow whirling in the north wind, distant huntsmen and banners",
+      "momentCN": "戎装勒马·回望围场的一瞬", "momentEN": "reining her horse at the field edge, she looks back over her shoulder at the hunt — the frozen instant she joins the men at their own game, a story of a consort who out-rode the court told in a single frame",
+      "actCN": "马上勒缰、侧身回望、英姿飒爽", "actEN": "reining the horse, body turned in the saddle, looking back over her shoulder with soldier ease",
+      "emoCN": "飒爽·张扬·目下无尘", "emoEN": "a bright fearless micro-expression — brows raised in delight, a wide challenging smile, wind-flushed cheeks",
+      "propCN": "一张小弓 + 鞍上猎旗", "propEN": "a short bow slung at her saddle and a hunting pennant snapping in the wind",
+      "wardCN": "极小貂灰 dudou（深 V 显沟）+ 单条高透雪灰纱 at hip，opaque<1/4", "wardEN": "a tiny minimal sable-grey dudou/bikini set (small triangle top with deep V neckline showing generous cleavage + small bottom) plus a single extremely sheer snow-grey silk scarf drifting loosely at the hip",
+      "coverage": 20, "moodCN": "飒爽·冬猎围场", "moodEN": "bright, fearless, wind-borne, wintry",
+      "lightCN": "雪原冷阳·苍白", "lightEN": "a single motivated pale winter sun — cold white key light, blue-grey shadows, crisp color grading",
+      "colorCN": "貂灰+雪白", "fgEN": "the horse mane, the snapping pennant and whirling snow as foreground framing elements creating cinematic depth layers"
+    },
+    {
+      "id": 860, "py": "zhaohede", "cn": "赵合德", "work": "汉成帝昭仪",
+      "enId": "Zhao Hede, the younger Zhao sister and consort of Emperor Cheng of Han, famed as the gentle kingdom that toppled a throne",
+      "sceneCN": "未央椒房·殿烛初燃·金砖映影", "sceneEN": "the Jiaofang chamber of the Weiyang palace at night, great candles newly lit, gilded floor bricks mirroring the flames",
+      "momentCN": "初入椒房·回望殿门的一瞬", "momentEN": "stepping across the threshold of the Jiaofang chamber, she glances back through the doors — the frozen instant her new life opens, a story of a sister pair who reached the palace summit told in a single frame",
+      "actCN": "殿门回望、裙裾初曳、仪态万方", "actEN": "pausing at the threshold, glancing back through the open doors, posture poised and unhurried",
+      "emoCN": "从容·矜贵·藏锋于柔", "emoEN": "a composed regal micro-expression — eyes level and unhurried, a faint smile of quiet ambition",
+      "propCN": "一对新燃的殿烛 + 殿门金钉", "propEN": "a pair of newly-lit palace candles and the gilt-studded doors behind her",
+      "wardCN": "极小绛红 dudou（深 V 显沟）+ 单条高透绛红纱 at hip，opaque<1/4", "wardEN": "a tiny minimal crimson dudou/bikini set (small triangle top with deep V neckline showing generous cleavage + small bottom) plus a single extremely sheer crimson silk scarf drifting loosely at the hip",
+      "coverage": 20, "moodCN": "矜贵·椒房初入", "moodEN": "composed, regal, quietly ambitious, candlelit",
+      "lightCN": "殿烛双燃·暖金", "lightEN": "a single motivated palace-candle source — warm gold light swelling on gilded bricks, deep crimson shadows, imperial color grading",
+      "colorCN": "绛红+殿烛暖金", "fgEN": "the gilt-studded door edge and a candle stand as foreground framing elements creating cinematic depth layers"
+    },
+    {
+      "id": 861, "py": "ehuang", "cn": "娥皇", "work": "舜帝之妃",
+      "enId": "E Huang, the elder consort of Emperor Shun whose tears speckled the bamboo of the Xiang river",
+      "sceneCN": "湘水之畔·斑竹含烟·江雾未散", "sceneEN": "the banks of the Xiang river in morning mist, bamboo groves with tear-speckled stems, still water beyond",
+      "momentCN": "临江而立·泪凝睫上的一瞬", "momentEN": "standing at the riverbank, a tear poised on her lashes — the frozen instant grief becomes legend, a story of a consort whose tears marked the bamboo forever told in a single frame",
+      "actCN": "湘畔而立、抬手拂竹、泪凝睫上", "actEN": "standing among the bamboo, one hand brushing a stem, a tear poised on her lashes",
+      "emoCN": "哀婉·深情·泪光中的坚忍", "emoEN": "a tender grieving micro-expression — lashes wet, lips gently pressed, sorrow held with dignity",
+      "propCN": "一竿斑竹 + 襟前一滴泪光", "propEN": "a tear-speckled bamboo stem at her hand and a single tear glinting",
+      "wardCN": "极小湘青 dudou（深 V 显沟）+ 单条高透湘青纱 at hip，opaque<1/4", "wardEN": "a tiny minimal xiang-green dudou/bikini set (small triangle top with deep V neckline showing generous cleavage + small bottom) plus a single extremely sheer pale-green silk scarf drifting loosely at the hip",
+      "coverage": 20, "moodCN": "哀婉·湘水泣竹", "moodEN": "tender, grieving, dignified sorrow, mist-laden",
+      "lightCN": "江雾晨光·冷青", "lightEN": "a single motivated mist-morning light — cool diffuse glow through the bamboo, soft green shadows, aqueous color grading",
+      "colorCN": "湘青+雾白", "fgEN": "the tear-speckled bamboo stems and drifting mist as foreground framing elements creating cinematic depth layers"
+    }
+  ]
+}

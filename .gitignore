@@ -235,3 +235,7 @@ __pycache__/
 # 达人积累飞轮：主库 talent-pool.json + config 需跟踪；日报/快照不进 git
 .automation/talent-pool/daily/
 .automation/talent-pool/snapshots/
+
+# 本地临时备份（非代码资产）
+*.bak-*
+.automation/crontab.backup-*
