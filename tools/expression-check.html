@@ -35,9 +35,6 @@
   .btn{display:block;width:100%;border:none;border-radius:11px;padding:14px;font-size:16px;font-weight:700;letter-spacing:.5px;cursor:pointer;text-align:center}
   .btn-main{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;margin-top:14px}
   .btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
-  .btn-voice{background:#fff;color:var(--brand);border:1.5px solid var(--brand);margin-top:10px}
-  .btn-voice.rec{background:var(--warn);color:#fff;border-color:var(--warn);animation:pulse 1s infinite}
-  @keyframes pulse{50%{opacity:.7}}
   .btn:disabled{opacity:.55}
   .sample{font-size:12.5px;color:var(--brand);margin-top:10px;cursor:pointer;text-decoration:underline}
   .metrics{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -93,7 +90,6 @@
       <div>别打字——<b>点下面的输入框，按手机键盘上的话筒</b>，直接对着手机说。打字会让你不自觉地组织语言，测不出真实的口头禅。</div>
     </div>
     <textarea id="txt" placeholder="点这里，然后按键盘上的话筒说话…"></textarea>
-    <button class="btn btn-voice" id="bVoice" style="display:none" type="button">🎤 按住说话（浏览器语音识别）</button>
     <div class="sample" id="sample">没准备好？点这里用示例文字试试 →</div>
     <button class="btn btn-main" id="bCheck">测一测我的表达</button>
     <p class="hint">识别和分析都在你的手机本地完成，文字内容不会上传。</p>
@@ -211,34 +207,6 @@ function renderScenes(){
   });
 }
 
-/* ========== 浏览器语音识别（渐进增强：不支持则用键盘话筒） ========== */
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-var rec=null,recOn=false;
-function initVoice(){
-  if(!SR)return;
-  var b=$('bVoice');b.style.display='block';
-  b.onclick=function(){
-    if(recOn){if(rec)rec.stop();return;}
-    try{
-      rec=new SR();rec.lang='zh-CN';rec.continuous=true;rec.interimResults=true;
-      var base=$('txt').value;
-      rec.onresult=function(e){
-        var finalTxt='',interim='';
-        for(var i=e.resultIndex;i<e.results.length;i++){
-          var seg=e.results[i][0].transcript;
-          if(e.results[i].isFinal)finalTxt+=seg;else interim+=seg;
-        }
-        if(finalTxt){base=(base?base.replace(/\s+$/,'')+' ':'')+finalTxt;}
-        $('txt').value=base+interim;
-      };
-      rec.onend=function(){recOn=false;b.classList.remove('rec');b.textContent='🎤 按住说话（浏览器语音识别）';};
-      rec.onerror=function(){recOn=false;b.classList.remove('rec');b.textContent='🎤 按住说话（识别失败，请用键盘话筒）';};
-      rec.start();recOn=true;b.classList.add('rec');b.textContent='🎤 正在听… 点此结束';
-      track('voice_use',0);
-    }catch(e){recOn=false;b.classList.remove('rec');b.textContent='🎤 请用键盘上的话筒说话';}
-  };
-}
-
 /* ========== 分析：纯本地匹配 ========== */
 function countHits(text,words){
   var n=0,hit={};
@@ -354,10 +322,9 @@ function again(){st.checked=false;st._an=null;st.unlocked=false;save();show(1);}
 
 /* ========== 流程 ========== */
 load();
-$('dbg').textContent='IS_KS='+IS_KS+' finishedAd='+finishedAd+' visits='+st.visits+' unlocked='+st.unlocked+' SR='+!!SR;
+$('dbg').textContent='IS_KS='+IS_KS+' finishedAd='+finishedAd+' visits='+st.visits+' unlocked='+st.unlocked;
 renderScenes();
 $('scenePrompt').textContent='提示：'+curScene().prompt;
-initVoice();
 if(finishedAd){afterAd();}
 else{show(1);track('page_view');}
 $('sample').onclick=function(){$('txt').value='那个，我觉得吧，这个事情就是说，可能大概也许是这样的，然后你知道的，就是说那个东西搞一下就好了。';};
