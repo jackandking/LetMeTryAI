@@ -22,11 +22,22 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
   .card h2{font-size:17px;margin-bottom:10px}
   .hint{font-size:12.5px;color:var(--ink2);margin-top:8px}
-  textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px 13px;font-size:16px;outline:none;background:#fff;color:var(--ink);min-height:110px;resize:vertical;line-height:1.7}
+  .scenes{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:0 -4px 12px;-webkit-overflow-scrolling:touch}
+  .scenes::-webkit-scrollbar{display:none}
+  .scene{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+  .scene.on{border-color:var(--brand);background:#f6f4ff;color:var(--brand);font-weight:700}
+  .voice-tip{display:flex;align-items:flex-start;gap:10px;background:#f6f4ff;border:1px solid #e4dfff;border-radius:10px;padding:11px 12px;margin-bottom:12px}
+  .voice-tip .ico{font-size:20px;line-height:1.2}
+  .voice-tip div{font-size:12.5px;color:#4b3fa8;line-height:1.6}
+  .voice-tip b{color:var(--brand)}
+  textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px 13px;font-size:16px;outline:none;background:#fff;color:var(--ink);min-height:120px;resize:vertical;line-height:1.7}
   textarea:focus{border-color:var(--brand)}
   .btn{display:block;width:100%;border:none;border-radius:11px;padding:14px;font-size:16px;font-weight:700;letter-spacing:.5px;cursor:pointer;text-align:center}
   .btn-main{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;margin-top:14px}
   .btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+  .btn-voice{background:#fff;color:var(--brand);border:1.5px solid var(--brand);margin-top:10px}
+  .btn-voice.rec{background:var(--warn);color:#fff;border-color:var(--warn);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.7}}
   .btn:disabled{opacity:.55}
   .sample{font-size:12.5px;color:var(--brand);margin-top:10px;cursor:pointer;text-decoration:underline}
   .metrics{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -49,6 +60,12 @@
   .topwords{margin-top:12px}
   .topwords .tw{display:inline-block;background:#f6f4ff;border:1px solid #e4dfff;border-radius:999px;padding:5px 12px;margin:4px 6px 0 0;font-size:13px}
   .topwords .tw b{color:var(--fill)}
+  .insight{background:linear-gradient(135deg,#f6f4ff,#fdfcff);border:1px solid #e4dfff;border-radius:12px;padding:14px 16px;margin-top:12px}
+  .insight h3{font-size:14px;color:var(--brand);margin-bottom:8px}
+  .insight ul{margin:0;padding-left:18px}
+  .insight li{font-size:13.5px;color:#403a63;margin-bottom:6px;line-height:1.7}
+  .insight li:last-child{margin-bottom:0}
+  .scene-badge{display:inline-block;background:var(--brand);color:#fff;border-radius:999px;padding:3px 11px;font-size:11.5px;margin-bottom:8px}
   canvas{max-width:100%;width:100%;border-radius:12px;border:1px solid var(--line);margin-top:12px}
   .disc{font-size:11.5px;color:#a0a0ac;text-align:center;padding:18px 12px 0;line-height:1.7}
   #dbg{display:none;font-size:11px;color:#999;word-break:break-all;margin-top:10px}
@@ -58,18 +75,28 @@
 <header>
   <div class="tag">纯本地分析 · 不上传你的文字</div>
   <h1>你说话，有没有这些口头禅？</h1>
-  <p>粘贴一段你说过的话，30秒出表达体检报告</p>
+  <p>选个话题、说出来，30秒出表达体检报告</p>
 </header>
 
 <div class="wrap">
 <!-- 第 1 步：输入 -->
 <section id="s1" class="on">
   <div class="card">
-    <h2>粘贴一段你说过的话</h2>
-    <textarea id="txt" placeholder="比如：那个，我觉得吧，这个事情就是说，可能也许大概是这样的……"></textarea>
+    <h2>① 选一个你想聊的话题</h2>
+    <div class="scenes" id="scenes"></div>
+    <div class="hint" id="scenePrompt" style="margin-top:0"></div>
+  </div>
+  <div class="card">
+    <h2>② 把你的回答"说"出来</h2>
+    <div class="voice-tip">
+      <span class="ico">🎤</span>
+      <div>别打字——<b>点下面的输入框，按手机键盘上的话筒</b>，直接对着手机说。打字会让你不自觉地组织语言，测不出真实的口头禅。</div>
+    </div>
+    <textarea id="txt" placeholder="点这里，然后按键盘上的话筒说话…"></textarea>
+    <button class="btn btn-voice" id="bVoice" style="display:none" type="button">🎤 按住说话（浏览器语音识别）</button>
     <div class="sample" id="sample">没准备好？点这里用示例文字试试 →</div>
     <button class="btn btn-main" id="bCheck">测一测我的表达</button>
-    <p class="hint">完全在本地分析，你的文字不会上传到任何服务器。</p>
+    <p class="hint">识别和分析都在你的手机本地完成，文字内容不会上传。</p>
   </div>
 </section>
 
@@ -89,17 +116,21 @@
       </div>
     </div>
     <div class="gate" id="gate" style="display:none">
-      <b>想看完整报告 + 可保存的体检卡？</b>
-      <p>看一段约 30 秒视频，解锁 <span class="reward">你的 Top 口头禅排行 + 可晒的结果卡</span>。不看也能看到上面的免费结果。</p>
+      <b>想看针对这个话题的具体改进建议 + 可保存的体检卡？</b>
+      <p>看一段约 30 秒视频，解锁 <span class="reward">专属表达建议 + Top 口头禅 + 可晒结果卡</span>。不看也能看到上面的免费结果。</p>
       <button class="btn btn-main" id="bAd">看视频 · 解锁完整报告</button>
     </div>
     <div id="fullReport" style="display:none">
-      <div class="card" style="background:#fafafe;box-shadow:none">
+      <div class="insight">
+        <h3>💡 这个话题，你可以这样说更好</h3>
+        <ul id="sceneTips"></ul>
+      </div>
+      <div class="card" style="background:#fafafe;box-shadow:none;margin-top:12px">
         <div style="font-size:13.5px;font-weight:600">你的 Top 口头禅</div>
         <div class="topwords" id="topwords"></div>
         <p class="hint" id="advice"></p>
       </div>
-      <canvas id="resultCanvas" width="640" height="820"></canvas>
+      <canvas id="resultCanvas" width="640" height="860"></canvas>
       <p class="hint">长按图片可保存，发朋友圈/群聊晒一晒。</p>
       <textarea id="copyText" rows="4" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;margin-top:8px"></textarea>
       <button class="btn btn-ghost" id="bCopy">复制结果文字</button>
@@ -118,8 +149,30 @@ var FILL=['嗯','啊','呃','那个','这个就是','然后','就是说','就是
 var HES=['可能','也许','大概','或许','我觉得','我感觉','好像','应该','差不多了','说是','听说','好像是','不一定','不太好说'];
 var VAGUE=['东西','事情','搞一下','弄一下','那个东西','这个东西','之类的','什么的','一些','某些','相关','方面','情况'];
 
+/* ========== 话题场景：常见"需要发表个人观点"的语境 ==========
+   同一话题下收集不同人的回答，便于将来做横向数据分析。
+   tips = 解锁后展示的针对性表达建议，提升报告含金量。 */
+var SCENES=[
+  {id:'self_intro',name:'自我介绍',prompt:'一句话概括：你是谁、做什么、你最近在忙什么？',
+   tips:['先给结论再展开：一句话说清"我是谁"，别从出生讲起。','把"我觉得我这个人比较…"换成一件具体做过的事，更可信。','控制时长：1 分钟里想清楚 1 个亮点就够，不要面面俱到。']},
+  {id:'recommend',name:'推荐一部作品',prompt:'推荐一部你最近很喜欢的电影或书，说说为什么值得看。',
+   tips:['先说"值不值得"，再给 1 个具体理由——别用"反正挺好看的"。','用一个场景勾人："累了一天想放松的时候，我会看它"。','少用"可能、大概"，推荐要笃定，否则听起来像没真看过。']},
+  {id:'overtime',name:'聊聊加班',prompt:'你怎么看"加班"这件事？说说你的真实想法。',
+   tips:['观点表达先亮立场，再讲原因，最后给个具体例子。','把"可能大家都觉得"换成"我认为"——观点题最忌模棱两可。','承认复杂性显得成熟："分情况，但我的底线是…"']},
+  {id:'intro_product',name:'介绍一个产品',prompt:'向一个完全没听过的人，介绍一个你常用的 App 或产品。',
+   tips:['一句话说清"它解决什么问题"，比罗列功能有效得多。','举一个你真实用它的瞬间，听者才有画面感。','避免"这个东西吧、那个功能"——用产品名和动词替代笼统词。']},
+  {id:'comfort',name:'安慰一个朋友',prompt:'朋友遇到挫折很难过，你会怎么安慰他？',
+   tips:['先接住情绪，再谈道理——"这事确实憋屈"比"想开点"有用。','别急着给建议，先用两个具体问题让对方说出来。','少用"你应该、你可能"，多用"我在、我听着"。']},
+  {id:'interview',name:'面试被问缺点',prompt:'面试官问："你的缺点是什么？"你怎么回答？',
+   tips:['给一个真实但可控的缺点，并用"我怎么改"收尾。','别说"我太追求完美"——这类套话一听就没准备。','结构化：缺点 + 采取的动作 + 现在的改善，三段就够。']},
+  {id:'happy_thing',name:'讲件开心的事',prompt:'讲一件最近让你开心的小事，让听的人也能感受到。',
+   tips:['讲细节和画面，别只下结论"挺开心的"。','把感受说出来："当时我愣了三秒，然后笑了"。','口头禅在轻松话题里最容易冒头，正是练习停顿的好机会。']},
+  {id:'disagree',name:'反驳一个观点',prompt:'有人说了个你不认同的观点，你怎么有礼貌地反驳？',
+   tips:['先复述对方观点表示听懂了，再说"我有个不同角度"。','用事实或例子反驳，别只说"我觉得不对"。','把"就是说、那个"换成一次停顿，反驳会更稳。']}
+];
+
 var KEY='ec_state_v1';
-var st={unlocked:false,checked:false,lastScore:null,visits:1,lastVisit:''};
+var st={unlocked:false,checked:false,lastScore:null,visits:1,lastVisit:'',scene:null};
 var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
 var finishedAd=location.search.indexOf('finishedAd=true')!==-1;
 
@@ -130,16 +183,60 @@ function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){st
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function curScene(){for(var i=0;i<SCENES.length;i++){if(SCENES[i].id===st.scene)return SCENES[i];}return SCENES[0];}
 
-/* ========== 埋点（复用房贷计算器范式，参考自建 /api/track + 渠道归因） ========== */
+/* ========== 埋点（复用房贷计算器范式，自建 /api/track + 渠道归因 + 场景维度） ========== */
 function utm(name){try{var m=new RegExp('[?&]'+name+'=([^&]+)').exec(location.search);return m?decodeURIComponent(m[1]):null;}catch(e){return null;}}
 function track(a,v){
   try{
     var src=utm('utm_source')||utm('channel')||utm('referrer')||null;
     fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({appId:'tools.expression-check',event:a,value:v==null?1:v,
-        landing_path:location.pathname,utm_source:src,referrer:(src?null:(document.referrer||null))}),keepalive:true}).catch(function(){});
+        scene:(st.scene||null),landing_path:location.pathname,utm_source:src,referrer:(src?null:(document.referrer||null))}),keepalive:true}).catch(function(){});
   }catch(e){}
+}
+
+/* ========== 话题选择 ========== */
+function renderScenes(){
+  var box=$('scenes');
+  box.innerHTML=SCENES.map(function(s){return '<div class="scene'+(s.id===st.scene?' on':'')+'" data-id="'+s.id+'">'+s.name+'</div>';}).join('');
+  Array.prototype.forEach.call(box.children,function(el){
+    el.onclick=function(){
+      st.scene=el.getAttribute('data-id');save();
+      renderScenes();
+      $('scenePrompt').textContent='提示：'+curScene().prompt;
+      $('txt').placeholder='点这里，然后按键盘上的话筒，说说「'+curScene().name+'」…';
+      track('scene_select',0);
+    };
+  });
+}
+
+/* ========== 浏览器语音识别（渐进增强：不支持则用键盘话筒） ========== */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var rec=null,recOn=false;
+function initVoice(){
+  if(!SR)return;
+  var b=$('bVoice');b.style.display='block';
+  b.onclick=function(){
+    if(recOn){if(rec)rec.stop();return;}
+    try{
+      rec=new SR();rec.lang='zh-CN';rec.continuous=true;rec.interimResults=true;
+      var base=$('txt').value;
+      rec.onresult=function(e){
+        var finalTxt='',interim='';
+        for(var i=e.resultIndex;i<e.results.length;i++){
+          var seg=e.results[i][0].transcript;
+          if(e.results[i].isFinal)finalTxt+=seg;else interim+=seg;
+        }
+        if(finalTxt){base=(base?base.replace(/\s+$/,'')+' ':'')+finalTxt;}
+        $('txt').value=base+interim;
+      };
+      rec.onend=function(){recOn=false;b.classList.remove('rec');b.textContent='🎤 按住说话（浏览器语音识别）';};
+      rec.onerror=function(){recOn=false;b.classList.remove('rec');b.textContent='🎤 按住说话（识别失败，请用键盘话筒）';};
+      rec.start();recOn=true;b.classList.add('rec');b.textContent='🎤 正在听… 点此结束';
+      track('voice_use',0);
+    }catch(e){recOn=false;b.classList.remove('rec');b.textContent='🎤 请用键盘上的话筒说话';}
+  };
 }
 
 /* ========== 分析：纯本地匹配 ========== */
@@ -171,7 +268,7 @@ function markText(text){
 }
 function analyze(){
   var text=$('txt').value.trim();
-  if(text.length<8){alert('多写几句吧（至少 8 个字），才测得出口头禅');return;}
+  if(text.length<8){alert('再多说几句吧（至少 8 个字）——用语音说更好，打字测不出真实口头禅');return;}
   st.checked=true;save();
   track('check_start',text.length);
 
@@ -181,7 +278,7 @@ function analyze(){
   var per100=total/Math.max(1,len)*100;
   var score=Math.max(5,Math.min(100,Math.round(100-per100*2.2)));
   st.lastScore=score;
-  st._an={f:f,h:h,v:v,total:total,len:len,per100:per100,score:score,text:text};
+  st._an={f:f,h:h,v:v,total:total,len:len,per100:per100,score:score,text:text,scene:st.scene||SCENES[0].id};
   save();
 
   $('scoreNum').textContent=score;
@@ -210,13 +307,17 @@ function renderFull(){
   var topName=top[0]||'口头禅';
   $('advice').textContent='小技巧：想说「'+topName+'」时，先停半秒再说——停顿比填充词更显得从容。';
 
-  var c=$('resultCanvas'),x=c.getContext('2d');
+  /* 场景化建议：同一话题下各人的表达可参考，提升解锁报告的含金量 */
+  var sc=SCENES[0];for(var i=0;i<SCENES.length;i++){if(SCENES[i].id===a.scene){sc=SCENES[i];break;}}
+  $('sceneTips').innerHTML='<span class="scene-badge">话题：'+esc(sc.name)+'</span><br>'+sc.tips.map(function(t){return '<li>'+esc(t)+'</li>';}).join('');
+
+  var c=$('resultCanvas'),x=c.getContext('2d'),W=c.width;
   x.fillStyle='#f6f4ff';x.fillRect(0,0,c.width,c.height);
   x.fillStyle='#241a5e';x.fillRect(0,0,c.width,130);
   x.fillStyle='#fff';x.font='bold 40px sans-serif';x.fillText('表达体检报告',40,72);
-  x.font='20px sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText('30秒测出口头禅 · 你的表达干净度',40,108);
-  x.fillStyle='#5a4bff';x.font='bold 130px sans-serif';x.textAlign='center';x.fillText(String(a.score),c.width/2,320);x.textAlign='left';
-  x.font='22px sans-serif';x.fillStyle='#5a5a70';x.textAlign='center';x.fillText('表达干净度 / 100',c.width/2,360);x.textAlign='left';
+  x.font='20px sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText('话题：'+sc.name+' · 30秒测出口头禅',40,108);
+  x.fillStyle='#5a4bff';x.font='bold 130px sans-serif';x.textAlign='center';x.fillText(String(a.score),W/2,320);x.textAlign='left';
+  x.font='22px sans-serif';x.fillStyle='#5a5a70';x.textAlign='center';x.fillText('表达干净度 / 100',W/2,360);x.textAlign='left';
   var yy=430;
   function line(k,v,color){x.font='22px sans-serif';x.fillStyle='#6a6a7a';x.fillText(k,50,yy);x.font='bold 32px sans-serif';x.fillStyle=color||'#1c1c28';x.fillText(v,50,yy+42);yy+=96;}
   line('填充词',a.f.n+' 个','#e74c3c');
@@ -224,10 +325,10 @@ function renderFull(){
   line('笼统词',a.v.n+' 个','#c9a227');
   x.font='20px sans-serif';x.fillStyle='#5a4bff';x.fillText('Top口头禅：'+(top.slice(0,3).join(' / ')||'无'),50,yy+10);
   x.font='17px sans-serif';x.fillStyle='#9a9aa8';x.fillText('纯本地分析 · 趣味参考',50,c.height-36);
-  var txt='【表达体检】我的表达干净度 '+a.score+' 分；填充词'+a.f.n+'、犹豫词'+a.h.n+'、笼统词'+a.v.n+'。Top口头禅：'+(top.slice(0,3).join('、')||'无')+'。来测测你的→';
+  var txt='【表达体检】话题「'+sc.name+'」我的表达干净度 '+a.score+' 分；填充词'+a.f.n+'、犹豫词'+a.h.n+'、笼统词'+a.v.n+'。Top口头禅：'+(top.slice(0,3).join('、')||'无')+'。来测测你的→';
   $('copyText').value=txt;
   $('fullReport').style.display='block';
-  track('card_show');
+  track('card_show',0);
 }
 
 /* ========== 广告门（复用房贷计算器范式） ========== */
@@ -249,11 +350,14 @@ function afterAd(){
   var b=$('bAd');if(b){b.disabled=false;b.textContent='看视频 · 解锁完整报告';}
   renderFull();
 }
-function again(){$('txt').value='';st.checked=false;st._an=null;st.unlocked=false;save();show(1);}
+function again(){st.checked=false;st._an=null;st.unlocked=false;save();show(1);}
 
 /* ========== 流程 ========== */
 load();
-$('dbg').textContent='IS_KS='+IS_KS+' finishedAd='+finishedAd+' visits='+st.visits+' unlocked='+st.unlocked;
+$('dbg').textContent='IS_KS='+IS_KS+' finishedAd='+finishedAd+' visits='+st.visits+' unlocked='+st.unlocked+' SR='+!!SR;
+renderScenes();
+$('scenePrompt').textContent='提示：'+curScene().prompt;
+initVoice();
 if(finishedAd){afterAd();}
 else{show(1);track('page_view');}
 $('sample').onclick=function(){$('txt').value='那个，我觉得吧，这个事情就是说，可能大概也许是这样的，然后你知道的，就是说那个东西搞一下就好了。';};
