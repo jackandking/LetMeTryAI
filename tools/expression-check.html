@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>30秒测出你的口头禅 · 表达体检</title>
+<style>
+  :root{
+    --ink:#1c1c28; --ink2:#5a5a70; --line:#ece7e1; --card:#fff;
+    --bg:#f7f8fa; --brand:#5a4bff; --brand2:#8a6bff;
+    --ok:#13a06a; --warn:#c0392b; --fill:#e74c3c; --hes:#e67e22; --vague:#c9a227;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px 56px}
+  header{background:linear-gradient(135deg,#241a5e,#5a4bff);color:#fff;padding:30px 18px 26px;text-align:center}
+  header h1{font-size:23px;letter-spacing:.5px}
+  header p{margin-top:8px;font-size:13.5px;color:rgba(255,255,255,.85)}
+  .tag{display:inline-block;margin-bottom:10px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 12px;font-size:12px;color:rgba(255,255,255,.92)}
+  section{display:none;padding-top:20px}
+  section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  .card h2{font-size:17px;margin-bottom:10px}
+  .hint{font-size:12.5px;color:var(--ink2);margin-top:8px}
+  textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px 13px;font-size:16px;outline:none;background:#fff;color:var(--ink);min-height:110px;resize:vertical;line-height:1.7}
+  textarea:focus{border-color:var(--brand)}
+  .btn{display:block;width:100%;border:none;border-radius:11px;padding:14px;font-size:16px;font-weight:700;letter-spacing:.5px;cursor:pointer;text-align:center}
+  .btn-main{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;margin-top:14px}
+  .btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+  .btn:disabled{opacity:.55}
+  .sample{font-size:12.5px;color:var(--brand);margin-top:10px;cursor:pointer;text-decoration:underline}
+  .metrics{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .metric{flex:1;min-width:96px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .metric .k{font-size:12px;color:var(--ink2)}
+  .metric .v{font-size:22px;font-weight:800;margin-top:2px}
+  .metric .v small{font-size:12px;font-weight:600;margin-left:2px;color:var(--ink2)}
+  .score{text-align:center;padding:6px 0 2px}
+  .score .num{font-size:52px;font-weight:800;color:var(--brand);line-height:1}
+  .score .lbl{font-size:13px;color:var(--ink2);margin-top:4px}
+  .markFill{color:var(--fill);font-weight:700}
+  .markHes{color:var(--hes);font-weight:700}
+  .markVague{color:var(--vague);font-weight:700}
+  .legend{font-size:12px;color:var(--ink2);margin-top:10px;line-height:1.9}
+  .legend i{font-style:normal;font-weight:700}
+  .gate{background:#f6f4ff;border:1.5px solid #dcd6ff;border-radius:12px;padding:16px;margin-top:14px}
+  .gate b{font-size:16px}
+  .gate p{font-size:13.5px;color:var(--ink2);margin-top:6px}
+  .gate .reward{color:var(--brand);font-weight:700}
+  .topwords{margin-top:12px}
+  .topwords .tw{display:inline-block;background:#f6f4ff;border:1px solid #e4dfff;border-radius:999px;padding:5px 12px;margin:4px 6px 0 0;font-size:13px}
+  .topwords .tw b{color:var(--fill)}
+  canvas{max-width:100%;width:100%;border-radius:12px;border:1px solid var(--line);margin-top:12px}
+  .disc{font-size:11.5px;color:#a0a0ac;text-align:center;padding:18px 12px 0;line-height:1.7}
+  #dbg{display:none;font-size:11px;color:#999;word-break:break-all;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">纯本地分析 · 不上传你的文字</div>
+  <h1>你说话，有没有这些口头禅？</h1>
+  <p>粘贴一段你说过的话，30秒出表达体检报告</p>
+</header>
+
+<div class="wrap">
+<!-- 第 1 步：输入 -->
+<section id="s1" class="on">
+  <div class="card">
+    <h2>粘贴一段你说过的话</h2>
+    <textarea id="txt" placeholder="比如：那个，我觉得吧，这个事情就是说，可能也许大概是这样的……"></textarea>
+    <div class="sample" id="sample">没准备好？点这里用示例文字试试 →</div>
+    <button class="btn btn-main" id="bCheck">测一测我的表达</button>
+    <p class="hint">完全在本地分析，你的文字不会上传到任何服务器。</p>
+  </div>
+</section>
+
+<!-- 第 2 步：免费结果 -->
+<section id="s2">
+  <div class="card">
+    <h2>你的表达体检结果</h2>
+    <div class="score"><div class="num" id="scoreNum">--</div><div class="lbl" id="scoreLbl">表达干净度</div></div>
+    <div class="metrics" id="metrics"></div>
+    <div class="card" style="background:#fafafe;box-shadow:none;margin-top:14px">
+      <div style="font-size:13.5px;font-weight:600;margin-bottom:6px">逐句标注</div>
+      <div id="marked" style="font-size:14.5px;line-height:2"></div>
+      <div class="legend">
+        <i style="color:var(--fill)">红色</i> = 填充词（嗯、啊、那个、然后）<br>
+        <i style="color:var(--hes)">橙色</i> = 犹豫词（可能、也许、我觉得、大概）<br>
+        <i style="color:var(--vague)">黄色</i> = 笼统词（东西、事情、搞一下）
+      </div>
+    </div>
+    <div class="gate" id="gate" style="display:none">
+      <b>想看完整报告 + 可保存的体检卡？</b>
+      <p>看一段约 30 秒视频，解锁 <span class="reward">你的 Top 口头禅排行 + 可晒的结果卡</span>。不看也能看到上面的免费结果。</p>
+      <button class="btn btn-main" id="bAd">看视频 · 解锁完整报告</button>
+    </div>
+    <div id="fullReport" style="display:none">
+      <div class="card" style="background:#fafafe;box-shadow:none">
+        <div style="font-size:13.5px;font-weight:600">你的 Top 口头禅</div>
+        <div class="topwords" id="topwords"></div>
+        <p class="hint" id="advice"></p>
+      </div>
+      <canvas id="resultCanvas" width="640" height="820"></canvas>
+      <p class="hint">长按图片可保存，发朋友圈/群聊晒一晒。</p>
+      <textarea id="copyText" rows="4" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;margin-top:8px"></textarea>
+      <button class="btn btn-ghost" id="bCopy">复制结果文字</button>
+    </div>
+    <button class="btn btn-ghost" id="bAgain">再测一段</button>
+  </div>
+</section>
+
+<p class="disc">结果仅为趣味参考，不构成任何评价或建议。<br>所有分析都在你的手机本地完成，不上传文字内容。</p>
+<div id="dbg"></div>
+</div>
+
+<script>
+/* ========== 词库（本地，参考大连理工情感词库结构 + 口语填充词） ========== */
+var FILL=['嗯','啊','呃','那个','这个就是','然后','就是说','就是','唔','额','呃那','怎么说','你知道的','对吧','是吧'];
+var HES=['可能','也许','大概','或许','我觉得','我感觉','好像','应该','差不多了','说是','听说','好像是','不一定','不太好说'];
+var VAGUE=['东西','事情','搞一下','弄一下','那个东西','这个东西','之类的','什么的','一些','某些','相关','方面','情况'];
+
+var KEY='ec_state_v1';
+var st={unlocked:false,checked:false,lastScore:null,visits:1,lastVisit:''};
+var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
+var finishedAd=location.search.indexOf('finishedAd=true')!==-1;
+
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){st=s;if(typeof st.visits!=='number')st.visits=1;}}catch(e){}
+  var today=new Date().toISOString().slice(0,10);
+  if(st.lastVisit!==today){st.visits=(st.visits||0)+1;st.lastVisit=today;save();if(st.visits>1)track('return_visit',st.visits);}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* ========== 埋点（复用房贷计算器范式，参考自建 /api/track + 渠道归因） ========== */
+function utm(name){try{var m=new RegExp('[?&]'+name+'=([^&]+)').exec(location.search);return m?decodeURIComponent(m[1]):null;}catch(e){return null;}}
+function track(a,v){
+  try{
+    var src=utm('utm_source')||utm('channel')||utm('referrer')||null;
+    fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({appId:'tools.expression-check',event:a,value:v==null?1:v,
+        landing_path:location.pathname,utm_source:src,referrer:(src?null:(document.referrer||null))}),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+
+/* ========== 分析：纯本地匹配 ========== */
+function countHits(text,words){
+  var n=0,hit={};
+  for(var i=0;i<words.length;i++){
+    var w=words[i],c=0,idx=0;
+    while((idx=text.indexOf(w,idx))!==-1){c++;idx+=w.length;}
+    if(c>0){n+=c;hit[w]=c;}
+  }
+  return {n:n,hit:hit};
+}
+function markText(text){
+  var all=[];
+  FILL.forEach(function(w){all.push({w:w,c:'markFill'});});
+  HES.forEach(function(w){all.push({w:w,c:'markHes'});});
+  VAGUE.forEach(function(w){all.push({w:w,c:'markVague'});});
+  all.sort(function(a,b){return b.w.length-a.w.length;});
+  var out='',i=0;
+  while(i<text.length){
+    var matched=null;
+    for(var j=0;j<all.length;j++){
+      if(text.substr(i,all[j].w.length)===all[j].w){matched=all[j];break;}
+    }
+    if(matched){out+='<span class="'+matched.c+'">'+esc(matched.w)+'</span>';i+=matched.w.length;}
+    else{out+=esc(text.charAt(i));i++;}
+  }
+  return out;
+}
+function analyze(){
+  var text=$('txt').value.trim();
+  if(text.length<8){alert('多写几句吧（至少 8 个字），才测得出口头禅');return;}
+  st.checked=true;save();
+  track('check_start',text.length);
+
+  var f=countHits(text,FILL),h=countHits(text,HES),v=countHits(text,VAGUE);
+  var total=f.n+h.n+v.n;
+  var len=text.replace(/\s/g,'').length;
+  var per100=total/Math.max(1,len)*100;
+  var score=Math.max(5,Math.min(100,Math.round(100-per100*2.2)));
+  st.lastScore=score;
+  st._an={f:f,h:h,v:v,total:total,len:len,per100:per100,score:score,text:text};
+  save();
+
+  $('scoreNum').textContent=score;
+  $('scoreLbl').textContent=score>=85?'很干净，表达利落':score>=65?'还不错，偶有口头禅':score>=40?'口头禅有点多':'口头禅密集，值得练练';
+  $('metrics').innerHTML=
+    '<div class="metric"><div class="k">填充词</div><div class="v" style="color:var(--fill)">'+f.n+'<small>个</small></div></div>'+
+    '<div class="metric"><div class="k">犹豫词</div><div class="v" style="color:var(--hes)">'+h.n+'<small>个</small></div></div>'+
+    '<div class="metric"><div class="k">笼统词</div><div class="v" style="color:var(--vague)">'+v.n+'<small>个</small></div></div>';
+  $('marked').innerHTML=markText(text)||esc(text);
+
+  $('gate').style.display=st.unlocked?'none':'block';
+  if(st.unlocked)renderFull();
+  show(2);
+  track('report_generated',score);
+}
+function show(n){['s1','s2'].forEach(function(x,i){$(x).classList.toggle('on',i===n-1);});window.scrollTo(0,0);}
+
+function renderFull(){
+  var a=st._an;if(!a)return;
+  var merged={};
+  [['填充',a.f.hit],['犹豫',a.h.hit],['笼统',a.v.hit]].forEach(function(pair){
+    for(var w in pair[1]){merged[w]=(merged[w]||0)+pair[1][w];}
+  });
+  var top=Object.keys(merged).sort(function(x,y){return merged[y]-merged[x];}).slice(0,5);
+  $('topwords').innerHTML=top.length?top.map(function(w){return '<span class="tw">'+esc(w)+' <b>×'+merged[w]+'</b></span>';}).join(''):'<span class="hint">几乎没检测到口头禅，很棒！</span>';
+  var topName=top[0]||'口头禅';
+  $('advice').textContent='小技巧：想说「'+topName+'」时，先停半秒再说——停顿比填充词更显得从容。';
+
+  var c=$('resultCanvas'),x=c.getContext('2d');
+  x.fillStyle='#f6f4ff';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#241a5e';x.fillRect(0,0,c.width,130);
+  x.fillStyle='#fff';x.font='bold 40px sans-serif';x.fillText('表达体检报告',40,72);
+  x.font='20px sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText('30秒测出口头禅 · 你的表达干净度',40,108);
+  x.fillStyle='#5a4bff';x.font='bold 130px sans-serif';x.textAlign='center';x.fillText(String(a.score),c.width/2,320);x.textAlign='left';
+  x.font='22px sans-serif';x.fillStyle='#5a5a70';x.textAlign='center';x.fillText('表达干净度 / 100',c.width/2,360);x.textAlign='left';
+  var yy=430;
+  function line(k,v,color){x.font='22px sans-serif';x.fillStyle='#6a6a7a';x.fillText(k,50,yy);x.font='bold 32px sans-serif';x.fillStyle=color||'#1c1c28';x.fillText(v,50,yy+42);yy+=96;}
+  line('填充词',a.f.n+' 个','#e74c3c');
+  line('犹豫词',a.h.n+' 个','#e67e22');
+  line('笼统词',a.v.n+' 个','#c9a227');
+  x.font='20px sans-serif';x.fillStyle='#5a4bff';x.fillText('Top口头禅：'+(top.slice(0,3).join(' / ')||'无'),50,yy+10);
+  x.font='17px sans-serif';x.fillStyle='#9a9aa8';x.fillText('纯本地分析 · 趣味参考',50,c.height-36);
+  var txt='【表达体检】我的表达干净度 '+a.score+' 分；填充词'+a.f.n+'、犹豫词'+a.h.n+'、笼统词'+a.v.n+'。Top口头禅：'+(top.slice(0,3).join('、')||'无')+'。来测测你的→';
+  $('copyText').value=txt;
+  $('fullReport').style.display='block';
+  track('card_show');
+}
+
+/* ========== 广告门（复用房贷计算器范式） ========== */
+function watchAd(){
+  track('ad_click');
+  if(IS_KS){
+    try{ks.navigateTo({url:'/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=tools/expression-check'});}
+    catch(e){afterAd();}
+  }else{
+    var b=$('bAd');b.textContent='广告播放中…';b.disabled=true;
+    setTimeout(afterAd,1100);
+  }
+}
+function afterAd(){
+  if(!st.unlocked){st.unlocked=true;track('ad_unlock');}
+  save();
+  try{history.replaceState({},document.title,location.pathname);}catch(e){}
+  var g=$('gate');if(g)g.style.display='none';
+  var b=$('bAd');if(b){b.disabled=false;b.textContent='看视频 · 解锁完整报告';}
+  renderFull();
+}
+function again(){$('txt').value='';st.checked=false;st._an=null;st.unlocked=false;save();show(1);}
+
+/* ========== 流程 ========== */
+load();
+$('dbg').textContent='IS_KS='+IS_KS+' finishedAd='+finishedAd+' visits='+st.visits+' unlocked='+st.unlocked;
+if(finishedAd){afterAd();}
+else{show(1);track('page_view');}
+$('sample').onclick=function(){$('txt').value='那个，我觉得吧，这个事情就是说，可能大概也许是这样的，然后你知道的，就是说那个东西搞一下就好了。';};
+$('bCheck').onclick=analyze;
+$('bAd').onclick=watchAd;
+$('bAgain').onclick=again;
+$('bCopy').onclick=function(){var t=$('copyText');t.select();try{document.execCommand('copy');this.textContent='已复制';}catch(e){this.textContent='请长按复制';}};
+</script>
+</body>
+</html>
