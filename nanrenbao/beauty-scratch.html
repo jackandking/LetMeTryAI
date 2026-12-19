@@ -247,11 +247,19 @@
   function dpr(){ return Math.min(window.devicePixelRatio||1,2); }
 
   // ====== 实验事件埋点（百度统计 _trackEvent，零部署，按变体 label 看完成率/进阶率）======
+  // 12-19 补自建 /api/track 双写：百度统计事件本地判读不了，自有 jsonl 带 action/variant 可按 n 分组。
   function track(action, value, category){
     try {
       if (typeof _hmt !== 'undefined' && _hmt.push) {
         _hmt.push(['_trackEvent', category || 'scratch_exp', action, variant.v.label, (value==null?1:value)]);
       }
+    } catch(e){}
+    try {
+      var src=new URLSearchParams(location.search).get('utm_source')||null;
+      fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({event:(category||'scratch_exp'),appId:'nanrenbao.beauty-scratch',value:(value==null?1:value),
+          action:action,variant:variant.v.label,utm_source:src,landing_path:location.pathname}),
+        keepalive:true}).catch(function(){});
     } catch(e){}
   }
 

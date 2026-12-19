@@ -268,12 +268,21 @@
   function $(id){return document.getElementById(id);}
   function dpr(){ return Math.min(window.devicePixelRatio||1,2); }
 
-  // ---- 埋点（百度统计）：scratch_lottery 业务事件 + scratch_exp 实验臂事件 ----
+  // ---- 埋点（百度统计 + 自建 /api/track）：scratch_lottery 业务事件 + scratch_exp 实验臂事件 ----
+  // 12-19 补自建通道：百度统计事件无法在本地判读，改双写自有后端 jsonl，
+  // 额外字段 action/variant 原样落盘（/api/track 用 ...data 展开），可按 n 分组判读完赛率。
   function track(group, action, value){
     try {
       if (typeof _hmt !== 'undefined' && _hmt.push) {
         _hmt.push(['_trackEvent', group, action, variant.v.label, (value==null?1:value)]);
       }
+    } catch(e){}
+    try {
+      var src=new URLSearchParams(location.search).get('utm_source')||null;
+      fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({event:group,appId:'nanrenbao.scratch-lottery',value:(value==null?1:value),
+          action:action,variant:variant.v.label,utm_source:src,landing_path:location.pathname}),
+        keepalive:true}).catch(function(){});
     } catch(e){}
   }
 
