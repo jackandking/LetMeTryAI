@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>退休金测算器 · 输入你的数字算清楚</title>
+<style>
+  :root{
+    --ink:#1c1c28; --ink2:#5a5a70; --line:#ece7e1; --card:#fff;
+    --bg:#f7f8fa; --brand:#0a6c5a; --brand2:#13a06a;
+    --ok:#13a06a; --warn:#c0392b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px 56px}
+  header{background:linear-gradient(135deg,#08332b,#0a6c5a);color:#fff;padding:30px 18px 26px;text-align:center}
+  header h1{font-size:23px;letter-spacing:.5px}
+  header p{margin-top:8px;font-size:13.5px;color:rgba(255,255,255,.82)}
+  .tag{display:inline-block;margin-bottom:10px;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:2px 12px;font-size:12px;color:rgba(255,255,255,.9)}
+  section{display:none;padding-top:20px}
+  section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  .card h2{font-size:17px;margin-bottom:12px}
+  .hint{font-size:12.5px;color:var(--ink2);margin-top:8px}
+  label{display:block;font-size:13.5px;color:var(--ink2);margin:12px 0 5px}
+  input,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px 13px;font-size:16px;outline:none;background:#fff;color:var(--ink)}
+  input:focus,select:focus{border-color:var(--brand)}
+  .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+  .btn{display:block;width:100%;border:none;border-radius:11px;padding:14px;font-size:16px;font-weight:700;letter-spacing:.5px;cursor:pointer;text-align:center}
+  .btn-main{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;margin-top:16px}
+  .btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+  .btn:disabled{opacity:.55}
+  .free{background:#f0fbf6;border:1px solid #cdebdc;border-radius:12px;padding:14px;margin-top:14px}
+  .free .lbl{font-size:12px;color:var(--ok);font-weight:700}
+  .metrics{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .metric{flex:1;min-width:110px;background:#fff;border:1px solid #dff0e7;border-radius:10px;padding:10px}
+  .metric .k{font-size:12px;color:var(--ink2)}
+  .metric .v{font-size:20px;font-weight:800;color:var(--ink);margin-top:2px}
+  .metric .v small{font-size:12px;font-weight:600;margin-left:2px}
+  .gate{background:#fff8f3;border:1.5px solid #ffd9c2;border-radius:12px;padding:16px;margin-top:14px}
+  .gate b{font-size:16px}
+  .gate p{font-size:13.5px;color:var(--ink2);margin-top:6px}
+  .gate .reward{color:var(--brand);font-weight:700}
+  .note{font-size:12px;color:#9a9aa8;margin-top:10px;text-align:center}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--ink2);font-weight:600;background:#fafafa}
+  .plan{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;font-size:14px}
+  .plan b{color:var(--brand)}
+  .plan.best{border-color:#9ad9bd;background:#f4fbf7}
+  .plan.best b{color:var(--ok)}
+  canvas{max-width:100%;width:100%;border-radius:12px;border:1px solid var(--line);margin-top:12px}
+  .warn{color:var(--warn);font-size:13px;margin-top:8px}
+  .disc{font-size:11.5px;color:#a0a0ac;text-align:center;padding:18px 12px 0;line-height:1.7}
+  #dbg{display:none;font-size:11px;color:#999;word-break:break-all;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">纯本地计算 · 不上传你的数字</div>
+  <h1>退休后，每月能领多少退休金？</h1>
+  <p>输入你自己的缴费数字，算给你看</p>
+</header>
+
+<div class="wrap">
+<!-- 第 1 步：免费摘要 -->
+<section id="s1" class="on">
+  <div class="card">
+    <h2>先算个大概（免费）</h2>
+    <div class="row">
+      <div><label>缴费年限（年）</label><input id="fYears" type="number" inputmode="numeric" value="30"></div>
+      <div><label>平均缴费指数</label><input id="fIndex" type="number" inputmode="decimal" step="0.1" value="1.0"></div>
+    </div>
+    <p class="hint">平均缴费指数 = 你的缴费基数 ÷ 当地社平工资，多年平均。按最低档约 0.6，按社平工资缴是 1.0，高收入可达 2~3。</p>
+    <div class="row">
+      <div><label>退休地社平工资（元/月）</label><input id="fSocial" type="number" inputmode="numeric" value="7500"></div>
+      <div><label>个人账户余额（万元）</label><input id="fAcct" type="number" inputmode="decimal" value="15"></div>
+    </div>
+    <div class="row">
+      <div><label>退休年龄</label><select id="fAge"><option value="60">60 岁</option><option value="55">55 岁</option><option value="50">50 岁</option></select></div>
+      <div><label>视同缴费年限（年）</label><input id="fSpecial" type="number" inputmode="numeric" value="0"></div>
+    </div>
+    <button class="btn btn-main" id="bCalc">算一下</button>
+    <div class="free" id="freeBox" style="display:none">
+      <div class="lbl">免费摘要</div>
+      <div class="metrics" id="freeMetrics"></div>
+      <p class="hint" id="freeNote"></p>
+    </div>
+    <div class="gate" id="g1" style="display:none">
+      <b>想知道每一笔怎么算出来的？</b>
+      <p>看一段约 30 秒视频，解锁 <span class="reward">完整拆解</span>：基础养老金、个人账户养老金、过渡性养老金各占多少。</p>
+      <button class="btn btn-main" id="bAd1">看视频 · 解锁完整拆解</button>
+    </div>
+    <button class="btn btn-ghost" id="bNext1" style="display:none">下一步：换个缴法对比</button>
+  </div>
+</section>
+
+<!-- 第 2 步：缴费方案对比 -->
+<section id="s2">
+  <div class="card">
+    <h2>多缴一年，差多少？</h2>
+    <p class="hint">同样条件下，对比"现在就退"和"多缴几年再退"的月养老金差别。</p>
+    <div class="row">
+      <div><label>再多缴（年）</label><input id="fExtra" type="number" inputmode="numeric" value="5"></div>
+      <div><label>届时社平工资（元/月）</label><input id="fSocial2" type="number" inputmode="numeric" value="8500"></div>
+    </div>
+    <div class="gate" id="g2" style="display:none">
+      <b>结果需要你自己的数字</b>
+      <p>看一段约 30 秒视频，解锁 <span class="reward">两种退休时点对比</span>：早退 vs 多缴几年，每月差多少、一年差多少。</p>
+      <button class="btn btn-main" id="bAd2">看视频 · 解锁缴法对比</button>
+    </div>
+    <div id="compareBox" style="display:none"></div>
+    <button class="btn btn-ghost" id="bNext2" style="display:none">最后一步：生成结果卡</button>
+  </div>
+</section>
+
+<!-- 第 3 步：结果卡 -->
+<section id="s3">
+  <div class="card">
+    <h2>结果卡</h2>
+    <div class="gate" id="g3" style="display:none">
+      <b>把结果存下来慢慢看</b>
+      <p>看一段约 30 秒视频，解锁 <span class="reward">可保存的结果卡</span>。不解锁也能直接看上面的数字。</p>
+      <button class="btn btn-main" id="bAd3">看视频 · 解锁结果卡</button>
+    </div>
+    <div id="cardBox" style="display:none">
+      <canvas id="resultCanvas" width="640" height="760"></canvas>
+      <p class="hint">长按图片可保存；也可以复制下面的文字。</p>
+      <textarea id="copyText" rows="5" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;margin-top:8px"></textarea>
+      <button class="btn btn-ghost" id="bCopy">复制结果文字</button>
+    </div>
+  </div>
+</section>
+
+<p class="disc">测算结果仅供参考，实际以当地社保部门核算为准。模型基于企业职工基本养老金通用公式，未含各地过渡性政策差异。<br>本页面所有计算都在你的手机本地完成，不上传任何个人数字。</p>
+<div id="dbg"></div>
+</div>
+
+<script>
+/* ========== 状态 ========== */
+var KEY='pc_state_v1';
+var st={years:30,index:1.0,social:7500,acct:15,age:60,special:0,extra:5,social2:8500,
+        unlocked:{detail:false,compare:false,card:false},pending:null,step:1};
+var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
+var finishedAd=location.search.indexOf('finishedAd=true')!==-1;
+
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.unlocked){st=s;if(!st.unlocked)st.unlocked={detail:false,compare:false,card:false};}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function fmt(n,d){d=d==null?2:d;return Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function wan(n){return fmt(n/10000,2)+' 万';}
+function track(a,v){try{fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({appId:'tools.pension-calculator',event:a,value:v==null?1:v,landing_path:location.pathname}),keepalive:true}).catch(function(){});}catch(e){}}
+
+/* ========== 计算：企业职工基本养老金通用公式，纯本地 ========== */
+/* 月养老金 = 基础养老金 + 个人账户养老金 + 过渡性养老金(视同缴费) */
+/* 基础 = (社平 + 本人指数化月均缴费工资)/2 × 缴费年限 × 1%；指数化 = 社平 × 平均缴费指数 */
+/* 个人账户 = 个人账户余额 ÷ 计发月数；计发月数 60=139 / 55=170 / 50=195 */
+var MONTHS={60:139,55:170,50:195};
+function calc(years,idx,social,acctWan,age,special){
+  var m=MONTHS[age]||139;
+  var base=(social+social*idx)/2*years*0.01;
+  var personal=acctWan*10000/m;
+  var trans=special>0?(social*idx*special*0.012):0; /* 过渡性养老金简化系数 1.2% */
+  return {base:base,personal:personal,trans:trans,total:base+personal+trans,months:m};
+}
+
+/* ========== 渲染 ========== */
+function show(n){st.step=n;save();['s1','s2','s3'].forEach(function(x,i){$(x).classList.toggle('on',i===n-1);});window.scrollTo(0,0);}
+function readInputs(){
+  var years=parseFloat($('fYears').value),idx=parseFloat($('fIndex').value),
+      social=parseFloat($('fSocial').value),acct=parseFloat($('fAcct').value),
+      age=parseInt($('fAge').value,10),special=parseFloat($('fSpecial').value)||0;
+  if(!(years>0)||!(idx>0)||!(social>0)||!(acct>=0)){alert('请填有效的缴费年限、指数、社平工资和账户余额');return null;}
+  st.years=years;st.index=idx;st.social=social;st.acct=acct;st.age=age;st.special=special;save();
+  return st;
+}
+function renderFree(){
+  if(!readInputs())return;
+  var r=calc(st.years,st.index,st.social,st.acct,st.age,st.special);
+  $('freeMetrics').innerHTML=
+    '<div class="metric"><div class="k">预计月养老金</div><div class="v">'+fmt(r.total,0)+'<small>元</small></div></div>'+
+    '<div class="metric"><div class="k">基础养老金</div><div class="v">'+fmt(r.base,0)+'<small>元</small></div></div>'+
+    '<div class="metric"><div class="k">个人账户</div><div class="v">'+fmt(r.personal,0)+'<small>元</small></div></div>';
+  $('freeNote').textContent='缴费 '+st.years+' 年 · 平均指数 '+fmt(st.index,2)+' · '+st.age+'岁退休（计发月数 '+r.months+'）。'+(r.trans>0?'含过渡性养老金 '+fmt(r.trans,0)+' 元。':'');
+  $('freeBox').style.display='block';
+  $('g1').style.display=st.unlocked.detail?'none':'block';
+  $('bNext1').style.display=st.unlocked.detail?'block':'none';
+  track('calc',st.years+'_'+st.index);
+}
+function renderDetail(){
+  var r=calc(st.years,st.index,st.social,st.acct,st.age,st.special);
+  var idxWage=st.social*st.index;
+  $('detailBox').innerHTML=
+    '<div class="plan"><b>基础养老金 = '+fmt(r.base,0)+' 元/月</b><br>公式：(退休地社平工资 '+fmt(st.social,0)+' + 本人指数化月均工资 '+fmt(idxWage,0)+') ÷ 2 × 缴费年限 '+st.years+' × 1%</div>'+
+    '<div class="plan"><b>个人账户养老金 = '+fmt(r.personal,0)+' 元/月</b><br>公式：账户余额 '+wan(st.acct)+' ÷ 计发月数 '+r.months+'（'+st.age+'岁退休）</div>'+
+    (r.trans>0?'<div class="plan"><b>过渡性养老金 = '+fmt(r.trans,0)+' 元/月</b><br>视同缴费 '+st.special+' 年，按简化系数估算，各地口径不同。</div>':'')+
+    '<div class="plan best"><b>三项合计 ≈ '+fmt(r.total,0)+' 元/月</b><br>一年约 '+wan(r.total*12)+'。这是税前、按当前社平工资测算的参考值。</div>';
+}
+function renderCompare(){
+  var extra=Math.max(0,parseInt($('fExtra').value,10)||0),social2=parseFloat($('fSocial2').value)||st.social;
+  if(extra<=0){$('compareBox').innerHTML='<p class="warn">请填大于 0 的多缴年数。</p>';return;}
+  var now=calc(st.years,st.index,st.social,st.acct,st.age,st.special);
+  var later=calc(st.years+extra,st.index,social2,st.acct+(st.index*social2*0.08*12*extra/10000),st.age,st.special);
+  var diff=later.total-now.total;
+  $('compareBox').innerHTML=
+    '<div class="plan">现在退：缴费 '+st.years+' 年，社平 '+fmt(st.social,0)+'，月养老金 <b>'+fmt(now.total,0)+' 元</b>。</div>'+
+    '<div class="plan best">多缴 '+extra+' 年再退：缴费 '+(st.years+extra)+' 年，社平涨到 '+fmt(social2,0)+'，个人账户随缴费增长，月养老金 <b>'+fmt(later.total,0)+' 元</b>。</div>'+
+    '<div class="plan">每月多 <b>'+fmt(diff,0)+' 元</b>，一年多约 <b>'+wan(diff*12)+'</b>。多缴的钱约 '+(extra>=15?'已领回本':'需若干年回本')+'，具体看当地政策与个人账户记账利率。</div>';
+  st._last={now:now,later:later,diff:diff,extra:extra,social2:social2};save();
+  $('bNext2').style.display='block';
+}
+function renderCard(){
+  var d=st._last;if(!d)return;
+  var c=$('resultCanvas'),x=c.getContext('2d');
+  x.fillStyle='#f0fbf6';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#08332b';x.fillRect(0,0,c.width,120);
+  x.fillStyle='#fff';x.font='bold 38px sans-serif';x.fillText('退休金测算 · 你的结果',40,68);
+  x.font='20px sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText('缴费'+st.years+'年 / 指数'+fmt(st.index,2)+' / '+st.age+'岁退休',40,100);
+  var yy=170;
+  function line(k,v,color){x.font='22px sans-serif';x.fillStyle='#6a6a7a';x.fillText(k,40,yy);x.font='bold 34px sans-serif';x.fillStyle=color||'#1c1c28';x.fillText(v,40,yy+42);yy+=100;}
+  line('预计月养老金',fmt(d.now.total,0)+' 元','#0a6c5a');
+  line('基础养老金',fmt(d.now.base,0)+' 元');
+  line('个人账户养老金',fmt(d.now.personal,0)+' 元');
+  line('多缴'+d.extra+'年 · 每月多',fmt(d.diff,0)+' 元','#13a06a');
+  x.font='18px sans-serif';x.fillStyle='#9a9aa8';x.fillText('仅供参考，以当地社保部门核算为准',40,c.height-36);
+  var txt='【退休金测算】缴费'+st.years+'年/指数'+fmt(st.index,2)+'/'+st.age+'岁退休/账户'+wan(st.acct)+'：预计月养老金约'+fmt(d.now.total,0)+'元（基础'+fmt(d.now.base,0)+'+个人账户'+fmt(d.now.personal,0)+'）。多缴'+d.extra+'年每月多约'+fmt(d.diff,0)+'元。仅供参考。';
+  $('copyText').value=txt;
+  $('cardBox').style.display='block';
+  track('card_show');
+}
+
+/* ========== 广告：每屏只有一个入口，看完才发奖 ========== */
+function watchAd(gate){
+  st.pending=gate;save();
+  track('ad_click_'+gate);
+  if(IS_KS){
+    try{ks.navigateTo({url:'/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=tools/pension-calculator'});}
+    catch(e){afterAd();}
+  }else{
+    var b=$('bAd'+({detail:1,compare:2,card:3}[gate]));
+    if(b){b.textContent='广告播放中…';b.disabled=true;}
+    setTimeout(afterAd,1100);
+  }
+}
+function afterAd(){
+  var g=st.pending;
+  if(g&&st.unlocked[g]!==true){st.unlocked[g]=true;track('ad_unlock_'+g);}
+  st.pending=null;save();
+  try{history.replaceState({},document.title,location.pathname);}catch(e){}
+  if(g){var gate=$('g'+({detail:1,compare:2,card:3}[g]));if(gate)gate.style.display='none';var btn=$('bAd'+({detail:1,compare:2,card:3}[g]));if(btn){btn.disabled=false;btn.textContent='看视频 · 解锁内容';}}
+  if(g==='detail'){renderDetail();$('bNext1').style.display='block';}
+  else if(g==='compare'){renderCompare();}
+  else if(g==='card'){renderCard();}
+}
+function bindAd(id,gate){$(id).onclick=function(){watchAd(gate);};}
+
+/* ========== 流程 ========== */
+load();
+$('fYears').value=st.years;$('fIndex').value=st.index;$('fSocial').value=st.social;
+$('fAcct').value=st.acct;$('fAge').value=st.age;$('fSpecial').value=st.special;
+$('fExtra').value=st.extra;$('fSocial2').value=st.social2;
+$('dbg').textContent='IS_KS='+IS_KS+' finishedAd='+finishedAd+' pending='+st.pending+' unlocked='+JSON.stringify(st.unlocked);
+if(!$('detailBox')){var d=document.createElement('div');d.id='detailBox';d.style.display='none';$('s1').querySelector('.card').insertBefore(d,$('g1'));}
+if(finishedAd){afterAd();}
+else{show(1);if(st.unlocked.detail&&st.years>0){renderFree();renderDetail();}}
+
+bindAd('bAd1','detail');bindAd('bAd2','compare');bindAd('bAd3','card');
+$('bCalc').onclick=renderFree;
+$('bNext1').onclick=function(){show(2);if(st.unlocked.compare){renderCompare();}else{$('g2').style.display='block';}};
+$('bNext2').onclick=function(){show(3);if(st.unlocked.card){renderCard();}else{$('g3').style.display='block';}};
+$('fExtra').onchange=function(){st.extra=parseInt(this.value,10)||0;save();};
+$('fSocial2').onchange=function(){st.social2=parseFloat(this.value)||0;save();};
+$('bCopy').onclick=function(){
+  var t=$('copyText');t.select();
+  try{document.execCommand('copy');this.textContent='已复制';}catch(e){this.textContent='请长按文字复制';}
+};
+</script>
+</body>
+</html>
