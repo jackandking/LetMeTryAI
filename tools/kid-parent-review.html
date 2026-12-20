@@ -254,8 +254,8 @@ function showResult(){
       : '孩子给你的分，比你自己打的高 <b>'+Math.abs(g)+' 分</b>。你比自己以为的更棒！';
   $('priceLabel').textContent=PRICE_LABEL;
   $('gate').style.display=st.unlocked?'none':'block';
-  if(st.unlocked)renderFull();
-  show(4);
+  if(st.unlocked){ renderFull(); }   // 解锁后 renderFull 内部 show(5)，不能再 show(4) 覆盖
+  else { show(4); }                  // 仅未解锁时停留在结果页+付费门
   track('combo_show',r.final);
   if(!st.unlocked)track('gate_exposure');
 }
@@ -360,7 +360,7 @@ function unlockReport(){
     .catch(function(e){resetBtn();alert('解锁失败：'+e.message);});
 }
 function resetBtn(){var b=$('bPay');if(b){b.disabled=false;b.innerHTML='🔓 解锁完整报告';}}
-function onPaid(){st.unlocked=true;save();track('pay_success',st.openid);showResult();renderFull();}
+function onPaid(){st.unlocked=true;save();track('pay_success',st.openid);showResult();}
 function again(){st.self={};st.kid={};st.last=null;st.unlocked=false;save();show(0);}
 
 /* ========== 流程绑定 ========== */
