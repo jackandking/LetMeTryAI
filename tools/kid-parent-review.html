@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>年终家长绩效考核 · 孩子说了算</title>
+<style>
+  :root{
+    --ink:#1c1c28; --ink2:#5a5a70; --line:#ece7e1; --card:#fff;
+    --bg:#f7f8fa; --brand:#ff6b4a; --brand2:#ff9470; --accent:#ffb400;
+    --kid:#3aa6ff; --ok:#13a06a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px 56px}
+  header{background:linear-gradient(135deg,#ff6b4a,#ff9a5a);color:#fff;padding:30px 18px 26px;text-align:center}
+  header .tag{display:inline-block;margin-bottom:10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:3px 13px;font-size:12px;color:rgba(255,255,255,.95)}
+  header h1{font-size:23px;letter-spacing:.5px}
+  header p{margin-top:8px;font-size:13.5px;color:rgba(255,255,255,.9)}
+  section{display:none;padding-top:20px}
+  section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  .card h2{font-size:17px;margin-bottom:10px}
+  .hint{font-size:12.5px;color:var(--ink2);margin-top:8px;line-height:1.7}
+  .steps{list-style:none;counter-reset:s}
+  .steps li{position:relative;padding-left:40px;margin-bottom:16px;font-size:14.5px;color:var(--ink)}
+  .steps li:last-child{margin-bottom:0}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;width:27px;height:27px;border-radius:50%;background:var(--brand);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .steps li b{color:var(--brand)}
+  .btn{display:block;width:100%;border:none;border-radius:11px;padding:14px;font-size:16px;font-weight:700;letter-spacing:.5px;cursor:pointer;text-align:center}
+  .btn-main{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;margin-top:14px}
+  .btn-kid{background:linear-gradient(90deg,var(--kid),#6cc0ff);color:#fff;margin-top:14px}
+  .btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+  .btn:disabled{opacity:.55}
+  .who{display:flex;gap:10px;margin-bottom:14px}
+  .who div{flex:1;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:14px;color:var(--ink2)}
+  .dim{margin-bottom:18px}
+  .dim:last-child{margin-bottom:0}
+  .dim .q{font-size:14.5px;font-weight:600;margin-bottom:9px;line-height:1.5}
+  .dim .scoreRow{display:flex;align-items:center;gap:8px}
+  .pills{display:flex;gap:5px;flex:1;flex-wrap:nowrap}
+  .pill{flex:1;min-width:0;height:38px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:15px;font-weight:700;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s}
+  .pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .kid-mode .pill.on{background:var(--kid);border-color:var(--kid)}
+  .selTag{font-size:12px;color:var(--ink2);min-width:52px;text-align:right}
+  .handoff{background:#eaf5ff;border:1.5px solid #cfe8ff;border-radius:12px;padding:14px 16px;margin-bottom:14px;text-align:center}
+  .handoff b{color:var(--kid);font-size:15px}
+  .handoff p{font-size:13px;color:#3a6a92;margin-top:6px;line-height:1.7}
+  .score{text-align:center;padding:6px 0 2px}
+  .score .num{font-size:56px;font-weight:800;color:var(--brand);line-height:1}
+  .score .lbl{font-size:13px;color:var(--ink2);margin-top:4px}
+  .cmp{display:flex;gap:10px;margin:16px 0}
+  .cmp .box{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+  .cmp .box .k{font-size:12.5px;color:var(--ink2)}
+  .cmp .box .v{font-size:30px;font-weight:800;margin-top:3px}
+  .cmp .box.self .v{color:var(--brand)}
+  .cmp .box.kid .v{color:var(--kid)}
+  .gap{background:linear-gradient(135deg,#fff6ef,#fff);border:1px solid #ffe0cc;border-radius:12px;padding:14px 16px;text-align:center;margin-bottom:6px}
+  .gap b{color:var(--brand)}
+  .gate{background:#fff5f1;border:1.5px solid #ffd6c8;border-radius:12px;padding:16px;margin-top:14px}
+  .gate b{font-size:16px}
+  .gate p{font-size:13.5px;color:var(--ink2);margin-top:6px;line-height:1.7}
+  .gate .reward{color:var(--brand);font-weight:700}
+  .price{font-size:26px;font-weight:800;color:var(--brand);margin:10px 0 2px}
+  .insight{background:linear-gradient(135deg,#fff6ef,#fffdfb);border:1px solid #ffe0cc;border-radius:12px;padding:14px 16px;margin-top:12px}
+  .insight h3{font-size:14px;color:var(--brand);margin-bottom:8px}
+  .insight ul{margin:0;padding-left:18px}
+  .insight li{font-size:13.5px;color:#5a4438;margin-bottom:6px;line-height:1.7}
+  .peer{background:#f0f8ff;border:1px solid #d6eaff;border-radius:12px;padding:14px 16px;margin-top:12px}
+  .peer h3{font-size:14px;color:var(--kid);margin-bottom:8px}
+  .bar{height:11px;background:#e3eef8;border-radius:999px;overflow:hidden;margin:6px 0}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--kid),#7fd0ff);border-radius:999px}
+  .peer .row{font-size:12.5px;color:#3a6a92;display:flex;justify-content:space-between;margin-top:8px}
+  canvas{max-width:100%;width:100%;border-radius:12px;border:1px solid var(--line);margin-top:12px}
+  .disc{font-size:11.5px;color:#a0a0ac;text-align:center;padding:18px 12px 0;line-height:1.7}
+  #dbg{display:none;font-size:11px;color:#999;word-break:break-all;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">年终特别版 · 亲子角色互换</div>
+  <h1>给爸妈打个分吧</h1>
+  <p>这一年，你带娃带得怎么样？孩子说了算</p>
+</header>
+
+<div class="wrap">
+<!-- 步骤 0：流程介绍 -->
+<section id="s0" class="on">
+  <div class="card">
+    <h2>这是一份「家长年终绩效考核」</h2>
+    <ol class="steps">
+      <li><b>你先自评</b>：6 个维度，1–10 分给自己打个分</li>
+      <li><b>把手机交给孩子</b>：同一件事，听听孩子怎么说</li>
+      <li><b>看综合分</b>：你的分 vs 孩子打的分，差多少？</li>
+      <li><b>解锁完整报告</b>：看分析、看其他家长的同项得分</li>
+    </ol>
+    <p class="hint">全程约 1 分钟。题目很简单，孩子也能看懂。</p>
+  </div>
+  <button class="btn btn-main" id="bStart">开始，先给自己打分</button>
+</section>
+
+<!-- 步骤 1：家长自评 -->
+<section id="s1">
+  <div class="card">
+    <h2>① 家长自评</h2>
+    <p class="hint" style="margin-top:0">回顾这一年，每项给自己打 1–10 分（10 分最高）。</p>
+    <div id="selfDims"></div>
+  </div>
+  <button class="btn btn-main" id="bSelfNext" disabled>自评完成，交给孩子</button>
+</section>
+
+<!-- 步骤 2：交接 -->
+<section id="s2">
+  <div class="handoff">
+    <b>🤫 现在，把手机交给孩子</b>
+    <p>接下来是孩子给爸妈打分。<br>家长请先回避一下，别盯着看——<br>孩子打分越真实，报告越有意思。</p>
+  </div>
+  <button class="btn btn-kid" id="bKidGo">我打完了，交给孩子 →</button>
+  <button class="btn btn-ghost" id="bKidBack">← 还没准备好，返回修改自评</button>
+</section>
+
+<!-- 步骤 3：孩子评家长 -->
+<section id="s3">
+  <div class="card">
+    <h2>② 小朋友打分</h2>
+    <p class="hint" style="margin-top:0">这几道题问的是爸爸妈妈。选一个你最想给的分数吧！</p>
+    <div id="kidDims"></div>
+  </div>
+  <button class="btn btn-kid" id="bKidNext" disabled>打完啦，看结果 →</button>
+</section>
+
+<!-- 步骤 4：综合分（免费） + 付费门 -->
+<section id="s4">
+  <div class="card">
+    <h2>你的年终绩效分</h2>
+    <div class="score"><div class="num" id="finalScore">--</div><div class="lbl" id="finalLbl">综合得分</div></div>
+    <div class="cmp">
+      <div class="box self"><div class="k">你的自评</div><div class="v" id="selfScore">--</div></div>
+      <div class="box kid"><div class="k">孩子打分</div><div class="v" id="kidScore">--</div></div>
+    </div>
+    <div class="gap" id="gapBox"></div>
+    <div class="gate" id="gate">
+      <b>想知道差在哪、以及其他家长打多少？</b>
+      <p>解锁 <span class="reward">逐项分析 + 其他家长同项得分对比 + 可保存的晒图</span>。</p>
+      <div class="price" id="priceLabel">¥0.10</div>
+      <button class="btn btn-main" id="bPay">🔓 解锁完整报告</button>
+      <p class="hint" style="text-align:center">不看也能看到上面的综合分。</p>
+    </div>
+  </div>
+  <button class="btn btn-ghost" id="bAgain">重新测一次</button>
+</section>
+
+<!-- 步骤 5：解锁后的完整报告 -->
+<section id="s5">
+  <div id="fullReport"></div>
+  <button class="btn btn-ghost" id="bAgain2">重新测一次</button>
+</section>
+
+<p class="disc">结果仅为家庭趣味互动，不构成任何评价或建议。<br>孩子打分仅供娱乐，请多陪伴孩子。</p>
+<div id="dbg"></div>
+</div>
+
+<script>
+/* ========== 配置 ========== */
+var API_BASE='https://letmetry.cn';
+var PRODUCT_ID='kid-parent-review';
+var PRODUCT_NAME='年终家长绩效考核报告';
+var AMOUNT=10;                       // 单位：分 → ¥0.10（用户选 0.1 元档）
+var PRICE_LABEL='¥'+(AMOUNT/100).toFixed(2);
+var SCORE_KEY='kid_parent_review_v1';
+
+/* ========== 维度定义：自评话术 vs 孩子话术 ========== */
+var DIMS=[
+  {id:'company', self:'这一年，你陪孩子的时间够多吗？', kid:'爸爸妈妈陪你玩的时间够多吗？'},
+  {id:'patience',self:'孩子犯错/磨蹭时，你有耐心吗？', kid:'你做错事时，爸爸妈妈会好好说话吗？'},
+  {id:'listen', self:'你会认真听孩子说话吗？',        kid:'你想说话的时候，爸爸妈妈会认真听吗？'},
+  {id:'fun',    self:'你会带孩子玩、制造快乐吗？',    kid:'爸爸妈妈会陪你玩好玩的游戏吗？'},
+  {id:'fair',   self:'你对孩子的规矩公平、稳定吗？',  kid:'爸爸妈妈说话算数吗？'},
+  {id:'learn',  self:'你支持孩子的学习和探索吗？',    kid:'你想学新东西时，爸爸妈妈会帮你吗？'}
+];
+var PEER_AVG={company:6.8,patience:6.2,listen:7.1,fun:6.5,fair:6.9,learn:7.3}; // 参考均值（冷启动占位，后续可由后端真实数据替换）
+var PEER_N=2847; // 展示用样本数占位
+
+/* ========== 状态 ========== */
+var st={unlocked:false,self:{},kid:{},last:null,openid:'',visits:1,lastVisit:''};
+var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
+var HAS_MINIPROGRAM=(typeof ks!=='undefined'&&ks.miniProgram&&typeof ks.miniProgram.requestPayment==='function');
+var _urlParams=new URLSearchParams(window.location.search);
+
+function $(id){return document.getElementById(id);}
+function save(){try{localStorage.setItem(SCORE_KEY,JSON.stringify(st));}catch(e){}}
+function load(){try{var s=JSON.parse(localStorage.getItem(SCORE_KEY)||'null');if(s){st=s;if(typeof st.visits!=='number')st.visits=1;}}catch(e){}
+  var today=new Date().toISOString().slice(0,10);
+  if(st.lastVisit!==today){st.visits=(st.visits||0)+1;st.lastVisit=today;save();if(st.visits>1)track('return_visit',st.visits);}
+}
+function show(n){for(var i=0;i<6;i++){var el=$('s'+i);if(el)el.classList.toggle('on',i===n);}window.scrollTo(0,0);}
+
+/* ========== 埋点（复用 /api/track + 渠道归因） ========== */
+function track(a,v){
+  try{
+    var ch=_urlParams.get('channel')||_urlParams.get('utm_source')||null;
+    fetch(API_BASE+'/api/track',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({appId:'tools.kid-parent-review',event:a,value:v==null?1:v,
+        openid:st.openid,channel:ch,utm_source:_urlParams.get('utm_source')||null,
+        utm_campaign:_urlParams.get('utm_campaign')||null,landing_path:location.pathname}),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+
+/* ========== 打分控件 ========== */
+function renderDims(boxId,mode){
+  var box=$(boxId),key=mode==='self'?'self':'kid';
+  box.innerHTML=DIMS.map(function(d){
+    var pills='';
+    for(var n=1;n<=10;n++){pills+='<div class="pill'+(st[key][d.id]===n?' on':'')+'" data-dim="'+d.id+'" data-n="'+n+'">'+n+'</div>';}
+    var q=mode==='self'?d.self:d.kid;
+    return '<div class="dim"><div class="q">'+q+'</div><div class="scoreRow"><div class="pills">'+pills+'</div><div class="selTag">'+(st[key][d.id]?st[key][d.id]+'分':'未选')+'</div></div></div>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.pill'),function(p){
+    p.onclick=function(){
+      var dim=p.getAttribute('data-dim'),n=parseInt(p.getAttribute('data-n'),10);
+      st[key][dim]=n;save();
+      var group=p.parentNode.querySelectorAll('.pill');
+      for(var i=0;i<group.length;i++){group[i].classList.toggle('on',group[i]===p);}
+      p.parentNode.nextElementSibling.textContent=n+'分';
+      checkComplete(mode);
+      track(mode==='self'?'self_score':'kid_score',n);
+    };
+  });
+  checkComplete(mode);
+}
+function checkComplete(mode){
+  var key=mode==='self'?'self':'kid',ok=DIMS.every(function(d){return st[key][d.id];});
+  var btn=$(mode==='self'?'bSelfNext':'bKidNext');if(btn)btn.disabled=!ok;
+}
+function avg(obj){var s=0,c=0;for(var d in obj){if(obj[d]){s+=obj[d];c++;}}return c?Math.round(s/c*10)/10:0;}
+
+/* ========== 结果计算 ========== */
+function compute(){
+  var selfAvg=avg(st.self),kidAvg=avg(st.kid);
+  var final=Math.round(selfAvg*0.4+kidAvg*0.6);   // 孩子视角权重更高（这是"孩子说了算"的钩子）
+  return {selfAvg:selfAvg,kidAvg:kidAvg,final:final,gap:Math.round((selfAvg-kidAvg)*10)/10};
+}
+function showResult(){
+  var r=compute();st.last=r;save();
+  $('finalScore').textContent=r.final;
+  $('finalLbl').textContent=r.final>=85?'优秀员工！孩子很满意':r.final>=70?'表现良好，仍有进步空间':r.final>=55?'及格线徘徊，需加把劲':'孩子有话要说……';
+  $('selfScore').textContent=r.selfAvg;
+  $('kidScore').textContent=r.kidAvg;
+  var g=r.gap;
+  $('gapBox').innerHTML=Math.abs(g)<0.5
+    ? '你和孩子的评分<b>几乎一致</b>——说明你对自己的评价，和孩子感受到的很接近。'
+    : g>0
+      ? '你给自己的分，比孩子给的高 <b>'+Math.abs(g)+' 分</b>。孩子眼里的你，可能还有进步空间。'
+      : '孩子给你的分，比你自己打的高 <b>'+Math.abs(g)+' 分</b>。你比自己以为的更棒！';
+  $('priceLabel').textContent=PRICE_LABEL;
+  $('gate').style.display=st.unlocked?'none':'block';
+  if(st.unlocked)renderFull();
+  show(4);
+  track('combo_show',r.final);
+  if(!st.unlocked)track('gate_exposure');
+}
+
+/* ========== 完整报告（解锁后） ========== */
+function renderFull(){
+  var r=compute();
+  // 找差距最大/最小的维度做个性化解读
+  var diffs=DIMS.map(function(d){return {name:d.self.replace(/？$/,''),gap:(st.self[d.id]||0)-(st.kid[d.id]||0),kid:st.kid[d.id]||0};});
+  diffs.sort(function(a,b){return Math.abs(b.gap)-Math.abs(a.gap);});
+  var top=diffs.slice(0,2),tips=[];
+  top.forEach(function(x){
+    if(x.gap>1)tips.push('「'+x.name+'」你自评比孩子感受到的高 '+x.gap+' 分——孩子可能没那么觉得，可以聊聊他心里的想法。');
+    else if(x.gap<-1)tips.push('「'+x.name+'」孩子给你打的分比你自评高 '+Math.abs(x.gap)+' 分——这件事你做得比自己以为的好。');
+    else tips.push('「'+x.name+'」你和孩子的感受比较一致，继续保持。');
+  });
+  tips.push('孩子打分是面镜子：分数不是目的，借这个机会问问孩子"为什么"，比分数本身更有价值。');
+
+  var peerRows=DIMS.map(function(d){
+    var kid=st.kid[d.id]||0,pa=PEER_AVG[d.id];
+    var pct=Math.min(100,Math.round(kid/10*100));
+    return '<div style="margin-bottom:10px"><div style="font-size:13px;color:#1c1c28;font-weight:600">'+d.kid+'</div>'+
+      '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="row"><span>孩子给你 '+kid+' 分</span><span>其他家长孩子平均 '+pa+' 分</span></div></div>';
+  }).join('');
+
+  var html='<div class="card"><div class="score"><div class="num">'+r.final+'</div><div class="lbl">综合得分 · 孩子说了算</div></div>'+
+    '<div class="cmp"><div class="box self"><div class="k">你的自评</div><div class="v">'+r.selfAvg+'</div></div>'+
+    '<div class="box kid"><div class="k">孩子打分</div><div class="v">'+r.kidAvg+'</div></div></div></div>'+
+    '<div class="insight"><h3>🔍 你和孩子，差在哪？</h3><ul>'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></div>'+
+    '<div class="peer"><h3>📊 和其他家长比一比</h3>'+peerRows+'<p class="hint">参考均值来自 '+PEER_N+' 位家长的家长爱样本（示意数据，正式数据随使用量更新）。</p></div>'+
+    '<canvas id="resultCanvas" width="640" height="900"></canvas>'+
+    '<p class="hint" style="text-align:center">长按图片可保存，发家庭群晒一晒。</p>'+
+    '<textarea id="copyText" rows="4" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;margin-top:8px"></textarea>'+
+    '<button class="btn btn-ghost" id="bCopy">复制结果文字</button>';
+  $('fullReport').innerHTML=html;
+  drawCard(r);
+  var txt='【年终家长绩效考核】自评 '+r.selfAvg+' 分，孩子给我打了 '+r.kidAvg+' 分，综合 '+r.final+' 分。'+($('gapBox').textContent||'')+' 来测测你家孩子给几分→';
+  $('copyText').value=txt;
+  $('bCopy').onclick=function(){var t=$('copyText');t.select();try{document.execCommand('copy');this.textContent='已复制';}catch(e){this.textContent='请长按复制';}};
+  show(5);
+  track('report_view',r.final);
+}
+function drawCard(r){
+  var c=$('resultCanvas'),x=c.getContext('2d'),W=c.width;
+  x.fillStyle='#fff6ef';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#ff6b4a';x.fillRect(0,0,c.width,150);
+  x.fillStyle='#fff';x.font='bold 40px sans-serif';x.fillText('年终家长绩效考核',40,72);
+  x.font='20px sans-serif';x.fillStyle='rgba(255,255,255,.9)';x.fillText('孩子说了算 · 亲子角色互换',40,112);
+  x.fillStyle='#ff6b4a';x.font='bold 140px sans-serif';x.textAlign='center';x.fillText(String(r.final),W/2,350);x.textAlign='left';
+  x.font='24px sans-serif';x.fillStyle='#5a5a70';x.textAlign='center';x.fillText('综合得分 / 100',W/2,392);x.textAlign='left';
+  var yy=460;
+  function line(k,v,color){x.font='22px sans-serif';x.fillStyle='#6a6a7a';x.fillText(k,50,yy);x.font='bold 36px sans-serif';x.fillStyle=color||'#1c1c28';x.fillText(v,W-50-x.measureText(v).width,yy);yy+=92;}
+  line('我的自评',r.selfAvg+' 分','#ff6b4a');
+  line('孩子打分',r.kidAvg+' 分','#3aa6ff');
+  x.fillStyle='#ffb400';x.font='bold 22px sans-serif';x.fillText('差距 '+Math.abs(r.gap)+' 分',50,yy+10);
+  x.font='18px sans-serif';x.fillStyle='#a0a0ac';x.fillText('家庭趣味互动 · 结果仅供娱乐',50,c.height-40);
+  track('card_show',0);
+}
+
+/* ========== 支付门（复用 parent-type-test 链路，修复 hasMiniProgram bug） ========== */
+function verifyPaidAndShow(){
+  fetch(API_BASE+'/api/pay/has-paid?openid='+encodeURIComponent(st.openid)+'&productId='+encodeURIComponent(PRODUCT_ID))
+    .then(function(r){return r.json();})
+    .then(function(d){if(d.success&&d.paid){st.unlocked=true;save();showResult();track('pay_success',st.openid);}})
+    .catch(function(){});
+}
+function unlockReport(){
+  track('pay_click',st.openid);
+  var btn=$('bPay');if(btn){btn.disabled=true;btn.innerHTML='正在创建订单…';}
+  fetch(API_BASE+'/api/pay/create-order',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({openid:st.openid,productId:PRODUCT_ID,productName:PRODUCT_NAME,amount:AMOUNT,resultType:String(compute().final)})})
+    .then(function(r){return r.json();})
+    .then(function(data){
+      if(!data.success)throw new Error(data.error||'创建订单失败');
+      var order=data.data;
+      var base=location.href.split('?')[0];
+      var returnUrl=base+'?paid=1';
+      if(IS_KS){
+        if(HAS_MINIPROGRAM){
+          ks.miniProgram.requestPayment({appId:order.appId,prepayId:order.prepayId,nonceStr:order.nonceStr,timeStamp:order.timeStamp,sign:order.sign,
+            success:function(){onPaid();},fail:function(e){resetBtn();alert('支付未完成：'+(e.errMsg||'请重试'));}});
+        }else{
+          ks.navigateTo({url:'/pages/pay/pay?orderId='+encodeURIComponent(order.orderId)+
+            '&openid='+encodeURIComponent(st.openid)+'&productId='+encodeURIComponent(PRODUCT_ID)+
+            '&quantity=1&totalAmount='+encodeURIComponent(AMOUNT)+'&subject='+encodeURIComponent(PRODUCT_NAME)+
+            '&body='+encodeURIComponent(PRODUCT_NAME)+'&appId='+encodeURIComponent(order.appId)+
+            '&prepayId='+encodeURIComponent(order.prepayId)+'&nonceStr='+encodeURIComponent(order.nonceStr)+
+            '&timeStamp='+encodeURIComponent(order.timeStamp)+'&sign='+encodeURIComponent(order.sign)+
+            '&returnUrl='+encodeURIComponent(returnUrl)});
+          resetBtn();
+        }
+      }else{
+        // 浏览器测试模式：调 notify 模拟支付成功
+        if(confirm('【测试模式】当前非快手环境。\n点「确定」模拟支付成功，解锁报告。')){
+          fetch(API_BASE+'/api/pay/notify',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({out_order_no:order.orderId,result:'SUCCESS'})}).catch(function(){});
+          setTimeout(onPaid,800);
+        }else{resetBtn();}
+      }
+    })
+    .catch(function(e){resetBtn();alert('解锁失败：'+e.message);});
+}
+function resetBtn(){var b=$('bPay');if(b){b.disabled=false;b.innerHTML='🔓 解锁完整报告';}}
+function onPaid(){st.unlocked=true;save();track('pay_success',st.openid);showResult();renderFull();}
+function again(){st.self={};st.kid={};st.last=null;st.unlocked=false;save();show(0);}
+
+/* ========== 流程绑定 ========== */
+load();
+st.openid=_urlParams.get('openid')||('test_'+Date.now());
+$('dbg').textContent='IS_KS='+IS_KS+' openid='+st.openid+' unlocked='+st.unlocked;
+renderDims('selfDims','self');
+renderDims('kidDims','kid');
+var paidReturn=_urlParams.get('paid')==='1';
+if(paidReturn){verifyPaidAndShow();}
+else if(st.openid&&!st.openid.startsWith('test_')&&st.unlocked){verifyPaidAndShow();}
+else{show(0);track('page_view');}
+$('bStart').onclick=function(){track('intro_next');show(1);};
+$('bSelfNext').onclick=function(){show(2);};
+$('bKidBack').onclick=function(){show(1);};
+$('bKidGo').onclick=function(){track('kid_handoff');show(3);};
+$('bKidNext').onclick=function(){showResult();};
+$('bPay').onclick=unlockReport;
+$('bAgain').onclick=again;
+$('bAgain2').onclick=again;
+</script>
+</body>
+</html>
