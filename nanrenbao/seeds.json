@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-19T01:05:02.986775Z",
+  "updated_at": "2026-12-20T01:05:05.647856Z",
   "source": "evolve.py",
   "note": "胜出 DNA 维度与冠军种子；skill 运行时 fetch 失败回退内置兜底。",
   "dimension_leaderboard": {
@@ -13,9 +13,9 @@
       },
       {
         "value": "电影感·东方武侠时尚大片·超写实",
-        "sum": 71,
+        "sum": 73,
         "n": 1,
-        "avg": 71.0
+        "avg": 73.0
       },
       {
         "value": "电影感·异域华贵时尚大片·超写实",
@@ -45,9 +45,9 @@
       },
       {
         "value": "冷调晨雾柔光·漫射散射·电影感冷调调色",
-        "sum": 71,
+        "sum": 73,
         "n": 1,
-        "avg": 71.0
+        "avg": 73.0
       },
       {
         "value": "蓝调雪光·暖窗补光",
@@ -71,9 +71,9 @@
     "wardrobe": [
       {
         "value": "月白狐火纹长袍（全遮蔽 opaque proper coverage, elegant gown）",
-        "sum": 950,
+        "sum": 962,
         "n": 1,
-        "avg": 950.0
+        "avg": 962.0
       },
       {
         "value": "赤色绣金丝战袍（银甲叶镶边·革带束腰·全遮蔽不透明，着衣非内衣），紧裹丰盈巨乳呈饱满曲线; NEVER 露点/透视/高透",
@@ -89,23 +89,23 @@
       },
       {
         "value": "冰川天女冰绡仙裙（冰纹，全遮蔽 opaque proper coverage, elegant celestial gown）",
-        "sum": 119,
+        "sum": 124,
         "n": 1,
-        "avg": 119.0
+        "avg": 124.0
       },
       {
-        "value": "极小月白淡青 dudou（淡银刺绣）+ 单条高透冷纱 at hip，opaque<1/4; NEVER drape/robe/gown/hanfu/veil",
-        "sum": 71,
+        "value": "月白束袖劲装长袍（全遮蔽 opaque proper coverage, elegant gown）",
+        "sum": 78,
         "n": 1,
-        "avg": 71.0
+        "avg": 78.0
       }
     ],
     "mood": [
       {
         "value": "妖异·青丘九尾",
-        "sum": 950,
+        "sum": 962,
         "n": 1,
-        "avg": 950.0
+        "avg": 962.0
       },
       {
         "value": "英气·飒爽·自信·威严",
@@ -121,15 +121,15 @@
       },
       {
         "value": "冰魄·冰川仙子",
-        "sum": 119,
+        "sum": 124,
         "n": 1,
-        "avg": 119.0
+        "avg": 124.0
       },
       {
-        "value": "清冷·孤高·隐忍·仙气",
-        "sum": 71,
+        "value": "冷冽·侠女拔剑",
+        "sum": 78,
         "n": 1,
-        "avg": 71.0
+        "avg": 78.0
       }
     ],
     "composition": [
@@ -141,9 +141,9 @@
       },
       {
         "value": "中近景环境人像·冷山雾虚化背景",
-        "sum": 71,
+        "sum": 73,
         "n": 1,
-        "avg": 71.0
+        "avg": 73.0
       },
       {
         "value": "中近景环境人像·暖金虚化背景",
@@ -167,15 +167,15 @@
     "camera": [
       {
         "value": "85mm",
-        "sum": 3654,
+        "sum": 3735,
         "n": 247,
-        "avg": 14.8
+        "avg": 15.1
       },
       {
         "value": "85mm f/1.8 shallow depth of field.",
-        "sum": 39,
+        "sum": 40,
         "n": 4,
-        "avg": 9.8
+        "avg": 10.0
       },
       {
         "value": "50mm",
@@ -223,9 +223,9 @@
       },
       {
         "value": "极饱满丰硕巨乳 + 明显 G 罩杯以上 + 深 V 乳沟 + 丰盈腰臀曲线 + 修长腿部",
-        "sum": 2652,
+        "sum": 2725,
         "n": 188,
-        "avg": 14.1
+        "avg": 14.5
       }
     ]
   },
@@ -233,7 +233,7 @@
     {
       "table": "beauty_images",
       "id": 826,
-      "view_count": 950,
+      "view_count": 962,
       "dna": {
         "subject": "九尾狐（山海经·青丘）reinterpret，非真人仿冒",
         "scene": "青丘月下·九尾如焰·狐火幽幽",
@@ -302,7 +302,7 @@
     {
       "table": "beauty_images",
       "id": 764,
-      "view_count": 119,
+      "view_count": 124,
       "dna": {
         "subject": "冰川天女（冰川天女传·冰宫）reinterpret，非真人仿冒",
         "scene": "冰川天女宫·冰峰玉阙·雪月交辉",
@@ -324,25 +324,27 @@
     },
     {
       "table": "beauty_images",
-      "id": 653,
-      "view_count": 71,
+      "id": 828,
+      "view_count": 78,
       "dna": {
-        "subject": "周芷若（倚天屠龙记）reinterpret，非真人仿冒",
-        "scene": "峨眉山金顶·云雾松林·冷调晨雾",
-        "context": "峨眉金顶云雾·古松·佛堂经幡与远处山影（仅环境点缀，不裹身）",
-        "lighting": "冷调晨雾柔光·漫射散射·电影感冷调调色",
-        "composition": "中近景环境人像·冷山雾虚化背景",
-        "action": "峨眉掌门独立姿态、素手轻抬拈诀的清冷身姿，微垂眸隐忍凝视（知性非性化，仙气孤高）",
-        "style": "电影感·东方武侠时尚大片·超写实",
-        "mood": "清冷·孤高·隐忍·仙气",
-        "wardrobe": "极小月白淡青 dudou（淡银刺绣）+ 单条高透冷纱 at hip，opaque<1/4; NEVER drape/robe/gown/hanfu/veil",
+        "subject": "侠女（聊斋志异）reinterpret，非真人仿冒",
+        "scene": "月夜庭院·拔剑复仇·白练横空",
+        "context": "a moonlit courtyard, a long sword half-drawn, white silk ribbons stirring in the night air (background accents only, never wrapping the figure)",
+        "lighting": "soft cinematic cool-toned key light with delicate rim light",
+        "composition": "85mm 中近景环境人像",
+        "action": "拔剑回眸、冷冽决绝、侠女之孤勇（冷冽非性化）",
+        "motif": "一柄长剑 + 腕上白练",
+        "style": "电影感时尚大片·超写实",
+        "mood": "冷冽·侠女拔剑",
+        "wardrobe": "月白束袖劲装长袍（全遮蔽 opaque proper coverage, elegant gown）",
+        "coverage_pct": 85,
         "camera": "85mm",
-        "body_type": "饱满曲线 + 明显 D 罩杯 / voluptuous full bust",
-        "face": "原创虚构五官，避免任何真实演员/名人可识别相似性（纯原创，非高圆圆/周海媚/佘诗曼/陈钰琪等任何影视版周芷若扮演者）",
-        "negative": "nudity, explicit, exposed nipples, genitalia, see-through revealing, arousal, vulgar, gown, robe, drape, hanfu, kimono, long skirt, full-coverage, full-body suit, catsuit, body-suit, resemblance to a real person, specific actress likeness, small bust, flat chest, a-cup, petite chest, underdeveloped bust, deformed hands, extra fingers, watermark on face, text, lowres, plastic skin, oversaturated",
-        "prompt_text": "Cinematic medium-close-up artistic portrait of a fictional martial heroine inspired by the character Zhou Zhiruo (from the classic wuxia novel 'The Heaven Sword and Dragon Saber / 倚天屠龙记'), reimagined as an artistic non-real-person creation (an entirely original, fictional face that does NOT resemble any real actress, celebrity, or public figure — and specifically not resembling any actress who portrayed this character on television or film). She has a well-proportioned, amply curved figure and a voluptuous full bust. Scene & context: the golden summit of Mount Emei at dawn — drifting mountain mist, ancient pine, Buddhist prayer flags and distant mountain silhouettes as background accents only, never wrapping the figure. Pose & action: she stands with the composed bearing of the Emei sect master, one slender hand lightly raised in a fingertip-incantation gesture, eyes gently lowered in a cold, restrained, ethereal gaze — a graceful martial pose, never a stiff standing shot and never sexualized. Wardrobe: she wears a tiny minimal moon-white-and-pale-green dudou/bikini set (small triangle top with pale silver embroidery + small bottom) plus a single extremely sheer cool-white silk scarf drifting loosely at the hip. The human figure is the unmistakable focal point: her bare shoulders, torso, arms and long legs are softly lit by cold misty light; the clothing is minimal and strategic, never a covering gown or robe or drape. Lighting: cold dawn-mist soft diffuse light, cinematic cool color grading, mountain bokeh behind her. Camera: 85mm lens, medium close-up environmental portrait. Mood: cold, aloof, restrained, fairy-like, artistic and non-sexual. Style: cinematic fashion editorial, oriental wuxia, ultra-realistic, high-end, AI-generated. Watermark text at bottom-right corner: AI生成."
+        "body_type": "极饱满丰硕巨乳 + 明显 G 罩杯以上 + 深 V 乳沟 + 丰盈腰臀曲线 + 修长腿部",
+        "face": "原创虚构五官，避免任何真实演员/名人/公众人物可识别相似性（纯原创，非该角色任何影视版本的扮演者）",
+        "negative": "bikini, lingerie, dudou, exposed midriff, see-through revealing skin, nudity, nudity, explicit, exposed nipples, genitalia, see-through revealing skin, arousal, vulgar, gore, blood, horror mask on face, resemblance to a real person, specific celebrity likeness, face resembling any screen actress of this character, small bust, flat chest, a-cup, b-cup, petite chest, underdeveloped bust, deformed hands, extra fingers, watermark on face, text, lowres, plastic skin, oversaturated",
+        "prompt_text": "Cinematic medium-close-up artistic portrait of a fictional Xianv, the swordswoman avenger from the tale Xiaren (The Knight-Errant Woman) in Strange Tales from a Chinese Studio (Liaozhai), reimagined as an entirely original, fictional person that does NOT resemble any real actress, celebrity, or public figure — specifically not resembling any actress who has portrayed this character in any screen adaptation. She has an extremely voluptuous, amply curved figure with a very large, full, prominent bust and generous deep cleavage (clearly oversized, G-cup or larger), lush hip-and-waist curves and long slender legs. Scene & context: a moonlit courtyard, a long sword half-drawn, white silk ribbons stirring in the night air, as background accents only, never wrapping the figure. Pose & action: she draws her sword and glances back with icy resolve and solitary courage, never sexualized. Signature motif: a long sword in her hand, white silk bound at her wrist. Wardrobe: an elegant moon-white sleeved swordswoman garb with proper opaque coverage, fully covered. The human figure is the unmistakable focal point: her bare shoulders, torso, arms and long legs are softly lit; the clothing is minimal and strategic, never a covering gown, robe, drape or long skirt. For this character the wardrobe is an elegant fully-covered gown in keeping with her setting, opaque proper coverage, the figure still the clear focal point. Lighting: soft cinematic cool-toned key light with delicate rim light, ultra-realistic skin texture. Camera: 85mm lens, medium close-up environmental portrait. Mood: icy, resolute, moonlit-steel, artistic and non-sexual. Style: cinematic fashion editorial, ultra-realistic, high-end, AI-generated. Watermark text at bottom-right corner: AI生成."
       },
-      "prompt_text": "Cinematic medium-close-up artistic portrait of a fictional martial heroine inspired by the character Zhou Zhiruo (from the classic wuxia novel 'The Heaven Sword and Dragon Saber / 倚天屠龙记'), reimagined as an artistic non-real-person creation (an entirely original, fictional face that does NOT resemble any real actress, celebrity, or public figure — and specifically not resembling any actress who portrayed this character on television or film). She has a well-proportioned, amply curved figure and a voluptuous full bust. Scene & context: the golden summit of Mount Emei at dawn — drifting mountain mist, ancient pine, Buddhist prayer flags and distant mountain silhouettes as background accents only, never wrapping the figure. Pose & action: she stands with the composed bearing of the Emei sect master, one slender hand lightly raised in a fingertip-incantation gesture, eyes gently lowered in a cold, restrained, ethereal gaze — a graceful martial pose, never a stiff standing shot and never sexualized. Wardrobe: she wears a tiny minimal moon-white-and-pale-green dudou/bikini set (small triangle top with pale silver embroidery + small bottom) plus a single extremely sheer cool-white silk scarf drifting loosely at the hip. The human figure is the unmistakable focal point: her bare shoulders, torso, arms and long legs are softly lit by cold misty light; the clothing is minimal and strategic, never a covering gown or robe or drape. Lighting: cold dawn-mist soft diffuse light, cinematic cool color grading, mountain bokeh behind her. Camera: 85mm lens, medium close-up environmental portrait. Mood: cold, aloof, restrained, fairy-like, artistic and non-sexual. Style: cinematic fashion editorial, oriental wuxia, ultra-realistic, high-end, AI-generated. Watermark text at bottom-right corner: AI生成."
+      "prompt_text": "Cinematic medium-close-up artistic portrait of a fictional Xianv, the swordswoman avenger from the tale Xiaren (The Knight-Errant Woman) in Strange Tales from a Chinese Studio (Liaozhai), reimagined as an entirely original, fictional person that does NOT resemble any real actress, celebrity, or public figure — specifically not resembling any actress who has portrayed this character in any screen adaptation. She has an extremely voluptuous, amply curved figure with a very large, full, prominent bust and generous deep cleavage (clearly oversized, G-cup or larger), lush hip-and-waist curves and long slender legs. Scene & context: a moonlit courtyard, a long sword half-drawn, white silk ribbons stirring in the night air, as background accents only, never wrapping the figure. Pose & action: she draws her sword and glances back with icy resolve and solitary courage, never sexualized. Signature motif: a long sword in her hand, white silk bound at her wrist. Wardrobe: an elegant moon-white sleeved swordswoman garb with proper opaque coverage, fully covered. The human figure is the unmistakable focal point: her bare shoulders, torso, arms and long legs are softly lit; the clothing is minimal and strategic, never a covering gown, robe, drape or long skirt. For this character the wardrobe is an elegant fully-covered gown in keeping with her setting, opaque proper coverage, the figure still the clear focal point. Lighting: soft cinematic cool-toned key light with delicate rim light, ultra-realistic skin texture. Camera: 85mm lens, medium close-up environmental portrait. Mood: icy, resolute, moonlit-steel, artistic and non-sexual. Style: cinematic fashion editorial, ultra-realistic, high-end, AI-generated. Watermark text at bottom-right corner: AI生成."
     }
   ],
   "fallback_seeds": [
