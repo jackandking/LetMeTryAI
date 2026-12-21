@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
+    <title>冬至这天，你家餐桌吃啥？</title>
+    <script src="../util.js"></script>
+    <script src="app.js?v=3"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header winter-header">
+            <div class="winter-badge">❄️ 今日冬至 · 数九开始</div>
+            <div class="snowflakes" aria-hidden="true">
+                <span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span>
+            </div>
+            <h1 id="pageTitle">冬至这天，你家餐桌吃啥？</h1>
+            <p class="subtitle">天南地北，看看大家冬至都吃一口什么</p>
+        </header>
+
+        <main>
+            <form id="questionnaire">
+                <div class="question" id="questionArea">
+                    <p id="questionText" class="question-text">冬至这天，你家餐桌上吃什么？</p>
+                    <div class="options-grid" id="optionsContainer">
+                        <label class="option-card">
+                            <input type="radio" name="dish" value="饺子">
+                            <div class="card-image">
+                                <img src="images/jiaozi.svg" alt="热气腾腾的饺子" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">饺子</h3>
+                                <p class="option-desc">北方人的冬至标配，热气腾腾</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="dish" value="汤圆">
+                            <div class="card-image">
+                                <img src="images/tangyuan.svg" alt="一碗汤圆" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">汤圆</h3>
+                                <p class="option-desc">南方人的冬至，团团圆圆</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="dish" value="羊肉汤">
+                            <div class="card-image">
+                                <img src="images/yangroutang.svg" alt="一碗羊肉汤" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">羊肉汤</h3>
+                                <p class="option-desc">暖身驱寒，一碗下肚浑身舒坦</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+
+                        <label class="option-card">
+                            <input type="radio" name="dish" value="糍粑">
+                            <div class="card-image">
+                                <img src="images/ciba.svg" alt="软糯的糍粑" loading="lazy">
+                            </div>
+                            <div class="card-content">
+                                <h3 class="option-title">糍粑</h3>
+                                <p class="option-desc">软糯香甜，记忆里的老味道</p>
+                            </div>
+                            <div class="check-indicator">✓</div>
+                        </label>
+                    </div>
+
+                    <div class="region-picker" id="regionPicker">
+                        <p class="region-hint">你老家那边算——</p>
+                        <div class="region-btns">
+                            <button type="button" class="region-btn" data-region="north" onclick="selectRegion('north')">❄️ 北方</button>
+                            <button type="button" class="region-btn" data-region="south" onclick="selectRegion('south')">🌾 南方</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <button class="show-result-btn" id="showResultBtn" onclick="onViewResult()" disabled>
+                <span>选好了，看看大家怎么吃 →</span>
+            </button>
+
+            <div class="result" id="result">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>正在汇总投友的选择...</p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="page-footer">
+            <div class="more" id="more">
+                <a target="_blank" onclick="jumpToIndex()">返回主页查看更多</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('debug') === 'true') {
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/vconsole@3.15.1/dist/vconsole.min.js';
+                script.onload = function() {
+                    if (window.VConsole) new window.VConsole();
+                };
+                document.head.appendChild(script);
+            }
+        })();
+    </script>
+<div style="text-align:center;font-size:12px;color:#999;padding:8px 0 16px;"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#999;text-decoration:none;">京ICP备2024092319号-1</a></div>
+</body>
+</html>

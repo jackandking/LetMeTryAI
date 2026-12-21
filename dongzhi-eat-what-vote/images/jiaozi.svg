@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b03a2e"/><stop offset="100%" stop-color="#e74c3c"/>
+    </linearGradient>
+    <linearGradient id="dum" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff8ee"/><stop offset="100%" stop-color="#f5dfc0"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="480" rx="0" fill="url(#bg)"/>
+  <circle cx="620" cy="70" r="80" fill="rgba(255,255,255,0.08)"/>
+  <circle cx="80" cy="420" r="100" fill="rgba(255,255,255,0.06)"/>
+  <!-- 盘子 -->
+  <ellipse cx="360" cy="370" rx="230" ry="46" fill="rgba(255,255,255,0.25)"/>
+  <ellipse cx="360" cy="358" rx="230" ry="44" fill="#ffffff" opacity="0.92"/>
+  <!-- 蒸汽 -->
+  <path d="M250 150 q-14 -28 0 -52 q14 -24 0 -50" stroke="rgba(255,255,255,0.55)" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M360 120 q-14 -28 0 -52 q14 -24 0 -50" stroke="rgba(255,255,255,0.45)" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M470 150 q-14 -28 0 -52 q14 -24 0 -50" stroke="rgba(255,255,255,0.55)" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <!-- 三只饺子 -->
+  <g>
+    <path d="M180 330 q0 -86 105 -86 q105 0 105 86 q0 18 -22 18 l-166 0 q-22 0 -22 -18 Z" fill="url(#dum)" stroke="#e8c9a0" stroke-width="4"/>
+    <path d="M195 262 q22 -12 45 -8 M245 246 q25 -8 50 0 M300 246 q25 -6 46 8" stroke="#e3c193" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M330 330 q0 -80 92 -80 q92 0 92 80 q0 18 -20 18 l-144 0 q-20 0 -20 -18 Z" fill="url(#dum)" stroke="#e8c9a0" stroke-width="4" transform="translate(24,-46)"/>
+    <path d="M360 214 q20 -10 40 -7 M405 206 q22 -7 44 0 M452 210 q20 -5 40 7" stroke="#e3c193" stroke-width="6" fill="none" stroke-linecap="round" transform="translate(24,-46)"/>
+  </g>
+</svg>

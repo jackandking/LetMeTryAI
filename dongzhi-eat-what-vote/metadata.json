@@ -1,0 +1,20 @@
+{
+  "id": "dongzhi-eat-what-vote",
+  "name": "冬至吃啥投票",
+  "description": "冬至这天你家餐桌吃啥？饺子、汤圆、羊肉汤、糍粑，选完看广告看大家怎么吃，还能晒出你是主流派还是少数派。",
+  "category": "节日民俗",
+  "profileId": "elder-love",
+  "keywords": [
+    "冬至",
+    "冬至吃什么",
+    "饺子汤圆",
+    "南北差异",
+    "节日民俗",
+    "投票",
+    "爱老人"
+  ],
+  "coverImage": "dongzhi-eat-what-vote/images/jiaozi.svg",
+  "generatedFrom": "south-snow-winter-vote",
+  "generatedAt": "2026-12-21T08:00:00.000Z",
+  "experiment": "E8-20261221-dongzhi-eat-poll"
+}

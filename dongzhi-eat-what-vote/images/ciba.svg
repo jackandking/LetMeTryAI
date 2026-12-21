@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7d6608"/><stop offset="100%" stop-color="#d4ac0d"/>
+    </linearGradient>
+    <linearGradient id="cb" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f9e8b8"/><stop offset="100%" stop-color="#edd28a"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="480" rx="0" fill="url(#bg)"/>
+  <circle cx="120" cy="90" r="75" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="630" cy="400" r="90" fill="rgba(255,255,255,0.06)"/>
+  <!-- 盘子 -->
+  <ellipse cx="360" cy="392" rx="240" ry="40" fill="rgba(255,255,255,0.25)"/>
+  <ellipse cx="360" cy="380" rx="240" ry="40" fill="#ffffff" opacity="0.92"/>
+  <!-- 三块糍粑（叠放） -->
+  <g>
+    <rect x="220" y="330" width="280" height="44" rx="22" fill="url(#cb)" stroke="#d9b96a" stroke-width="3"/>
+    <rect x="250" y="290" width="260" height="44" rx="22" fill="url(#cb)" stroke="#d9b96a" stroke-width="3"/>
+    <rect x="235" y="248" width="250" height="46" rx="23" fill="#fbeec4" stroke="#d9b96a" stroke-width="3"/>
+    <!-- 红糖汁淋面 -->
+    <path d="M260 252 q60 22 130 8 q70 -14 100 -6 l0 -12 l-230 0 Z" fill="#a0522d" opacity="0.75"/>
+    <circle cx="330" cy="262" r="4" fill="#6e2c00"/>
+    <circle cx="420" cy="256" r="4" fill="#6e2c00"/>
+    <circle cx="465" cy="264" r="3.5" fill="#6e2c00"/>
+    <!-- 芝麻 -->
+    <circle cx="300" cy="312" r="3" fill="#6e2c00"/>
+    <circle cx="392" cy="318" r="3" fill="#6e2c00"/>
+    <circle cx="450" cy="308" r="3" fill="#6e2c00"/>
+    <circle cx="340" cy="352" r="3" fill="#6e2c00"/>
+    <circle cx="430" cy="350" r="3" fill="#6e2c00"/>
+  </g>
+</svg>

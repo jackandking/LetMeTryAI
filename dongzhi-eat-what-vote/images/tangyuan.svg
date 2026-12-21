@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7d3c98"/><stop offset="100%" stop-color="#af7ac5"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="38%" cy="32%" r="75%">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f2e6f7"/>
+    </radialGradient>
+  </defs>
+  <rect width="720" height="480" rx="0" fill="url(#bg)"/>
+  <circle cx="110" cy="80" r="70" fill="rgba(255,255,255,0.09)"/>
+  <circle cx="640" cy="400" r="95" fill="rgba(255,255,255,0.06)"/>
+  <!-- 蒸汽 -->
+  <path d="M270 130 q-14 -26 0 -50 q14 -24 0 -48" stroke="rgba(255,255,255,0.5)" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M450 130 q-14 -26 0 -50 q14 -24 0 -48" stroke="rgba(255,255,255,0.5)" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <!-- 三颗汤圆 -->
+  <circle cx="270" cy="240" r="58" fill="url(#ball)"/>
+  <circle cx="360" cy="210" r="66" fill="url(#ball)"/>
+  <circle cx="452" cy="244" r="55" fill="url(#ball)"/>
+  <!-- 碗 -->
+  <path d="M170 290 q10 128 190 128 q180 0 190 -128 Z" fill="#f7f0fb"/>
+  <path d="M170 290 q10 128 190 128 q180 0 190 -128" fill="none" stroke="#e2d0ee" stroke-width="5"/>
+  <ellipse cx="360" cy="292" rx="190" ry="20" fill="#fdfaff"/>
+  <!-- 碗底座 -->
+  <rect x="300" y="416" width="120" height="18" rx="9" fill="#e2d0ee"/>
+</svg>

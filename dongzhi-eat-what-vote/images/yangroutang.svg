@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a04000"/><stop offset="100%" stop-color="#e67e22"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="480" rx="0" fill="url(#bg)"/>
+  <circle cx="610" cy="90" r="85" fill="rgba(255,255,255,0.08)"/>
+  <circle cx="90" cy="410" r="95" fill="rgba(255,255,255,0.06)"/>
+  <!-- 热气（更多，突出烫） -->
+  <path d="M260 140 q-15 -30 0 -56 q15 -26 0 -52" stroke="rgba(255,255,255,0.6)" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M360 110 q-15 -30 0 -56 q15 -26 0 -52" stroke="rgba(255,255,255,0.5)" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M460 140 q-15 -30 0 -56 q15 -26 0 -52" stroke="rgba(255,255,255,0.6)" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- 碗 -->
+  <path d="M160 280 q14 140 200 140 q186 0 200 -140 Z" fill="#fdf3e7"/>
+  <path d="M160 280 q14 140 200 140 q186 0 200 -140" fill="none" stroke="#eddba8" stroke-width="5"/>
+  <!-- 汤面 -->
+  <ellipse cx="360" cy="282" rx="200" ry="24" fill="#f5c97b"/>
+  <ellipse cx="360" cy="280" rx="186" ry="19" fill="#f9d98e"/>
+  <!-- 肉块与葱花 -->
+  <ellipse cx="310" cy="278" rx="34" ry="12" fill="#c06028"/>
+  <ellipse cx="410" cy="284" rx="30" ry="11" fill="#b5551f"/>
+  <circle cx="352" cy="274" r="5" fill="#4a7c3f"/>
+  <circle cx="392" cy="272" r="4" fill="#4a7c3f"/>
+  <circle cx="440" cy="278" r="4" fill="#4a7c3f"/>
+  <circle cx="300" cy="288" r="4" fill="#4a7c3f"/>
+  <!-- 勺子 -->
+  <ellipse cx="520" cy="330" rx="34" ry="22" fill="#fdf3e7" transform="rotate(-24 520 330)"/>
+  <rect x="500" y="230" width="16" height="80" rx="8" fill="#fdf3e7" transform="rotate(18 508 270)"/>
+</svg>
