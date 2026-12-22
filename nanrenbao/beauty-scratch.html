@@ -181,6 +181,30 @@
   var _rawId = _q.get('id');
   if (_rawId) _rawId = String(_rawId).split('?')[0];
   var finishedAd = location.search.indexOf('finishedAd=true') !== -1;
+
+  // ====== 会话 ID：一次 WebView 进入 → 多次广告循环归到同一个 session_id ======
+  // 生命周期：跨广告跳转（ks.navigateTo 到原生 showRewardedVideoAd 页再返回）时 WebView
+  // 可能被销毁重建、sessionStorage 会丢，故用 localStorage 存 {id, ts} 而不是 sessionStorage。
+  // finishedAd=true 返回时直接沿用（并刷新 ts，避免长时间连续看广告被 TTL 截断）；
+  // 全新进入（无 finishedAd）且记录超过 30 分钟则重新生成；localStorage 不可用时退化为单次内存 ID。
+  var SESSION_KEY = 'bs_session';
+  var SESSION_TTL = 30 * 60 * 1000;
+  var sessionId = (function(){
+    function gen(){ return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8); }
+    var rec = null;
+    try { rec = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch(e){}
+    var id = (rec && typeof rec.id === 'string' && rec.id) ? rec.id : null;
+    if (finishedAd) {
+      if (!id) id = gen();
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ id: id, ts: Date.now() })); } catch(e){}
+      return id;
+    }
+    if (id && rec.ts && (Date.now() - Number(rec.ts)) < SESSION_TTL) return id;
+    id = gen();
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ id: id, ts: Date.now() })); } catch(e){}
+    return id;
+  })();
+
   // 视频挂卡归因：target query 会原样进 H5 URL（rewardedWebview 默认分支 baseUrl+target），
   // 从 URL 读 channel/utm，随服务端埋点一起落库，口径对齐家长爱/博物馆线。
   var _channel = _q.get('channel') || _q.get('utm_source') || null;
@@ -258,7 +282,7 @@
       var src=new URLSearchParams(location.search).get('utm_source')||null;
       fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({event:(category||'scratch_exp'),appId:'nanrenbao.beauty-scratch',value:(value==null?1:value),
-          action:action,variant:variant.v.label,utm_source:src,landing_path:location.pathname}),
+          action:action,variant:variant.v.label,utm_source:src,landing_path:location.pathname,session_id:sessionId}),
         keepalive:true}).catch(function(){});
     } catch(e){}
   }
@@ -599,6 +623,7 @@
           channel: _channel,
           utm_source: _utmSource,
           utm_campaign: _utmCampaign,
+          session_id: sessionId,
           timestamp: Date.now(),
           date: new Date().toISOString().split('T')[0]
         }),
@@ -637,6 +662,7 @@
           channel: _channel,
           utm_source: _utmSource,
           utm_campaign: _utmCampaign,
+          session_id: sessionId,
           timestamp: Date.now(),
           date: new Date().toISOString().split('T')[0]
         }),
@@ -662,6 +688,7 @@
           channel: _channel,
           utm_source: _utmSource,
           utm_campaign: _utmCampaign,
+          session_id: sessionId,
           timestamp: Date.now(),
           date: new Date().toISOString().split('T')[0]
         };
