@@ -438,6 +438,38 @@ cat apps-metadata.json | grep '"id"'
 - **Copilot Instructions**: `./.github/copilot-instructions.md`
 - **MCP Server README**: `./mcp-servers/letmetry-mysql/README.md`
 
+## Landing Page Path Rules (2026-12-22, mandatory)
+
+> 起因：G1 路线闸把线名前缀硬套在根目录裸 slug 上，产出 `womanai/wedding-day-memory`、
+> `elder-love/elder-deposit-reminder` 两个 404 落地页，12-05~12-15 招致快手 7 封「严重异常问题」
+> 整改通知，累计解绑 5 条视频挂载，12-22 女人宝被停广告分成投放（见 PIT-20261222-g1-route-guard-404）。
+
+**唯一铁律：`target` 必须等于页面在站点上的真实相对路径；前缀由物理目录决定，与产品线无关；
+发布前必过 HTTP 200 + 软 404 可达预检。**
+
+三种页面布局（并存，不强行统一）：
+
+| 类型 | 存放 | target 形态 | 例子 |
+|---|---|---|---|
+| A 每日一页遗留（2026-12-20 已停产，不再新增） | 仓库根目录 `<slug>/` | 裸 `<slug>` | `wedding-day-memory`（旧位置，保留兼容存量挂载） |
+| B 产品线专属目录（现行主线） | `<line>/<slug>/` | 带线前缀 `<line>/<slug>` | `womanai/wedding-day-memory`、`elder-love/elder-deposit-reminder`、`parent-tools/parent-type-test`、`nanrenbao/beauty-scratch` |
+| C 跨产品通用页 | `common/`、`tools/` | 带 `common/` 或 `tools/` 前缀 + `?v=` 分线 | `common/emotion-scene`、`tools/expression-check.html` |
+
+新建页面归属规则：
+- 某线专属页 → 放 B 类 `<line>/` 目录，带线前缀；
+- 跨产品实验/创意页 → 放 C 类 `common/` 目录，带 `common/` 前缀，用 `?v=<线>-<渠道>` 分线；
+- **不再往根目录新增 A 类裸 slug 页**。
+
+资源引用注意：B 类二级目录页面的 `util.js` 相对路径是 `../../util.js`（根目录是 `../util.js`），
+复制或搬迁页面时必须同步修正，否则 JS 加载失败。
+
+发布防线（不可绕过）：
+- `g1-flywheel.mjs`：路径格式闸 + 落地页 HTTP 200 硬预检（含软 404 标题识别）；
+- `publish.mjs`：`MINI_APP_HOSTS` 登记 appid→域名 + `landingGuard` 可达预检；
+- `gen-g1-pool.mjs`：不再用 `routeCheck` 前缀硬校验，避免扩池时复原错误前缀。
+- 归属校验不用 `metadata.json` 的 `profileId`（可能是跨线通用页，如 `wedding-day-memory` 标 `elder-love` 却挂在 womanai 线），
+  串线判据用模板 `miniAppId` + 快手 `resource/checkResource`。
+
 ## Contact
 
 For issues or questions, refer to the GitHub Issues section or contact the LetMeTryAI Team.
