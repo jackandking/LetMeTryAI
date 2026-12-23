@@ -1,11 +1,11 @@
 {
-  "pushed_at": "2026-12-22T01:05:12.453252Z",
+  "pushed_at": "2026-12-23T01:05:12.361061Z",
   "champion_count": 5,
   "champions": [
     {
       "table": "beauty_images",
       "id": 826,
-      "view_count": 974,
+      "view_count": 979,
       "dna": {
         "subject": "九尾狐（山海经·青丘）reinterpret，非真人仿冒",
         "scene": "青丘月下·九尾如焰·狐火幽幽",
@@ -51,7 +51,7 @@
     {
       "table": "beauty_images",
       "id": 764,
-      "view_count": 135,
+      "view_count": 165,
       "dna": {
         "subject": "冰川天女（冰川天女传·冰宫）reinterpret，非真人仿冒",
         "scene": "冰川天女宫·冰峰玉阙·雪月交辉",
@@ -97,7 +97,7 @@
     {
       "table": "beauty_images",
       "id": 828,
-      "view_count": 107,
+      "view_count": 115,
       "dna": {
         "subject": "侠女（聊斋志异）reinterpret，非真人仿冒",
         "scene": "月夜庭院·拔剑复仇·白练横空",
