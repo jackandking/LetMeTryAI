@@ -173,6 +173,20 @@
             tipsKey: "elder-love-earning-tips"
         };
 
+        // 与 app.js 一致：快手小程序 web-view 仅允许自有业务域名，非白名单链接不渲染可点击项
+        const ALLOWED_LINK_HOSTS = new Set([
+            'letmetryai.cn', 'www.letmetryai.cn',
+            'letmetry.cn', 'www.letmetry.cn',
+            'museumcheck.cn', 'www.museumcheck.cn'
+        ]);
+        function isAllowedVideoLink(url) {
+            if (!url || typeof url !== 'string') return false;
+            try {
+                const u = new URL(url.trim());
+                return u.protocol === 'https:' && ALLOWED_LINK_HOSTS.has(u.hostname.toLowerCase());
+            } catch { return false; }
+        }
+
         let tips = [];
 
         // Load tips on page load
@@ -224,15 +238,22 @@
                 const row = document.createElement('tr');
                 
                 const dateStr = new Date(tip.timestamp).toLocaleDateString('zh-CN');
+                const safeLink = isAllowedVideoLink(tip.videoLink);
+                const linkCell = safeLink
+                    ? `<a href="${tip.videoLink}" target="_blank" style="color: #3498db;">查看</a>`
+                    : '—（不支持外链）';
+                const viewBtn = safeLink
+                    ? `<button class="action-btn view-btn" onclick="window.open('${tip.videoLink}', '_blank')">查看视频</button>`
+                    : '';
                 
                 row.innerHTML = `
                     <td>${tip.name}</td>
                     <td>${tip.description || '-'}</td>
-                    <td><a href="${tip.videoLink}" target="_blank" style="color: #3498db;">查看</a></td>
+                    <td>${linkCell}</td>
                     <td>${tip.votes || 0}</td>
                     <td>${dateStr}</td>
                     <td>
-                        <button class="action-btn view-btn" onclick="window.open('${tip.videoLink}', '_blank')">查看视频</button>
+                        ${viewBtn}
                         <button class="action-btn delete-btn" onclick="deleteTip('${tip.id}')">删除</button>
                     </td>
                 `;

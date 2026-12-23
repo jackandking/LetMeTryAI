@@ -12,6 +12,28 @@ const earningConfig = {
 };
 
 /**
+ * 快手小程序 web-view 业务域名白名单（2026-12-24 官方整改）
+ * 快手小程序不允许 web-view 加载 kuaishou.com（含 v.kuaishou.com 短链）等非业务域名，
+ * 否则弹「不支持非业务域名，请重新配置」并被判定功能异常/白屏。
+ * 因此这里只允许自有业务域名；用户分享以文字技巧为主，视频链接改为选填。
+ */
+const ALLOWED_LINK_HOSTS = new Set([
+    'letmetryai.cn', 'www.letmetryai.cn',
+    'letmetry.cn', 'www.letmetry.cn',
+    'museumcheck.cn', 'www.museumcheck.cn'
+]);
+
+function isAllowedVideoLink(url) {
+    if (!url || typeof url !== 'string') return false;
+    try {
+        const u = new URL(url.trim());
+        return u.protocol === 'https:' && ALLOWED_LINK_HOSTS.has(u.hostname.toLowerCase());
+    } catch {
+        return false;
+    }
+}
+
+/**
  * Application state
  */
 let tips = [];
@@ -79,8 +101,14 @@ async function handleFormSubmit(event) {
     // Extract URL from the pasted content
     videoLink = extractUrl(videoLink);
     
-    if (!tipName || !videoLink) {
-        alert('请填写技巧名称和视频链接！');
+    if (!tipName) {
+        alert('请填写技巧名称！');
+        return;
+    }
+
+    // 非业务域名拦截（快手小程序 web-view 会弹「不支持非业务域名」→ 官方判功能异常）
+    if (videoLink && !isAllowedVideoLink(videoLink)) {
+        alert('暂不支持快手站内或其他外部视频链接，请只填写文字技巧说明（链接留空即可）。');
         return;
     }
     
@@ -201,12 +229,15 @@ function createTipCard(tip) {
     title.textContent = tip.name;
     card.appendChild(title);
     
-    const videoLink = document.createElement('a');
-    videoLink.href = tip.videoLink;
-    videoLink.target = '_blank';
-    videoLink.className = 'video-link';
-    videoLink.textContent = '观看视频 →';
-    card.appendChild(videoLink);
+    // 仅渲染白名单域名链接；存量或非业务域名一律不生成可点击 <a>，防止 web-view 弹窗
+    if (isAllowedVideoLink(tip.videoLink)) {
+        const videoLink = document.createElement('a');
+        videoLink.href = tip.videoLink;
+        videoLink.target = '_blank';
+        videoLink.className = 'video-link';
+        videoLink.textContent = '观看视频 →';
+        card.appendChild(videoLink);
+    }
     
     if (tip.description) {
         const description = document.createElement('p');
@@ -238,4 +269,5 @@ function getTipsForVoting() {
 if (typeof window !== 'undefined') {
     window.getTipsForVoting = getTipsForVoting;
     window.extractUrl = extractUrl;
+    window.isAllowedVideoLink = isAllowedVideoLink;
 }
