@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>回话急救站 · 今天这句没回好</title>
+<style>
+  :root{
+    --brand:#ff6b35; --brand2:#ff9f43; --ink:#1b1f2e; --sub:#667085;
+    --soft:#fff4ed; --line:#eceff5; --ok:#12a670;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#f5f6fa;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+  .page{max-width:480px;margin:0 auto;min-height:100vh;background:#fff;position:relative;overflow:hidden}
+  .step{display:none;animation:fade .26s ease}
+  .step.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .btn{display:block;width:100%;border:0;border-radius:15px;background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;font-size:17px;font-weight:700;padding:15px;cursor:pointer;box-shadow:0 8px 20px rgba(255,107,53,.28)}
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:#f2f4f9;color:var(--ink);box-shadow:none;font-size:15px;padding:13px}
+
+  /* hero */
+  .hero{background:radial-gradient(circle at 78% 18%,#3a3268 0%,#1b1d3a 46%,#101225 100%);color:#fff;padding:44px 26px 38px}
+  .clock{font-size:13px;color:#a7add4;letter-spacing:2px;margin-bottom:24px;display:flex;align-items:center;gap:8px}
+  .moon{width:16px;height:16px;border-radius:50%;background:#f7e29a;box-shadow:0 0 18px #f7e29a88;display:inline-block}
+  .hero h1{font-size:32px;line-height:1.34;margin:0 0 14px;font-weight:800}
+  .hero h1 em{font-style:normal;color:var(--brand2)}
+  .hero p{font-size:14px;color:#c2c7e6;line-height:1.85;margin:0 0 28px}
+  .hero .sub{text-align:center;color:#8e95bc;font-size:11px;margin-top:14px}
+  .hero .line-tag{display:inline-block;background:rgba(255,255,255,.12);border-radius:20px;padding:4px 12px;font-size:11px;color:#e4e7ff;margin-bottom:18px}
+
+  /* quiz */
+  .progress{height:4px;background:#eef0f5}
+  .progress i{display:block;height:100%;background:var(--brand);transition:.3s}
+  .wrap{padding:22px 22px 0}
+  .tag{display:inline-block;background:var(--soft);color:var(--brand);font-size:12px;font-weight:700;padding:5px 11px;border-radius:20px;margin-bottom:16px}
+  .q-label{font-size:12px;color:var(--sub);margin-bottom:7px}
+  .quote{background:#f7f8fc;border-left:4px solid var(--brand);border-radius:0 14px 14px 0;padding:16px;font-size:20px;font-weight:700;line-height:1.55}
+  .who{font-size:12px;color:var(--sub);text-align:right;margin:6px 0 24px}
+  .pick-title{font-size:14px;font-weight:700;margin:0 0 12px}
+  .opt{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;font-size:15px;color:var(--ink);cursor:pointer;display:flex;gap:10px;align-items:flex-start;font-family:inherit}
+  .opt .n{width:22px;height:22px;border-radius:50%;background:#f2f4f9;color:var(--sub);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+  .opt:active,.opt.sel{border-color:var(--brand);background:var(--soft)}
+  .opt.sel .n{background:var(--brand);color:#fff}
+
+  /* gate */
+  .gate{text-align:center;padding:48px 26px 34px}
+  .gate .icon{width:74px;height:74px;border-radius:22px;background:linear-gradient(135deg,#ffb347,#ff6b35);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 12px 26px rgba(255,107,53,.28)}
+  .gate h2{font-size:23px;margin:0 0 10px;line-height:1.45}
+  .gate p{font-size:14px;color:var(--sub);line-height:1.75;margin:0 0 26px}
+  .gate .note{font-size:11px;color:#98a0b3;margin-top:16px;line-height:1.6}
+
+  /* result */
+  .result-hero{background:linear-gradient(140deg,#122b58,#1c4b8f);color:#fff;padding:24px 22px 26px}
+  .result-hero .badge{display:inline-block;background:rgba(255,255,255,.16);border-radius:20px;padding:5px 12px;font-size:12px;margin-bottom:12px}
+  .result-hero h2{font-size:25px;margin:0 0 6px;line-height:1.35}
+  .result-hero p{font-size:13px;color:#c7dcfb;margin:0}
+  .formula{margin:18px 22px 0;background:var(--soft);border:1.5px solid #ffd9c4;border-radius:16px;padding:16px}
+  .formula .lbl{font-size:11px;color:var(--brand);font-weight:700;letter-spacing:1px}
+  .formula .name{font-size:22px;font-weight:800;margin:5px 0 12px;color:#b84612}
+  .steps{display:flex;flex-direction:column;gap:8px}
+  .step-item{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+  .step-item b{background:var(--brand);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+  .arrow{color:#d0d5e2;font-size:12px;margin-left:32px;line-height:1}
+  .card{margin:14px 22px 0;border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card .lbl{font-size:12px;color:var(--sub);font-weight:700;margin-bottom:9px}
+  .card .say{font-size:15px;line-height:1.8}
+  .card .say.hl{background:#f0fbf5;border-radius:10px;padding:12px;border-left:3px solid var(--ok)}
+  .card .truth{font-size:13px;line-height:1.75;color:#475467}
+  .actions{margin:18px 22px 26px;display:flex;flex-direction:column;gap:10px}
+  .finish{text-align:center;padding:52px 26px}
+  .finish .big{font-size:44px;margin-bottom:14px}
+  .finish h2{font-size:24px;margin:0 0 10px}
+  .finish p{font-size:14px;color:var(--sub);line-height:1.8;margin:0 0 26px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;background:#1b1f2e;color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 1 首屏 -->
+  <section class="step on" id="s0">
+    <div class="hero">
+      <div class="line-tag" id="lineTag">回话急救站</div>
+      <div class="clock"><span class="moon"></span>凌晨 1:37 · 又没睡着</div>
+      <h1>今天那句话，<br>真<em>不该那么回</em>。</h1>
+      <p>领导一问就卡壳、亲戚催婚不知怎么接、<br>同事阴阳半天憋不出一句……<br>其实，回话是有公式的。</p>
+      <button class="btn" id="bStart">测测你的回话急救包 →</button>
+      <div class="sub">24 个真实场景 · 先选你会怎么回砸 · 再看怎么救</div>
+    </div>
+  </section>
+
+  <!-- 2 场景 -->
+  <section class="step" id="s1">
+    <div class="progress"><i id="pBar"></i></div>
+    <div class="wrap">
+      <span class="tag" id="qTag"></span>
+      <div class="q-label">他忽然问了你一句：</div>
+      <div class="quote" id="qQuote"></div>
+      <div class="who" id="qWho"></div>
+      <div class="pick-title">换作是你，当时最可能怎么回？</div>
+      <div id="qOpts"></div>
+    </div>
+  </section>
+
+  <!-- 3 广告闸门 -->
+  <section class="step" id="s2">
+    <div class="gate">
+      <div class="icon">🩹</div>
+      <h2>这句话，<br>其实有办法救回来</h2>
+      <p>看一段视频，解锁这一题的<br><b>回话公式 + 高情商改写</b></p>
+      <button class="btn" id="bAd">看视频 · 解锁回话公式</button>
+      <div class="note">解锁后你会看到：公式三步 + 换个说法 + 对方真正想听什么</div>
+    </div>
+  </section>
+
+  <!-- 4 急救卡 -->
+  <section class="step" id="s3">
+    <div class="result-hero">
+      <span class="badge" id="rBadge">✅ 回话急救包已解锁</span>
+      <h2>今晚不用惊醒了</h2>
+      <p id="rLevel"></p>
+    </div>
+    <div class="formula">
+      <div class="lbl">本题回话公式</div>
+      <div class="name" id="rName"></div>
+      <div class="steps" id="rSteps"></div>
+    </div>
+    <div class="card">
+      <div class="lbl">💬 换个说法，这么回</div>
+      <div class="say hl" id="rRewrite"></div>
+    </div>
+    <div class="card">
+      <div class="lbl">🎯 对方真正想听的</div>
+      <div class="truth" id="rTruth"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="bShare">复制口令 · 发给那个总聊死天的人</button>
+      <button class="btn ghost" id="bNext">再来一题 →</button>
+    </div>
+  </section>
+
+  <!-- 5 结业 -->
+  <section class="step" id="s4">
+    <div class="finish">
+      <div class="big">🎉</div>
+      <h2>24 个场景，全救回来了</h2>
+      <p>记住一件事：回话不是嘴快，<br>是先听懂对方真正在问什么。<br>今晚，踏实睡一觉。</p>
+      <button class="btn" id="bRestart">从头再练一遍</button>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* 原创题库：仅借「一问一答 + 公式化拆解」的结构与公开主题，不含书中原文话术 */
+var BANK = [
+  // ── 面对领导 5 ──
+  {cat:'面对领导',who:'—— 领导，周五下午',quote:'「这活怎么又没按时交？」',
+   opts:['「最近实在太忙了……」','「需求一直改，我也没办法」','「嗯，我尽量快点」'],
+   formula:'接住 · 进度 · 要资源',
+   steps:['先认账，不辩解','报出当前做到哪一步','给明确时间，或要支持'],
+   rewrite:'「您说得对，是我排期没控住。目前前两项已完成，剩下明天下午 3 点前补齐；需要 X 帮我确认下数据，可以吗？」',
+   truth:'他问的不是「为什么忙」，而是「你什么时候能交、需不需要我帮忙」。先给确定感，比解释原因管用。'},
+  {cat:'面对领导',who:'—— 周会结束后',quote:'「这次干得不错，继续保持啊」',
+   opts:['「那当然，我下了不少功夫」','「哪里哪里，都是运气」','「谢谢领导」（然后没下文）'],
+   formula:'接住 · 归功 · 表下一步',
+   steps:['大方接住肯定','顺手带上协作的人','说一句下一步打算'],
+   rewrite:'「谢谢您认可，这回多亏 X 帮着把数据先对了一遍。下个版本我把这个检查点固化进流程，省得后面再返工。」',
+   truth:'表扬里往往藏着「希望你复制这个方法」。接住 + 归功 + 给下一步，比谦虚或自夸都更像能扛事的人。'},
+  {cat:'面对领导',who:'—— 工作群里 @所有人',quote:'「这个数是谁改错的？自己出来认一下」',
+   opts:['「不是我改的」','「我好像没动过……」','沉默装没看见'],
+   formula:'先认 · 查因 · 给时限',
+   steps:['先接住这事，不甩锅','说明打算怎么查','给一个反馈时间点'],
+   rewrite:'「我这边先核一下操作记录，半小时内把原因和修正结果发群里；如果涉及我这环，我第一时间说明。」',
+   truth:'群里追问时他要先看到「有人兜底」，不是立刻抓替罪羊。先稳住场面，再私下对齐事实。'},
+  {cat:'面对领导',who:'—— 单独把你叫过去',quote:'「这个新项目，你来盯一下」',
+   opts:['「啊？我手里活已经满了」','「行吧……」（心里发慌）','「我怕做不好」'],
+   formula:'确认 · 问标准 · 回节点',
+   steps:['确认目标和边界','问清最重要的交付标准','当场回一个汇报节点'],
+   rewrite:'「好，我先确认下：这项目最看重的是按时上线还是成本控制？我周三前给您一版推进表，到时候再对齐优先级。」',
+   truth:'他交代任务时最怕「接了却没方向」。问清标准、给个回音时间，比答应得爽快更让人放心。'},
+  {cat:'面对领导',who:'—— 方案讨论会',quote:'「你觉得这个方案怎么样？」',
+   opts:['「都行，听您的」','「我觉得挺好的」','「有点问题但说不上来」'],
+   formula:'问目标 · 给判断 · 留余地',
+   steps:['先确认这方案要解什么','给一个明确判断和理由','把决定权留给他'],
+   rewrite:'「要是目标是先把上线时间卡住，这版节奏是稳的；我唯一担心的是预算那块，要不要我补一版对比给您一起看？」',
+   truth:'「都行」听起来像没脑子。先对齐目标再给判断，既显专业，又不越界替他拍板。'},
+
+  // ── 面对同事 4 ──
+  {cat:'面对同事',who:'—— 工位旁边',quote:'「哟，还是你效率高啊 😏」',
+   opts:['「那当然咯」','「你也不差啦」','「……」（低头装没听见）'],
+   formula:'轻接 · 事实 · 不接刺',
+   steps:['不接阴阳的刺','只回事实，不较劲','顺手留个余地'],
+   rewrite:'「哈哈，这次是赶得巧，主要是上周五把资料先备齐了。你要需要那份模板，我发你～」',
+   truth:'表面夸你、实际带刺。一较真就落入拉扯，装没听见又憋屈；把话拉回事实，气就泄了。'},
+  {cat:'面对同事',who:'—— 快下班时',quote:'「这个表你顺手帮我弄一下呗」',
+   opts:['「行吧」（自己加班）','「我没空」','「找别人去吧」'],
+   formula:'共情 · 亮边界 · 给替代',
+   steps:['先接住他的难处','说清自己手头的安排','给个能帮的小口子或建议'],
+   rewrite:'「我知道这表挺急的，不过我今天得先把手里那份报表交掉，怕耽误你，你先问问 X 或者明早我匀半小时帮你看一眼？」',
+   truth:'硬拒容易结梁子，全接下来又憋屈。亮出「我不是不帮，是今天排不开」，多数人都能接受。'},
+  {cat:'面对同事',who:'—— 茶水间',quote:'「这事儿是不是你传出去的？」',
+   opts:['「绝对不是我！」','「你凭什么这么想」','「可能吧……」'],
+   formula:'不急 · 摆事实 · 给台阶',
+   steps:['先稳住，不急着自证','把能确认的事实摆出来','给对方一个下台阶'],
+   rewrite:'「我理解你着急，我这边确实没跟别人提过。咱要不要一起对下时间线，看看还有谁接触过，先把事弄明白？」',
+   truth:'被误解时越激动越像心虚。冷静摆事实、把焦点拉回「一起查」，比吵输赢更能洗清自己。'},
+  {cat:'面对同事',who:'—— 协作群里',quote:'「我这边忙，你先等着吧」',
+   opts:['「那我等」','「你到底要拖多久」','「那算了，我自己来」'],
+   formula:'认忙 · 明影响 · 定时间',
+   steps:['认可他确实忙','说清这事儿卡住会怎样','把时间点定死'],
+   rewrite:'「理解你这阵子排得满，不过这块卡着会影响周五整体提交。你看周三上午能匀出半小时给我吗？提前说一声我好安排。」',
+   truth:'「先等着」最怕变成无限期。不催不吵，把影响和具体时间摆上桌，对方反而更好配合。'},
+
+  // ── 面对客户 4 ──
+  {cat:'面对客户',who:'—— 微信上',quote:'「别家便宜一半，你能降吗？」',
+   opts:['「真降不了」','「那您去别家吧」','「我问问领导」'],
+   formula:'认价值 · 拆比较 · 给阶梯',
+   steps:['不急着降价','问清对比的是不是同一套','给可换条件而不是直接砍价'],
+   rewrite:'「价格确实能聊，得先看咱比的是不是同一套服务。要是预算卡在 X，我可以把 A 项换成基础版，核心交付不变，您看行吗？」',
+   truth:'一开口就降价，等于告诉对方「之前报虚了」。先拆清对比项，再用换配置代替砍价，双方都体面。'},
+  {cat:'面对客户',who:'—— 电话里',quote:'「明天必须给我，不然就换人」',
+   opts:['「好好好，一定」','「根本来不及」','「这要求太过分了」'],
+   formula:'接住急 · 给进度 · 划边界',
+   steps:['先接住他的着急','报出已经做到哪','能做的给确定，不能做的说实话'],
+   rewrite:'「听得出这事儿卡您了。今晚我先把核心部分发您应急，完整版明天中午前给；如果必须明早全交，我得如实说质量没法保证。」',
+   truth:'硬答应做不到的，最后翻车更糟。先给一个能立刻交付的东西稳住，再守住质量底线。'},
+  {cat:'面对客户',who:'—— 售后群里',quote:'「你们这服务太差了，太让人失望」',
+   opts:['「这是误会」','「我们一直都是这样的」','「不好意思哈」'],
+   formula:'接情绪 · 认具体 · 给动作',
+   steps:['先接住情绪，不辩解','认下具体那一件事','马上给一个处理动作'],
+   rewrite:'「这回确实让您费心了，我先把您说的那个问题记下来，半小时内给您一个明确的处理结果，之后我自己跟进到底。」',
+   truth:'投诉时他要的是「被当回事」，不是辩论谁对谁错。先认具体事、给动作，火气通常就降一半。'},
+  {cat:'面对客户',who:'—— 聊完报价后',quote:'「我们再考虑考虑吧」',
+   opts:['「那您考虑好联系我」','「是不是嫌贵啊」','「今天定有优惠哦」'],
+   formula:'不追 · 留门 · 问顾虑',
+   steps:['不逼单，给台阶','留一个随时能找你的口子','轻轻问一句真正卡在哪'],
+   rewrite:'「没问题，您慢慢对比。方便的话我想问一句，是预算上要再盘一下，还是哪块还没说清？我先把资料发您，随时找我。」',
+   truth:'「考虑考虑」多半是有一句没说出口的顾虑。不追着逼，轻轻问出来，才有下一次。'},
+
+  // ── 面对父母亲戚 5 ──
+  {cat:'面对父母亲戚',who:'—— 过年饭桌上',quote:'「都这个年纪了，还没对象呢？」',
+   opts:['「缘分还没到嘛」','「您管得也太宽了」','「还早还早，不急」'],
+   formula:'共情 · 边界 · 转话题',
+   steps:['接住那份关心','温和划清边界','把话头递回去'],
+   rewrite:'「您也是替我着急，我懂～这事儿我心里有数，有进展第一个告诉您。倒是我哥今年工作顺不顺？」',
+   truth:'她多半不是要审判你，是没话找话。回「缘分」显敷衍，回「管得宽」会炸场；接住再把话递走最省事。'},
+  {cat:'面对父母亲戚',who:'—— 家庭聚餐',quote:'「什么时候要二胎啊，一个太孤单」',
+   opts:['「养不起」','「我们自己的事」','「再说吧」'],
+   formula:'接关心 · 划界 · 轻松转',
+   steps:['认下长辈的惦记','不解释、不争论','换个他们爱聊的话题'],
+   rewrite:'「您惦记着呢，我们知道～这个我俩自己慢慢规划，有消息肯定报喜。对了舅妈，您那个新小区绿化真不错，后来怎么定的？」',
+   truth:'这类问题没有「正确答案」，越解释越被追问。轻轻接住 + 转话题，是饭桌上最省力的解法。'},
+  {cat:'面对父母亲戚',who:'—— 电话那头',quote:'「你现在一个月挣多少啊？」',
+   opts:['「够花」','「别问了」','「也就那样」'],
+   formula:'轻答 · 不较真 · 反问',
+   steps:['给个不痛不痒的轻答案','不亮具体数字也不硬顶','顺手把话头转回去'],
+   rewrite:'「够过日子，比去年松快点～您和爸最近身体咋样？天冷了血压记得量着点。」',
+   truth:'问工资有时只是长辈的寒暄开场。给个模糊的安心答案，再关心回他们，比报数字或冷战都顺。'},
+  {cat:'面对父母亲戚',who:'—— 家里客厅',quote:'「你爸一点都不管家，就知道看电视」',
+   opts:['「爸也不容易」','「您俩别吵了」','「那我说说爸」'],
+   formula:'不站队 · 接情绪 · 给台阶',
+   steps:['不评判任何一方','接住妈妈的情绪','给个缓和的小动作'],
+   rewrite:'「妈，我知道您操持这一摊挺累的。要不今晚咱仨一起出去吃顿饭，爸负责订位子，您说去哪？」',
+   truth:'她多半不是要你当裁判，是要有人看见她累。一站队就成新战场，拉回「一起吃顿饭」反而能化开。'},
+  {cat:'面对父母亲戚',who:'—— 亲戚私聊',quote:'「借我两万周转一下，下月就还」',
+   opts:['「行吧」（不好意思拒）','「我也没钱」','「你怎么不找别人」'],
+   formula:'共情 · 明示难 · 给替代',
+   steps:['先接住对方的难处','把「帮不了」说清楚，不含糊','能给的别的帮助递一点'],
+   rewrite:'「哥，我信你才跟我说，不过我这边这两年开支也排得紧，确实拿不出这个数。要是需要我帮忙跑跑手续、或者找找别的渠道，我尽力。」',
+   truth:'含糊答应最容易后患无穷。把「钱帮不了」说清、再给点别的，既保住情面也守住底线。'},
+
+  // ── 朋友伴侣 4 ──
+  {cat:'面对朋友伴侣',who:'—— 朋友发来语音',quote:'「今天真是气死我了，你评评理」',
+   opts:['「你也有不对吧」','「别气了，多大点事」','「我早就说过…」'],
+   formula:'先站队 · 追问 · 不急着教',
+   steps:['先站到他这边','问一句具体经过','等他气顺了再谈办法'],
+   rewrite:'「啊？这也太过分了吧，换我我也炸。后来他怎么说的？你先慢慢讲，我听着。」',
+   truth:'吐槽的时候他要的是队友，不是教练。先陪着把气顺完，道理等他自己问了再说。'},
+  {cat:'面对朋友伴侣',who:'—— 微信上',quote:'「手头有点紧，借我点呗」',
+   opts:['「借多少」','「我最近也紧」','「上次你还没还呢」'],
+   formula:'认难 · 亮底线 · 给替代',
+   steps:['认可他确实为难','借不了就直说，不编太多','给个能力范围内的小帮助'],
+   rewrite:'「我知道你这段时间不好过。钱这块我眼下确实腾不开，不过要是吃饭、跑个腿能帮上的，你随时喊我。」',
+   truth:'含糊比拒绝更伤关系。说清边界、再给一点实在的，朋友反而记得你的好。'},
+  {cat:'面对朋友伴侣',who:'—— 晚上在家',quote:'「你是不是根本不在乎我了？」',
+   opts:['「我怎么不在乎了」','「别无理取闹」','「我天天上班还不够吗」'],
+   formula:'接情绪 · 说具体 · 给行动',
+   steps:['先接住那句委屈','别急着辩解举证','给一个具体的小行动'],
+   rewrite:'「听你这么说，我才知道这两天陪你太少了，是我没顾到。今晚手机放一边，咱俩出去走一圈，好好说说话？」',
+   truth:'这句话问的不是「你做没做」，是「我有没有被放在心上」。一句具体陪伴，胜过十句自证。'},
+  {cat:'面对朋友伴侣',who:'—— 约好的饭点',quote:'「不好意思啊，路上堵车了」',
+   opts:['「又是堵车…」','「没事没事」（心里不爽）','「你每次都迟到」'],
+   formula:'轻接 · 不翻旧账 · 定下一步',
+   steps:['轻轻接住，不借机翻旧账','把落点放在现在怎么安排','该说的边界留到合适时候'],
+   rewrite:'「没事，路上慢点开就行～我先去把位子占上，你到了给我发消息，咱先点个凉菜垫垫。」',
+   truth:'迟到已发生，当场翻旧账只会把整顿饭毁掉。先让局面顺下来，反复迟到再单独认真聊。'},
+
+  // ── 面试相亲 2 ──
+  {cat:'面试相亲',who:'—— 面试桌对面',quote:'「你最大的缺点是什么？」',
+   opts:['「我太追求完美了」','「我没什么缺点」','「我有点懒」'],
+   formula:'真说 · 说改法 · 给证据',
+   steps:['说一个真实但不致命的点','紧跟着讲你怎么改','举一个改完后的小例子'],
+   rewrite:'「我以前不太习惯中途同步进度，有次差点让合作方等急了。后来我固定每周发一次简短进展，这两年没再出过类似情况。」',
+   truth:'他不是在找完人，是在看「你有没有自知之明和改正能力」。假缺点比真缺点更扣分。'},
+  {cat:'面试相亲',who:'—— 相亲咖啡馆',quote:'「你平时有什么爱好呀？」',
+   opts:['「看书、看电影」','「没啥特别的」','「上班就够累了」'],
+   formula:'具体 · 给画面 · 抛话题',
+   steps:['挑一个真爱说的','补一句有画面的细节','把话头轻轻抛回去'],
+   rewrite:'「我周末爱去菜市场瞎逛，最近迷上研究怎么做一锅像样的炖菜。你呢，平时下班一般怎么放松？」',
+   truth:'「看书看电影」太笼统，接不下去。给一个具体画面，对方才有话可接，气氛自然就松了。'}
+];
+
+var STORE_KEY='reply_first_aid_state_v1';
+var q=new URLSearchParams(location.search);
+var vcomp=q.get('v')||'';
+if(vcomp.indexOf('_')>0){var vp=vcomp.split('_');if(!q.get('line'))q.set('line',vp[0]);if(!q.get('channel'))q.set('channel',vp.slice(1).join('_'));}
+var LINE_NAMES={man:'男人宝',parent:'家长爱',woman:'女人宝',elder:'老人爱',museum:'博物馆'};
+var line=q.get('line')||'';
+var channel=q.get('channel')||'';
+var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
+var finishedAd=(location.search.indexOf('finishedAd=true')!==-1)||(location.search.indexOf('finishedAd=1')!==-1);
+var st={idx:0,unlocked:0};
+
+function track(event,value){
+  try{
+    fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({appId:'reply_first_aid',event:event,value:value==null?1:value,
+        channel:channel||null,line:line||null,utm_source:q.get('utm_source')||null,
+        landing_path:location.pathname}),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+function $(id){return document.getElementById(id);}
+function show(n){['s0','s1','s2','s3','s4'].forEach(function(x,i){$(x).classList.toggle('on',i===n);});window.scrollTo(0,0);}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(st));}catch(e){}}
+function load(){try{var s=JSON.parse(localStorage.getItem(STORE_KEY)||'null');if(s&&typeof s.idx==='number')st=s;}catch(e){}}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},1800);}
+
+function renderQ(){
+  var item=BANK[st.idx];
+  if(!item){show(4);track('finish',st.unlocked);return;}
+  $('pBar').style.width=((st.idx+1)/BANK.length*100)+'%';
+  $('qTag').textContent=(st.idx+1)+' / '+BANK.length+' · '+item.cat;
+  $('qQuote').textContent=item.quote;
+  $('qWho').textContent=item.who;
+  $('qOpts').innerHTML=item.opts.map(function(o,i){
+    return "<button class='opt' data-i='"+i+"'><span class='n'>"+'ABC'.charAt(i)+"</span><span>"+o+'</span></button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(el){
+    el.onclick=function(){
+      var i=parseInt(el.getAttribute('data-i'),10);
+      el.classList.add('sel');
+      track('pick',st.idx+'_'+i);
+      setTimeout(function(){show(2);track('gate_show',st.idx);},220);
+    };
+  });
+  track('scene_show',st.idx);
+}
+function renderResult(){
+  var item=BANK[st.idx];
+  if(!item){show(4);return;}
+  $('rBadge').textContent='✅ 已解锁第 '+(st.idx+1)+' 题';
+  $('rLevel').textContent=st.unlocked>1?('段位：回话急救员 · 已解锁 '+st.unlocked+' 套公式'):'段位：社死可救 · 一套公式就能接住';
+  $('rName').textContent=item.formula;
+  $('rSteps').innerHTML=item.steps.map(function(s,i){
+    return "<div class='step-item'><b>"+(i+1)+'</b><span>'+s+'</span></div>'+
+      (i<item.steps.length-1?"<div class='arrow'>↓</div>":'');
+  }).join('');
+  $('rRewrite').textContent=item.rewrite;
+  $('rTruth').textContent=item.truth;
+  $('bNext').textContent=(st.idx+1>=BANK.length)?'看结业卡 →':'再来一题 →';
+  show(3);
+  track('formula_view',st.idx);
+}
+function afterAd(){
+  try{history.replaceState({},document.title,location.pathname);}catch(e){}
+  st.unlocked++;save();
+  track('ad_unlock',st.unlocked);
+  renderResult();
+}
+function watchAd(){
+  track('ad_click',st.unlocked+1);
+  if(IS_KS){
+    try{ks.navigateTo({url:'/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=common/reply-first-aid'});}
+    catch(e){afterAd();}
+  }else{
+    var b=$('bAd');b.textContent='视频播放中…';b.disabled=true;
+    setTimeout(function(){b.disabled=false;b.textContent='看视频 · 解锁回话公式';afterAd();},1100);
+  }
+}
+function copyText(txt){
+  if(typeof ks!=='undefined'&&ks.setClipboardData){
+    try{ks.setClipboardData({data:txt});return;}catch(e){}
+  }
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).catch(function(){});return;}
+  try{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}catch(e){}
+}
+function share(){
+  var item=BANK[st.idx];
+  var txt='半夜惊醒那句话，其实有公式能救｜我刚解锁了「'+(item?item.formula:'回话急救')+'」，今晚不用惊醒了，你也来测测 → https://letmetryai.cn/common/reply-first-aid.html';
+  copyText(txt);track('share_copy_click',st.idx);
+  toast('口令已复制，去粘贴给 TA 吧');
+}
+
+load();
+if(LINE_NAMES[line])$('lineTag').textContent='回话急救站 · '+LINE_NAMES[line];
+$('bStart').onclick=function(){track('start');show(1);renderQ();};
+$('bAd').onclick=watchAd;
+$('bShare').onclick=share;
+$('bNext').onclick=function(){if(st.idx+1>=BANK.length){st.idx=BANK.length;save();show(4);track('finish',st.unlocked);}else{st.idx++;save();show(1);renderQ();}};
+$('bRestart').onclick=function(){st={idx:0,unlocked:0};save();show(1);renderQ();};
+
+track('page_view');
+if(finishedAd){afterAd();}
+else if(st.idx>0&&st.idx<BANK.length){show(0);}
+</script>
+</body>
+</html>
