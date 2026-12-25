@@ -69,6 +69,75 @@ export async function fetchImageCoverage(imageId, opts = {}) {
 }
 
 /**
+ * 【G9 背影杀飞轮 2026-12-26，E13】back_view_images 路由：
+ * back_view 表无 coverage_pct 列，从 prompt_dna.wardrobe 估算遮蔽度
+ * （估算口径 = nanrenbao-contribute/contribute.cjs estimateCoverage，提交时的同一把尺）。
+ * fail-closed：DNA 解析失败 / wardrobe 无法识别 → 视为 missing，拒绝。
+ */
+const BACKVIEW_WARDROBE_RULES = [
+    [['比基尼', 'bikini'], 40],
+    [['全遮蔽', 'proper garment', 'fully-closed', 'opaque throughout', '不透不薄', '全着衣非透视'], 95],
+    [['dudou'], 20],
+    [['内衣', 'bralett', 'lingerie', '睡衣'], 25],
+    [['高透'], 30],
+    [['旗袍'], 85],
+    [['连体衣', 'catsuit', '紧身连体'], 95],
+    [['宫装', '仙裙', '天衣', '战袍', '深衣', '广袖'], 95],
+    [['长裙', '礼服'], 85],
+    [['衬衫'], 90],
+    [['连衣裙', '吊带裙', '舞裙', '抹胸'], null], // 特殊：见下（含裙 75，否则 35）
+    [['风衣'], 90],
+    [['汉服'], 95],
+    [['无袖上衣', '短上衣'], 45],
+];
+
+export function estimateBackviewCoverage(dna) {
+    if (dna && dna.coverage_pct != null && !isNaN(dna.coverage_pct)) {
+        const n = parseInt(dna.coverage_pct, 10);
+        if (n >= 0 && n <= 100) return n;
+    }
+    const w = ((dna && dna.wardrobe) || '').toLowerCase();
+    if (!w) return null;
+    for (const [keywords, value] of BACKVIEW_WARDROBE_RULES) {
+        if (keywords.some((k) => w.includes(k))) {
+            if (value != null) return value;
+            return w.includes('裙') ? 75 : 35; // 连衣裙/吊带裙/舞裙/抹胸 分支
+        }
+    }
+    return null;
+}
+
+/** 从线上只读端点取背影图行并估算 coverage。 */
+export async function fetchBackviewCoverage(imageId, opts = {}) {
+    const url = opts.queryUrl || DEFAULT_COVERAGE_QUERY_URL;
+    const fetchImpl = opts.fetchImpl || globalThis.fetch;
+    const id = Number(imageId);
+    if (!Number.isInteger(id) || id <= 0) throw new Error(`非法图片 id: ${imageId}`);
+    const sql = `SELECT id, prompt_dna, review_status FROM back_view_images WHERE id=${id}`;
+    const res = await fetchImpl(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql, params: [] }),
+        signal: AbortSignal.timeout(opts.timeoutMs || 10000),
+    });
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) {
+        throw new Error(`back_view_images 查不到 id=${id}`);
+    }
+    let dna = null;
+    try {
+        dna = typeof rows[0].prompt_dna === 'string' && rows[0].prompt_dna
+            ? JSON.parse(rows[0].prompt_dna)
+            : (rows[0].prompt_dna || null);
+    } catch (e) { dna = null; }
+    return {
+        id: rows[0].id,
+        review_status: rows[0].review_status,
+        coverage_pct: estimateBackviewCoverage(dna),
+    };
+}
+
+/**
  * 发布前门禁。返回：
  *   { applied:false, allowed:true }                 非图片任务，不适用
  *   { applied:true,  allowed:true,  imageId, coverage }
@@ -77,8 +146,13 @@ export async function fetchImageCoverage(imageId, opts = {}) {
 export async function enforceKuaishouImageCoverage(appId, opts = {}) {
     const imageId = parseNanrenbaoImageId(appId);
     if (imageId == null) return { applied: false, allowed: true, imageId: null };
+    // G9 背影杀路由（2026-12-26，E13）：nanrenbao/back-view-killer?id=N → back_view_images 表。
+    // 必须在 beauty 查询之前分流，否则会撞 beauty_images 同 id 行造成误判。
+    const isBackview = /(?:^|\/)nanrenbao\/back-view-killer\?/.test(String(appId == null ? '' : appId));
     try {
-        const row = await fetchImageCoverage(imageId, opts);
+        const row = isBackview
+            ? await fetchBackviewCoverage(imageId, opts)
+            : await fetchImageCoverage(imageId, opts);
         const verdict = evaluateCoverage(row && row.coverage_pct);
         return {
             applied: true,
@@ -87,6 +161,7 @@ export async function enforceKuaishouImageCoverage(appId, opts = {}) {
             coverage: verdict.coverage,
             reason: verdict.reason,
             reviewStatus: row && row.review_status,
+            table: isBackview ? 'back_view_images' : 'beauty_images',
         };
     } catch (e) {
         return {

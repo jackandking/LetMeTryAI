@@ -107,8 +107,21 @@ async function main() {
   await sleep(300);
 
   // 4) AI 封面（失败则退回模板封面）
+  // 【G9 2026-12-26】KS_COVER_URL 环境变量优先：直接 uploadImage 指定 URL（如背影图），
+  //   避免「背影任务配 beauty 模板封面」的错位。平台 AI 封面 11-21 起已坏，此为最稳通道。
   let coverUri = null;
-  log('\n[4] AI 封面生成（可选）');
+  log('\n[4] 封面（KS_COVER_URL 优先 → AI 生成 → 模板回退）');
+  if (process.env.KS_COVER_URL) {
+    try {
+      const up = await apiPost('/rest/pc/creator/marketing/common/uploadImage', { url: process.env.KS_COVER_URL });
+      if (up.result === 1 && up.data?.uri) {
+        coverUri = up.data.uri;
+        ok(`KS_COVER_URL 封面: ${coverUri}`);
+      } else {
+        warn(`KS_COVER_URL 上传失败: ${JSON.stringify(up).slice(0, 120)}，继续回退`);
+      }
+    } catch (e) { warn(`KS_COVER_URL 异常: ${e.message}，继续回退`); }
+  }
   try {
     const review = await apiGet('/rest/node/ai/review');
     await sleep(300);
