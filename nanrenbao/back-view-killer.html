@@ -694,9 +694,25 @@
                 let data = await response.json();
                 loading.style.display = 'none';
 
+                // 深链模式（G9 背影杀飞轮 · 星火任务 ?id=<mysql_id>）：
+                // 小程序 showRewardedVideoAd 返回会拼成 "?id=46?finishedAd=true"（query 被覆盖，畸形），
+                // parseInt 遇非数字即停，天然兼容。带 id 时该卡置顶、其余顺延，不打乱；
+                // 未命中（下架/不存在）则退回正常洗牌。
+                var _deepLinkId = null;
+                try {
+                    var _dlp = new URLSearchParams(window.location.search).get('id');
+                    if (_dlp) _deepLinkId = parseInt(String(_dlp).split('?')[0], 10);
+                } catch (e) { _deepLinkId = null; }
+
                 // Shuffle on every load so popularity does not determine exposure order.
                 if (data && data.length > 0) {
-                    data = shuffleImages(data);
+                    if (_deepLinkId) {
+                        var _hit = data.filter(function (x) { return x.id === _deepLinkId; });
+                        var _rest = data.filter(function (x) { return x.id !== _deepLinkId; });
+                        data = _hit.length > 0 ? _hit.concat(_rest) : shuffleImages(data);
+                    } else {
+                        data = shuffleImages(data);
+                    }
                 }
 
                 if (data && data.length > 0) {
