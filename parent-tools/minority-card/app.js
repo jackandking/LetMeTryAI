@@ -260,7 +260,8 @@
         }).then(function (response) {
             return response.json();
         }).then(function (json) {
-            var imageUrl = json.url || (json.data && json.data.url);
+            var rawPath = json.url || json.path || (json.data && (json.data.url || json.data.path));
+            var imageUrl = rawPath ? (/^https?:\/\//.test(rawPath) ? rawPath : 'https://letmetry.cn' + (rawPath.charAt(0) === '/' ? '' : '/') + rawPath) : null;
             if (!imageUrl) {
                 throw new Error('图片上传未返回地址');
             }

@@ -74,6 +74,7 @@
 <p class="disc">壁纸均为本站原创生成，仅限个人手机壁纸用途。<br>图片保存在你手机本地，不上传任何个人信息。</p>
 <div id="dbg"></div>
 
+<script src="/common/save-poster.js"></script>
 <script>
 /* ========== 数据 ========== */
 var GROUPS=[
@@ -197,7 +198,18 @@ function renderViewer(){
     stage.innerHTML='<img '+(u?'src="'+IMG_BASE+iid+'.jpg"':'src="'+IMG_BASE+'thumb-'+iid+'.jpg" style="filter:blur(1.5px)"')+' alt="">';
   }
   if(u){
-    gatebox.innerHTML='<div class="savehint" style="display:block">✅ 已解锁高清原图。长按上面的图片，选择「保存图片」即可设为壁纸。</div>';
+    gatebox.innerHTML='<div class="savehint" style="display:block">✅ 已解锁高清原图。</div>'+
+      '<button class="btn btn-main" id="bSaveAlbum">💾 保存图片到相册</button>'+
+      '<div class="savehint" style="display:block">若自动保存未成功，会弹出预览：长按图片 → 保存到相册。</div>';
+    $('bSaveAlbum').onclick=function(){
+      var btn=this;btn.disabled=true;btn.textContent='正在保存…';
+      var itemImg=stage.querySelector('img');
+      var src=(iid.charAt(0)==='w'&&itemImg)?itemImg.src:IMG_BASE+iid+'.jpg';
+      if(window.PosterSaver){
+        PosterSaver.saveToAlbum(src,{filename:'wallpaper-'+iid+'.jpg',track:track})
+          .then(function(){btn.disabled=false;btn.textContent='💾 保存图片到相册';});
+      }else{btn.disabled=false;btn.textContent='💾 保存图片到相册';}
+    };
   }else{
     gatebox.innerHTML=
       '<div class="gate"><b>保存这张高清原图</b><p>看一段约 30 秒视频，即可解锁 <span class="reward">高清原图</span>，长按就能保存。也可以回列表「解锁本组全部」。</p>'+

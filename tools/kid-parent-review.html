@@ -160,6 +160,7 @@
 <div id="dbg"></div>
 </div>
 
+<script src="/common/save-poster.js"></script>
 <script>
 /* ========== 配置 ========== */
 var API_BASE='https://letmetry.cn';
@@ -288,14 +289,22 @@ function renderFull(){
     '<div class="insight"><h3>🔍 你和孩子，差在哪？</h3><ul>'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></div>'+
     '<div class="peer"><h3>📊 和其他家长比一比</h3>'+peerRows+'<p class="hint">参考均值来自 '+PEER_N+' 位家长的家长爱样本（示意数据，正式数据随使用量更新）。</p></div>'+
     '<canvas id="resultCanvas" width="640" height="900"></canvas>'+
-    '<p class="hint" style="text-align:center">长按图片可保存，发家庭群晒一晒。</p>'+
+    '<p class="hint" style="text-align:center">点「保存到相册」存图，或长按结果文字复制。</p>'+
     '<textarea id="copyText" rows="4" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;margin-top:8px"></textarea>'+
-    '<button class="btn btn-ghost" id="bCopy">复制结果文字</button>';
+    '<button class="btn btn-ghost" id="bCopy">复制结果文字</button><button class="btn btn-ghost" id="bDownload">💾 保存到相册</button>';
   $('fullReport').innerHTML=html;
   drawCard(r);
   var txt='【年终家长绩效考核】自评 '+r.selfAvg+' 分，孩子给我打了 '+r.kidAvg+' 分，综合 '+r.final+' 分。'+($('gapBox').textContent||'')+' 来测测你家孩子给几分→';
   $('copyText').value=txt;
   $('bCopy').onclick=function(){var t=$('copyText');t.select();try{document.execCommand('copy');this.textContent='已复制';}catch(e){this.textContent='请长按复制';}};
+  $('bDownload').onclick=function(){
+    if(!window.PosterSaver){alert('保存组件加载失败，请截图保存');return;}
+    var btn=this;btn.disabled=true;btn.textContent='正在保存…';
+    PosterSaver.saveToAlbum($('resultCanvas').toDataURL('image/jpeg',0.92),{
+      filename:'poster-'+Date.now()+'.jpg',
+      track:function(a,v){try{track(a,v);}catch(e){}}
+    }).then(function(){btn.disabled=false;btn.textContent='💾 保存到相册';});
+  };
   show(5);
   track('report_view',r.final);
 }

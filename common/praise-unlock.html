@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>说句心里话</title>
+<script src="/common/save-poster.js"></script>
 <script>
   var _hmt = _hmt || [];
   (function() {
@@ -92,7 +93,7 @@
   <!-- 情绪层入口（control 臂看不到） -->
   <div class="body" id="stepEntry">
     <div class="stage-title" id="entryTitle">这张图，送给今天的你 ✨</div>
-    <div class="stage-sub" id="entrySub">长按图片就能保存。<strong>如果愿意，夸孩子一句话，我帮你写成一张卡片</strong>，存下来或发给家人都行。</div>
+    <div class="stage-sub" id="entrySub">点「保存这张卡片」就能存到相册。<strong>如果愿意，夸孩子一句话，我帮你写成一张卡片</strong>，存下来或发给家人都行。</div>
     <button class="btn big" id="btnEnter">写一句，做成卡片</button>
     <button class="btn skip" id="btnSkip">只保存图片</button>
     <button class="btn ghost" id="btnInbox" style="display:none;">📖 看看我留下的话</button>
@@ -101,7 +102,7 @@
   <!-- control 臂：只有解锁态 -->
   <div class="body" id="stepControl" style="display:none;">
     <div class="stage-title">这张图，送给今天的你 ✨</div>
-    <div class="stage-sub" id="ctrlSub">长按图片保存到相册。</div>
+    <div class="stage-sub" id="ctrlSub">点「保存这张卡片」存到相册。</div>
     <button class="btn big" id="btnCtrlDone">完成</button>
   </div>
 
@@ -123,14 +124,14 @@
     <div class="composed" id="composed"></div>
     <div class="fb" id="fb1"><div class="fb-label">① 你写的具体内容</div><div class="fb-main" id="fb1main"></div></div>
     <div class="fb" id="fb2"><div class="fb-label">② 累积的痕迹</div><div class="fb-main">你已经留下 <span class="counter-num" id="fb2num">0</span> 句话了</div><div class="progress"><i id="fb2bar"></i></div></div>
-    <div class="fb" id="fb3"><div class="fb-label">③ 你的话卡</div><div class="fb-main">已经把这句话写在图上了。长按图片保存，想发给谁你自己决定。</div>
-      <div class="cardbox"><img id="cardImg" src="parent-warm-card.jpg" alt="你的一句话卡"><div class="c-from">长按图片保存到相册</div></div>
+    <div class="fb" id="fb3"><div class="fb-label">③ 你的话卡</div><div class="fb-main">已经把这句话写在图上了。点「保存这张卡片」，想发给谁你自己决定。</div>
+      <div class="cardbox"><img id="cardImg" src="parent-warm-card.jpg" alt="你的一句话卡"><div class="c-from">点「保存这张卡片」存到相册</div></div>
     </div>
     <button class="btn" id="btnSave">保存这张卡片</button>
     <div class="reset" id="reset">↺ 再来一次</div>
   </div>
 
-  <!-- 保存引导：快手/微信 webview 不支持 download，只能引导长按图片 -->
+  <!-- 保存降级引导：原生保存失败时才提示长按图片 -->
   <div id="saveGuide">
     <div class="sg-box">
       <div class="sg-arrow">👇</div>
@@ -316,8 +317,15 @@ $('btnDone').onclick=function(){
 var cardReady=false;
 $('btnSave').onclick=function(){
   track('save_card');
-  // 快手/微信 webview 不支持 a.download，唯一可靠路径是引导长按图片
-  $('saveGuide').style.display='flex';
+  // WebView 内不能 a.download；走原生 save-image 页，失败再降级长按引导
+  if(!window.PosterSaver){$('saveGuide').style.display='flex';return;}
+  var src=cardReady?$('cardImg').src:'https://letmetryai.cn/common/parent-warm-card.jpg';
+  var btn=this;btn.disabled=true;btn.textContent='正在保存…';
+  window.PosterSaver.saveToAlbum(src,{
+    filename:'一句话卡-'+Date.now()+'.jpg',
+    track:track,
+    onFallback:function(){track('save_guide_show');$('saveGuide').style.display='flex';}
+  }).then(function(){btn.disabled=false;btn.textContent='保存这张卡片';});
 };
 $('sgOk').onclick=function(){track('save_guide_ok');$('saveGuide').style.display='none';};
 $('saveGuide').onclick=function(e){if(e.target===$('saveGuide'))$('saveGuide').style.display='none';};

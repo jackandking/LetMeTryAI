@@ -126,9 +126,9 @@
     </div>
     <div id="cardBox" style="display:none">
       <canvas id="resultCanvas" width="640" height="760"></canvas>
-      <p class="hint">长按图片可保存；也可以复制下面的文字。</p>
+      <p class="hint">点「保存到相册」存图，或长按结果文字复制。</p>
       <textarea id="copyText" rows="5" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;margin-top:8px"></textarea>
-      <button class="btn btn-ghost" id="bCopy">复制结果文字</button>
+      <button class="btn btn-ghost" id="bCopy">复制结果文字</button><button class="btn btn-ghost" id="bDownload">💾 保存到相册</button>
     </div>
   </div>
 </section>
@@ -137,6 +137,7 @@
 <div id="dbg"></div>
 </div>
 
+<script src="/common/save-poster.js"></script>
 <script>
 /* ========== 状态 ========== */
 var KEY='pc_state_v1';
@@ -275,6 +276,20 @@ $('bCopy').onclick=function(){
   var t=$('copyText');t.select();
   try{document.execCommand('copy');this.textContent='已复制';}catch(e){this.textContent='请长按文字复制';}
 };
+
+/* 存图：canvas → 上传 → 快手原生 save-image 页（E16 跨线底座） */
+(function(){
+  var b=$('bDownload');if(!b)return;
+  b.onclick=function(){
+    var c=$('resultCanvas');if(!c)return;
+    if(!window.PosterSaver){alert('保存组件加载失败，请截图保存');return;}
+    var btn=this;btn.disabled=true;btn.textContent='正在保存…';
+    PosterSaver.saveToAlbum(c.toDataURL('image/jpeg',0.92),{
+      filename:'poster-'+Date.now()+'.jpg',
+      track:function(a,v){try{track(a,v);}catch(e){}}
+    }).then(function(){btn.disabled=false;btn.textContent='💾 保存到相册';});
+  };
+})();
 </script>
 </body>
 </html>

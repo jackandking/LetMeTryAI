@@ -60,7 +60,9 @@ input:focus,select:focus{outline:none;border-color:var(--red);}
   <button class="bMake" id="bMake">生成祝福海报</button>
 
   <canvas id="shot" width="720" height="960"></canvas>
-  <button class="bSave" id="bSave">长按图片保存 · 或点击重新生成</button>
+  <button class="bMake" id="bDownload" style="display:none">💾 保存图片到相册</button>
+  <button class="bSave" id="bSave">换一个祝福语</button>
+  <div class="hint" id="saveStatus" style="display:none"></div>
 
   <div class="gate" id="gate">
     <p>🎁 更多模板（金字卡/全家福版式）看 30 秒视频免费解锁</p>
@@ -68,9 +70,10 @@ input:focus,select:focus{outline:none;border-color:var(--red);}
   </div>
 
   <div class="share" id="shareBox"><textarea id="copyText" readonly></textarea></div>
-  <div class="hint">截图海报发到家庭群，把祝福送出去 🎊</div>
+  <div class="hint">点「保存到相册」存下海报，发到家庭群把祝福送出去 🎊</div>
   <div class="disc">海报由系统模板生成，仅供节日祝福娱乐使用。</div>
 </div>
+<script src="/common/save-poster.js"></script>
 <script>
 /* 新年祝福海报生成器（E16）—— 骨架复用 expression-check / fortune-draw */
 var KEY='ng_state_v1';
@@ -179,8 +182,11 @@ function make(){
   $('gate').style.display=(unlocked||st.made>=1)?'none':'block';/* 首张免费，引导后续 */
   if(unlocked){$('gate').style.display='none';}
   else if(st.made>=1){$('gate').style.display='block';}
+  $('bDownload').style.display='block';
   $('bSave').style.display='block';
-  $('bSave').textContent='长按上方图片保存';
+  $('bSave').textContent='换一个祝福语';
+  $('saveStatus').style.display='none';
+  $('saveStatus').textContent='';
 }
 
 function watchAd(){
@@ -204,6 +210,20 @@ load();
 $('bMake').onclick=make;
 $('bAd').onclick=watchAd;
 $('bSave').onclick=make;
+$('bDownload').onclick=function(){
+  var btn=this;btn.disabled=true;btn.textContent='正在保存…';
+  var stEl=$('saveStatus');stEl.style.display='block';
+  var safeName=($('name').value.trim()||'海报').replace(/[\\/:*?"<>|]/g,'').slice(0,12);
+  if(window.PosterSaver){
+    PosterSaver.saveToAlbum($('shot').toDataURL('image/jpeg',0.92),{
+      filename:'新年祝福-'+safeName+'.jpg',
+      track:track,
+      onStatus:function(msg){stEl.textContent=msg;}
+    }).then(function(){btn.disabled=false;btn.textContent='💾 保存图片到相册';});
+  }else{
+    stEl.textContent='保存组件加载失败，请截图保存';btn.disabled=false;btn.textContent='💾 保存图片到相册';
+  }
+};
 track('page_view');
 </script>
 </body>
