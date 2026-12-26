@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>今日一签 · 新年抽支上上签</title>
+<style>
+:root{--red:#c0392b;--red2:#e74c3c;--gold:#d4a017;--bg:#fdf6ec;--ink:#3a2f2a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,'PingFang SC',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:20px 16px 40px;}
+.wrap{max-width:420px;margin:0 auto;}
+h1{text-align:center;font-size:26px;color:var(--red);margin:18px 0 4px;letter-spacing:4px;}
+.sub{text-align:center;color:#9a8b7a;font-size:13px;margin-bottom:26px;}
+.tube{width:180px;height:180px;margin:0 auto 22px;border-radius:50%;background:linear-gradient(160deg,var(--red2),var(--red));display:flex;align-items:center;justify-content:center;font-size:72px;box-shadow:0 10px 30px rgba(192,57,43,.35);cursor:pointer;user-select:none;transition:transform .15s;}
+.tube:active{transform:scale(.94);}
+.tube.shaking{animation:shake .5s ease-in-out 2;}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.bDraw{display:block;width:100%;max-width:300px;margin:0 auto;padding:15px;font-size:18px;font-weight:600;background:var(--red);color:#fff;border:none;border-radius:28px;letter-spacing:2px;}
+.bDraw:disabled{opacity:.5;}
+.date{text-align:center;font-size:14px;color:#b8a890;margin:14px 0 6px;}
+.card{display:none;background:#fff;border:2px solid var(--gold);border-radius:16px;padding:22px 20px;margin-top:20px;box-shadow:0 6px 20px rgba(212,160,23,.15);}
+.grade{display:inline-block;padding:4px 14px;border-radius:14px;font-size:15px;font-weight:700;margin-bottom:12px;letter-spacing:2px;}
+.g-best{background:#c0392b;color:#fff;}.g-good{background:#d4a017;color:#fff;}.g-mid{background:#8a9a5b;color:#fff;}
+.poem{font-size:19px;line-height:1.7;text-align:center;color:var(--red);font-weight:600;margin:10px 0 14px;letter-spacing:2px;}
+.topic{font-size:13px;color:#9a8b7a;text-align:center;margin-bottom:8px;}
+.gate{display:none;text-align:center;margin-top:18px;padding:16px;background:#fff8ee;border-radius:12px;}
+.gate p{font-size:14px;color:#7a6a58;margin-bottom:12px;}
+.bAd{width:100%;padding:13px;font-size:16px;font-weight:600;background:linear-gradient(90deg,#e67e22,#d4a017);color:#fff;border:none;border-radius:24px;}
+.bSave{display:none;width:100%;margin-top:12px;padding:12px;font-size:15px;background:#fff;color:var(--red);border:2px solid var(--red);border-radius:24px;}
+#shot{display:none;width:100%;margin-top:14px;border-radius:12px;}
+.share{display:none;margin-top:14px;}
+.share textarea{width:100%;height:64px;font-size:13px;border:1px solid #e0d5c5;border-radius:8px;padding:8px;color:#666;resize:none;background:#fffdf8;}
+.hint{font-size:12px;color:#b8a890;margin-top:8px;text-align:center;}
+.disc{margin-top:26px;font-size:11px;color:#c5b8a5;text-align:center;line-height:1.6;}
+#dbg{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>今日一签</h1>
+  <div class="sub" id="subline">心诚则灵 · 每天一支签</div>
+  <div class="date" id="dateline"></div>
+  <div class="tube" id="tube">🎋</div>
+  <button class="bDraw" id="bDraw">摇 签 筒</button>
+
+  <div class="card" id="card">
+    <div style="text-align:center"><span class="grade" id="gGrade">上上签</span></div>
+    <div class="poem" id="gPoem">-</div>
+    <div class="topic" id="gNum">-</div>
+    <div style="font-size:14px;line-height:1.8;color:#5a4a3a" id="gBrief">-</div>
+    <div class="gate" id="gate">
+      <p>🔥 完整签文 · 开运色位 · 今日宜忌，看 30 秒视频免费解锁</p>
+      <button class="bAd" id="bAd">看视频 · 解锁完整签解</button>
+    </div>
+    <div id="fullPart" style="display:none">
+      <div style="font-size:14px;line-height:1.8;color:#5a4a3a;margin-top:12px" id="gFull">-</div>
+      <button class="bSave" id="bSave">生成签卡 · 保存分享</button>
+      <canvas id="shot" width="640" height="800"></canvas>
+      <div class="share" id="shareBox"><textarea id="copyText" readonly></textarea></div>
+      <div class="hint">截图签卡发给家人朋友，把好运传出去 🎋</div>
+    </div>
+  </div>
+
+  <div class="disc">「今日一签」为娱乐互动内容，每日签文由系统随机生成、固定展示，不构成任何医疗 / 投资 / 重大决策建议。好运要靠自己努力哦。</div>
+  <div id="dbg"></div>
+</div>
+<script>
+/* 今日一签 · 新年运程版 —— G 供给体系工具页
+   骨架复用 expression-check：IS_KS 桥接 + finishedAd + /api/track */
+var KEY='fd_state_v1';
+var st={visitor:'',drawnDay:'',idx:-1,unlocked:false,visits:1,lastVisit:''};
+var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
+var finishedAd=location.search.indexOf('finishedAd=true')!==-1;
+
+/* ---- 签库：24 支（三级各 8），签文正向趣味 ---- */
+var FORTUNES=[
+/* 大吉 ×8 */
+{g:0,n:'第一签',p:'元日春风入门户，好景从头第一枝',b:'新年开门红！你抽到的是头彩。心气正旺，宜趁热打铁把搁置的计划捡起来，第一步落下去，后面的路会自己展开。',f:'宜：启动新计划、约见老友。忌：犹豫不前。色：朱红。数：1、6。方：正东。'},
+{g:0,n:'第七签',p:'雪里藏梅香自远，静中春意已三分',b:'眼下的安静不是停滞，是蓄力。你最近默默做的事，会在不经意的一天突然被看见。稳住，别急着证明。',f:'宜：深耕手头的事、早睡。忌：口舌争辩。色：月白。数：3、7。方：正北。'},
+{g:0,n:'第十一签',p:'灯下故人来叩门，一壶温酒话新年',b:'贵人近在身边——可能是老朋友的一句提醒，也可能是家人的一次搭手。多回一条消息，多赴一个约。',f:'宜：叙旧、拜年、请教前辈。忌：闭门不出。色：暖橙。数：2、9。方：东南。'},
+{g:0,n:'第十五签',p:'抽得头筹非侥幸，日日功到自然成',b:'你的运气是你自己攒出来的。这阵子的靠谱都会兑现成结果，别小看每天多做的那一点点。',f:'宜：复盘、定全年小目标。忌：半途而废。色：墨绿。数：8、5。方：正南。'},
+{g:0,n:'第十九签',p:'潮平两岸风正顺，正是扬帆快意时',b:'阻力散去，路顺了。想清楚要什么，然后大胆一点——这一程适合主动，不适合观望。',f:'宜：表达想法、主动争取。忌：观望拖延。色：海蓝。数：4、9。方：正南。'},
+{g:0,n:'第二十一签',p:'掌上明珠光乍现，原来珍宝在自家',b:'你苦苦寻找的答案，其实早就在你手里——一项技能、一个人、一个习惯。先珍惜已有的，再谈新的。',f:'宜：盘点现有、感恩家人。忌：这山望那山。色：琥珀金。数：5、2。方：西南。'},
+{g:0,n:'第二十三签',p:'一纸喜书随风至，门前雀跃报佳音',b:'有好消息在路上：可能是一笔进项、一次认可、一个转机。保持手机畅通，也保持平常心。',f:'宜：收信、赴约、签文件。忌：粗心大意。色：中国红。数：6、8。方：正西。'},
+{g:0,n:'第二十六签',p:'家和自有春风护，笑语盈门百事安',b:'你的护身符是家里的和睦。这阵子把耐心多分给家人一点，整个气场都会顺起来。',f:'宜：陪伴家人、吃顿团圆饭。忌：斤斤计较。色：暖米色。数：2、6。方：正中。'},
+/* 中吉 ×8 */
+{g:1,n:'第三签',p:'小径徐行风景好，不赶路程赶心情',b:'节奏稳比跑得快更重要。这一程别抢，按自己的步子走，路上的风景会给你答案。',f:'宜：散步、整理房间、慢生活。忌：赶场透支。色：青灰。数：3、5。方：西北。'},
+{g:1,n:'第五签',p:'细雨润田苗自长，功在平时不在急',b:'你浇的水不会白浇。学习、健身、攒钱，这些慢变量正在悄悄回报你，再坚持一阵。',f:'宜：坚持日常、小额储蓄。忌：急于求成。色：嫩绿。数：4、8。方：正东。'},
+{g:1,n:'第九签',p:'雾中行船莫慌张，灯塔原在心一头',b:'最近有点看不清方向？答案不在别人嘴里，在你自己心里。安静下来写一写，路就出来了。',f:'宜：独处、写计划、问内心。忌：道听途说。色：黛蓝。数：1、4。方：正北。'},
+{g:1,n:'第十三签',p:'枝头新绿不必折，来日花开更满园',b:'现在不是摘果子的时节，是长根的时节。少一点即时的满足，多一点长期的布局。',f:'宜：学习、蓄力、立规矩。忌：冲动消费。色：浅棕。数：7、3。方：东北。'},
+{g:1,n:'第十七签',p:'旧钥匙开新锁难，换个思路天地宽',b:'老办法解决不了新问题。这阵子遇事多问一句"还有没有别的路"，转个弯海阔天空。',f:'宜：尝试新方法、换路线。忌：钻牛角尖。色：橘色。数：9、6。方：正南。'},
+{g:1,n:'第二十签',p:'一步一阶休看顶，脚下踏实即是高',b:'目标有点大？拆成今天能做的小块。爬楼梯的人不看山顶，看脚下——反而到得快。',f:'宜：拆解任务、完成小事。忌：好高骛远。色：石灰色。数：2、7。方：正中。'},
+{g:1,n:'第二十四签',p:'井水深藏映星光，寻常日子有清欢',b:'平淡是真的福气。把小日子过出滋味：一顿好饭、一次早睡、一场闲聊，都是攒运。',f:'宜：规律作息、享受小事。忌：折腾侥幸。色：藕荷色。数：3、6。方：西南。'},
+{g:1,n:'第二十八签',p:'风起于末萍之末，小信号里有大势',b:'留意最近反复出现的小信号——一句提点、一件小事。它在告诉你下一步该往哪走。',f:'宜：观察、记录、多听。忌：粗放忽略。色：青竹色。数：5、9。方：东南。'},
+/* 中平 ×8 */
+{g:2,n:'第二签',p:'守得云开见月明，且将浮躁付流年',b:'心浮则事乱，心静则事清。这段时间少刷少比，多做眼前事，运势自己会回正。',f:'宜：静心、读书、早睡。忌：攀比刷屏。色：云灰白。数：8、3。方：正北。'},
+{g:2,n:'第四签',p:'身体是一签之本，早睡三分胜千金',b:'这支签提醒你：最近睡得太晚了。运气的底座是精气神，先把自己休息好。',f:'宜：早睡、体检、多喝水。忌：熬夜硬扛。色：天青色。数：2、4。方：正东。'},
+{g:2,n:'第六签',p:'财如流水需疏渠，开源节流两不误',b:'钱包需要打理：该记的账记起来，该省的开销省下来。小渠疏通了，大水才存得住。',f:'宜：记账、清理订阅。忌：冲动下单。色：土黄色。数：6、1。方：西北。'},
+{g:2,n:'第八签',p:'话到嘴边留三分，暖语自结善缘分',b:'口舌之快是漏运的口子。这阵子说话软一点、慢一点，人缘好了路就好走。',f:'宜：多赞美、少争论。忌：抬杠顶嘴。色：粉白色。数：7、2。方：正西。'},
+{g:2,n:'第十签',p:'旧账不清新事扰，先扫门前一院雪',b:'有没有拖着没办的事？没回的消息、没处理的手续？先把它们清掉，新运气才有地方落。',f:'宜：清理拖延、归置杂物。忌：再拖再放。色：白色。数：5、5。方：正中。'},
+{g:2,n:'第十二签',p:'枯坐等风风不至，起身开门风自来',b:'机会不敲懒人的门。想认识的人去认识，想学的东西去学——动起来，风就跟上。',f:'宜：主动行动、出门走走。忌：守株待兔。色：活力橙。数：1、7。方：正南。'},
+{g:2,n:'第十八签',p:'近朱者赤近墨黑，择友即是择运势',b:'多和让你变好的人待在一起。这阵子远离消耗你的人和局，圈子干净了运气就顺。',f:'宜：断舍离社交、亲近正能量。忌：纠缠烂事。色：松绿色。数：9、3。方：东北。'},
+{g:2,n:'第二十七签',p:'签文且作一笑看，明心尽力是真签',b:'抽到中平？恭喜——这支签的真正意思是：你的运气此刻握在自己手里，尽人事，其余交给时间。',f:'宜：尽人事、多努力。忌：全靠等。色：晨曦金。数：6、6。方：正中。'}
+];
+var GRADES=[{t:'上上签',c:'g-best'},{t:'中吉签',c:'g-good'},{t:'中平签',c:'g-mid'}];
+
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=s;}catch(e){}
+  if(!st.visitor){st.visitor=Math.random().toString(36).slice(2,10);}
+  var today=new Date().toISOString().slice(0,10);
+  if(st.lastVisit!==today){st.visits=(st.visits||0)+1;st.lastVisit=today;save();if(st.visits>1)track('return_visit',st.visits);}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* ---- 埋点 ---- */
+function utm(name){try{var m=new RegExp('[?&]'+name+'=([^&]+)').exec(location.search);return m?decodeURIComponent(m[1]):null;}catch(e){return null;}}
+function track(a,v){
+  try{
+    var src=utm('utm_source')||utm('channel')||utm('referrer')||null;
+    fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({appId:'tools.fortune-draw',event:a,value:v==null?1:v,
+        landing_path:location.pathname,utm_source:src,referrer:(src?null:(document.referrer||null))}),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+
+/* ---- 每日固定：seed=日期+访客 → hash → 签索引（同日同签，跨设备不同） ---- */
+function hash(s){var h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0;}return h;}
+function dayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function todayIndex(){return hash(dayStr()+'|'+st.visitor)%FORTUNES.length;}
+
+function render(f){
+  var gr=GRADES[f.g];
+  var g=$('gGrade');g.textContent=gr.t;g.className='grade '+gr.c;
+  $('gPoem').textContent=f.p;
+  $('gNum').textContent='第'+f.n.slice(1)+' · 今日运势';
+  $('gBrief').textContent=f.b;
+  $('gFull').textContent='【开运指引】'+f.f;
+  $('card').style.display='block';
+  var unlocked=st.unlocked||finishedAd;
+  $('gate').style.display=unlocked?'none':'block';
+  $('fullPart').style.display=unlocked?'block':'none';
+  $('dateline').textContent=dayStr();
+}
+
+function draw(){
+  track('draw_start');
+  var tube=$('tube');tube.className='tube shaking';
+  $('bDraw').disabled=true;$('bDraw').textContent='摇签中…';
+  setTimeout(function(){
+    tube.className='tube';tube.textContent='🪧';
+    st.idx=todayIndex();st.drawnDay=dayStr();save();
+    track('drawn',st.idx);
+    render(FORTUNES[st.idx]);
+    $('subline').textContent='签已抽出 · 今日有效';
+    tube.onclick=function(){track('tube_reclick');};
+    $('bDraw').textContent='再摇一次（今日同签）';
+    $('bDraw').disabled=false;
+  },1100);
+}
+
+/* ---- 广告门 ---- */
+function watchAd(){
+  track('ad_click');
+  if(IS_KS){
+    try{ks.navigateTo({url:'/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=tools/fortune-draw'});}
+    catch(e){afterAd();}
+  }else{
+    var b=$('bAd');b.textContent='广告播放中…';b.disabled=true;
+    setTimeout(afterAd,1100);
+  }
+}
+function afterAd(){
+  if(!st.unlocked){st.unlocked=true;track('ad_unlock');}
+  save();
+  try{history.replaceState({},document.title,location.pathname);}catch(e){}
+  $('gate').style.display='none';
+  $('fullPart').style.display='block';
+  var b=$('bAd');if(b){b.disabled=false;b.textContent='看视频 · 解锁完整签解';}
+  if(st.idx>=0)renderCardBase(FORTUNES[st.idx]);
+  track('full_show');
+}
+
+/* ---- 签卡 canvas ---- */
+function renderCardBase(f){
+  var c=$('shot'),x=c.getContext('2d');
+  x.fillStyle='#fdf6ec';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#c0392b';x.fillRect(20,20,c.width-40,c.height-40);
+  x.fillStyle='#fdf6ec';x.fillRect(34,34,c.width-68,c.height-68);
+  x.fillStyle='#c0392b';
+  x.font='bold 44px serif';x.textAlign='center';
+  x.fillText('今 日 一 签',c.width/2,110);
+  x.font='20px sans-serif';x.fillStyle='#9a8b7a';
+  x.fillText(dayStr(),c.width/2,145);
+  var gr=GRADES[f.g];
+  x.fillStyle=gr.c==='g-best'?'#c0392b':(gr.c==='g-good'?'#d4a017':'#8a9a5b');
+  x.font='bold 34px sans-serif';x.fillText('〔 '+gr.t+' 〕',c.width/2,215);
+  x.fillStyle='#3a2f2a';x.font='600 30px serif';
+  var p=f.p;if(p.length>11){x.fillText(p.slice(0,11),c.width/2,300);x.fillText(p.slice(11),c.width/2,345);}
+  else x.fillText(p,c.width/2,320);
+  x.fillStyle='#5a4a3a';x.font='16px sans-serif';
+  x.fillText(f.n+' · 「今日一签」趣味抽签',c.width/2,c.height-90);
+  x.font='15px sans-serif';x.fillStyle='#b8a890';
+  x.fillText('纯娱乐生成 · 好运靠努力',c.width/2,c.height-58);
+}
+
+function makeCard(){
+  track('card_show',0);
+  var f=FORTUNES[st.idx>=0?st.idx:0];
+  renderCardBase(f);
+  $('shot').style.display='block';
+  var txt='【今日一签】我抽到了「'+GRADES[f.g].t+'」——'+f.p+'。新年抽支签，把好运传给你→';
+  $('copyText').value=txt;$('shareBox').style.display='block';
+  $('bSave').textContent='重新生成签卡';
+}
+
+/* ---- 流程 ---- */
+load();
+$('dateline').textContent=dayStr();
+$('dbg').textContent='IS_KS='+IS_KS+' finishedAd='+finishedAd;
+if(st.idx>=0&&st.drawnDay===dayStr()){render(FORTUNES[st.idx]);$('tube').textContent='🪧';$('bDraw').textContent='再摇一次（今日同签）';}
+else track('page_view');
+$('tube').onclick=draw;
+$('bDraw').onclick=draw;
+$('bAd').onclick=watchAd;
+$('bSave').onclick=makeCard;
+</script>
+</body>
+</html>
