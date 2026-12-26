@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>新年祝福海报生成器</title>
+<style>
+:root{--red:#b03028;--gold:#d4a017;--bg:#fff8f0;--ink:#3a2f2a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,'PingFang SC',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:20px 16px 40px;}
+.wrap{max-width:420px;margin:0 auto;}
+h1{text-align:center;font-size:24px;color:var(--red);margin:16px 0 4px;letter-spacing:3px;}
+.sub{text-align:center;color:#9a8b7a;font-size:13px;margin-bottom:22px;}
+label{display:block;font-size:14px;color:#7a6a58;margin:14px 0 6px;}
+input,select{width:100%;padding:13px 14px;font-size:16px;border:1.5px solid #e0d0b8;border-radius:12px;background:#fff;color:var(--ink);}
+input:focus,select:focus{outline:none;border-color:var(--red);}
+.row{display:flex;gap:10px;}
+.row>*{flex:1;}
+.bMake{display:block;width:100%;margin-top:20px;padding:15px;font-size:17px;font-weight:600;background:var(--red);color:#fff;border:none;border-radius:26px;letter-spacing:2px;}
+.bMake:disabled{opacity:.5;}
+#shot{display:none;width:100%;margin-top:18px;border-radius:14px;box-shadow:0 8px 24px rgba(176,48,40,.18);}
+.bSave{display:none;width:100%;margin-top:12px;padding:13px;font-size:15px;background:#fff;color:var(--red);border:2px solid var(--red);border-radius:24px;}
+.gate{display:none;text-align:center;margin-top:16px;padding:14px;background:#fff2e0;border-radius:12px;}
+.gate p{font-size:14px;color:#7a6a58;margin-bottom:10px;}
+.bAd{width:100%;padding:12px;font-size:15px;font-weight:600;background:linear-gradient(90deg,#e67e22,#d4a017);color:#fff;border:none;border-radius:22px;}
+.share{display:none;margin-top:14px;}
+.share textarea{width:100%;height:60px;font-size:13px;border:1px solid #e0d5c5;border-radius:8px;padding:8px;color:#666;resize:none;background:#fffdf8;}
+.hint{font-size:12px;color:#b8a890;margin-top:8px;text-align:center;}
+.disc{margin-top:24px;font-size:11px;color:#c5b8a5;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎁 新年祝福海报</h1>
+  <div class="sub">输入名字 · 一键生成专属祝福图 · 发给全家</div>
+
+  <label>你的名字 / 称呼</label>
+  <input id="name" maxlength="12" placeholder="如：张阿姨、老王、小明">
+  <label>祝福对象</label>
+  <select id="to">
+    <option>全家</option><option>爸妈</option><option>孩子们</option>
+    <option>亲朋好友</option><option>同事工友</option><option>所有人</option>
+  </select>
+  <div class="row">
+    <div style="flex:1">
+      <label>节日</label>
+      <select id="fest">
+        <option value="元旦">元旦快乐</option>
+        <option value="新春">新春大吉</option>
+      </select>
+    </div>
+    <div style="flex:1">
+      <label>海报风格</label>
+      <select id="style">
+        <option value="0">红金福字</option>
+        <option value="1">宫灯烟花</option>
+      </select>
+    </div>
+  </div>
+  <button class="bMake" id="bMake">生成祝福海报</button>
+
+  <canvas id="shot" width="720" height="960"></canvas>
+  <button class="bSave" id="bSave">长按图片保存 · 或点击重新生成</button>
+
+  <div class="gate" id="gate">
+    <p>🎁 更多模板（金字卡/全家福版式）看 30 秒视频免费解锁</p>
+    <button class="bAd" id="bAd">看视频 · 解锁全部模板</button>
+  </div>
+
+  <div class="share" id="shareBox"><textarea id="copyText" readonly></textarea></div>
+  <div class="hint">截图海报发到家庭群，把祝福送出去 🎊</div>
+  <div class="disc">海报由系统模板生成，仅供节日祝福娱乐使用。</div>
+</div>
+<script>
+/* 新年祝福海报生成器（E16）—— 骨架复用 expression-check / fortune-draw */
+var KEY='ng_state_v1';
+var st={unlocked:false,made:0,visits:1,lastVisit:''};
+var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
+var finishedAd=location.search.indexOf('finishedAd=true')!==-1;
+
+/* 祝福语池：按节日×风格，正向无敏感词 */
+var WISHES={
+'元旦':[
+ '新年钟声响，好运进门堂；一家老小平安福，日子越过越亮堂！',
+ '一元复始万象新，健康平安值千金；愿你新年笑口开，福气财气一起进！',
+ '辞旧迎新年，喜事排成排；愿你家和万事兴，福旺财旺运道旺！',
+ '新年新气象，好礼送吉祥；祝你身安体健精神爽，事事顺心人人夸！'],
+'新春':[
+ '金蛇贺岁福临门，全家平安喜盈门；愿你新春大吉，日子红火人精神！',
+ '爆竹声声辞旧岁，红灯高高迎新春；祝你阖家欢乐，福寿康宁好运来！',
+ '春风送暖入屠苏，新春佳节祝福足；愿你财源广进身康健，笑口常开福满屋！',
+ '新春大吉福气到，老人孩子乐陶陶；愿你家业兴旺人丁旺，一年更比一年好！']
+};
+
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=s;}catch(e){}
+  var today=new Date().toISOString().slice(0,10);
+  if(st.lastVisit!==today){st.visits=(st.visits||0)+1;st.lastVisit=today;save();if(st.visits>1)track('return_visit',st.visits);}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function utm(name){try{var m=new RegExp('[?&]'+name+'=([^&]+)').exec(location.search);return m?decodeURIComponent(m[1]):null;}catch(e){return null;}}
+function track(a,v){
+  try{
+    var src=utm('utm_source')||utm('channel')||utm('referrer')||null;
+    fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({appId:'tools.fortune-greeting',event:a,value:v==null?1:v,
+        landing_path:location.pathname,utm_source:src,referrer:(src?null:(document.referrer||null))}),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+
+function hash(s){var h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0;}return h;}
+
+/* ---- 海报绘制 ---- */
+function drawPoster(name,to,fest,style){
+  var c=$('shot'),x=c.getContext('2d'),W=c.width,H=c.height;
+  var wishes=WISHES[fest]||WISHES['元旦'];
+  var wish=wishes[hash(name+to+fest)%wishes.length];
+  /* 底 */
+  var g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#b03028');g.addColorStop(1,'#8a1f1a');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(style==0){
+    /* 红金福字版 */
+    x.strokeStyle='#d4a017';x.lineWidth=3;x.strokeRect(26,26,W-52,H-52);
+    x.strokeStyle='rgba(212,160,23,.5)';x.lineWidth=1.5;x.strokeRect(40,40,W-80,H-80);
+    x.fillStyle='#d4a017';x.font='bold 200px serif';x.textAlign='center';
+    x.fillText('福',W/2,H/2+70);
+    x.fillStyle='rgba(255,255,255,.08)';
+    for(var i=0;i<8;i++){x.font=(90+i*24)+'px serif';x.fillText('福',60+i*88,160+((i%2)*30));}
+  }else{
+    /* 宫灯烟花版 */
+    x.fillStyle='#ffd54f';
+    for(var j=0;j<40;j++){x.beginPath();var r=Math.random()*2.2+0.8;x.arc(Math.random()*W,Math.random()*H*0.6,r,0,7);x.fill();}
+    x.strokeStyle='#ffd54f';x.lineWidth=4;
+    [[140,300],[580,300],[360,360]].forEach(function(p){
+      x.beginPath();x.arc(p[0],p[1],44,0,7);x.stroke();
+      x.beginPath();x.arc(p[0],p[1],30,0,7);x.stroke();
+      x.beginPath();x.moveTo(p[0],p[1]-44);x.lineTo(p[0],p[1]+44);x.stroke();
+      x.beginPath();x.moveTo(p[0]-44,p[1]);x.lineTo(p[0]+44,p[1]);x.stroke();
+    });
+  }
+  x.fillStyle='#fff';x.textAlign='center';
+  x.font='bold 64px serif';x.fillText(fest+(fest==='元旦'?'快乐':'大吉'),W/2,150);
+  x.font='bold 46px sans-serif';x.fillStyle='#ffd54f';
+  x.fillText(name+' 祝',W/2,H/2-150);
+  x.font='bold 58px sans-serif';x.fillStyle='#fff';
+  x.fillText(to,W/2,H/2-80);
+  /* 祝福语换行 */
+  x.font='26px sans-serif';x.fillStyle='#fff';
+  var line='';var y=H/2+160;
+  var chars=wish.replace(/[；]/g,'；\n').split('\n');
+  chars.forEach(function(seg){
+    for(var k=0;k<seg.length;k++){
+      var t=line+seg[k];
+      if(x.measureText(t).width>W-140){x.fillText(line,W/2,y);y+=46;line='';}
+      line=t;
+    }
+    x.fillText(line,W/2,y);y+=46;line='';
+  });
+  x.font='18px sans-serif';x.fillStyle='rgba(255,255,255,.75)';
+  x.fillText('「新年祝福海报」生成于 letmetryai.cn',W/2,H-56);
+  c.style.display='block';
+  return wish;
+}
+
+function make(){
+  var name=$('name').value.trim();
+  if(!name){$('name').focus();$('name').placeholder='请先输入名字哦';return;}
+  track('make_start',$('name').value.length);
+  var to=$('to').value,fest=$('fest').value,style=$('style').value;
+  var wish=drawPoster(name,to,fest,+style);
+  st.made=(st.made||0)+1;save();
+  track('poster_made',st.made);
+  $('copyText').value='【'+fest+'祝福】'+name+' 祝 '+to+'：'+wish+' （输入你的名字也能生成→）';
+  $('shareBox').style.display='block';
+  var unlocked=st.unlocked||finishedAd;
+  $('gate').style.display=(unlocked||st.made>=1)?'none':'block';/* 首张免费，引导后续 */
+  if(unlocked){$('gate').style.display='none';}
+  else if(st.made>=1){$('gate').style.display='block';}
+  $('bSave').style.display='block';
+  $('bSave').textContent='长按上方图片保存';
+}
+
+function watchAd(){
+  track('ad_click');
+  if(IS_KS){
+    try{ks.navigateTo({url:'/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=tools/fortune-greeting'});}
+    catch(e){afterAd();}
+  }else{
+    var b=$('bAd');b.textContent='广告播放中…';b.disabled=true;
+    setTimeout(afterAd,1100);
+  }
+}
+function afterAd(){
+  if(!st.unlocked){st.unlocked=true;track('ad_unlock');}
+  save();
+  try{history.replaceState({},document.title,location.pathname);}catch(e){}
+  $('gate').style.display='none';
+}
+
+load();
+$('bMake').onclick=make;
+$('bAd').onclick=watchAd;
+$('bSave').onclick=make;
+track('page_view');
+</script>
+</body>
+</html>
