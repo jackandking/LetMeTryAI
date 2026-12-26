@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>测测你是哪位古风佳人</title>
+<style>
+:root{--ink:#2c2420;--gold:#c9a227;--bg:#14100d;--paper:#1e1812;--accent:#e8c97a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,'PingFang SC','STKaiti',serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:20px 16px 40px;}
+.wrap{max-width:420px;margin:0 auto;}
+h1{text-align:center;font-size:26px;color:var(--accent);margin:20px 0 4px;letter-spacing:5px;font-weight:600;}
+.sub{text-align:center;color:#8a7a5e;font-size:13px;margin-bottom:26px;}
+.qbox{background:var(--paper);border:1px solid #3a2f22;border-radius:14px;padding:20px 18px;margin-bottom:14px;}
+.qno{font-size:12px;color:#8a7a5e;letter-spacing:2px;margin-bottom:8px;}
+.qtext{font-size:17px;line-height:1.6;color:#f0e6d0;margin-bottom:14px;font-weight:600;}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;font-size:15px;line-height:1.5;background:#241c14;color:#d8c9a8;border:1px solid #3a2f22;border-radius:10px;margin-bottom:10px;cursor:pointer;}
+.opt:active{border-color:var(--gold);}
+.opt.sel{border-color:var(--gold);color:var(--accent);}
+.bGo{display:none;width:100%;margin-top:8px;padding:15px;font-size:17px;font-weight:600;background:linear-gradient(90deg,#c9a227,#a8821a);color:#1a1408;border:none;border-radius:26px;letter-spacing:3px;}
+.bGo:disabled{opacity:.4;}
+#result{display:none;}
+.gate{display:none;text-align:center;margin-top:16px;padding:14px;background:#241c14;border-radius:12px;border:1px solid #3a2f22;}
+.gate p{font-size:14px;color:#b8a888;margin-bottom:10px;}
+.bAd{width:100%;padding:12px;font-size:15px;font-weight:600;background:linear-gradient(90deg,#e67e22,#c9a227);color:#1a1408;border:none;border-radius:22px;}
+.rname{text-align:center;font-size:30px;color:var(--accent);letter-spacing:6px;margin:16px 0 4px;font-weight:700;}
+.rtag{text-align:center;font-size:14px;color:#8a7a5e;margin-bottom:16px;letter-spacing:2px;}
+.rimg{width:100%;border-radius:12px;border:1px solid #3a2f22;display:none;}
+.rdesc{font-size:15px;line-height:1.9;color:#d8c9a8;background:var(--paper);border-radius:12px;padding:16px;margin-top:14px;text-align:justify;}
+.bSave{display:none;width:100%;margin-top:14px;padding:12px;font-size:15px;background:transparent;color:var(--accent);border:1.5px solid var(--gold);border-radius:24px;}
+#shot{display:none;width:100%;margin-top:14px;border-radius:12px;}
+.share{display:none;margin-top:14px;}
+.share textarea{width:100%;height:60px;font-size:13px;border:1px solid #3a2f22;border-radius:8px;padding:8px;color:#a89878;resize:none;background:#241c14;}
+.hint{font-size:12px;color:#6a5c44;margin-top:8px;text-align:center;}
+.disc{margin-top:24px;font-size:11px;color:#5a5040;text-align:center;line-height:1.6;}
+.disc a{color:#6a5c44;}
+#dbg{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>古风佳人录</h1>
+  <div class="sub">五道快问快答 · 测你的古风本命</div>
+  <div id="quiz"></div>
+  <button class="bGo" id="bGo" disabled>揭 晓 本 命</button>
+
+  <div id="result">
+    <div class="rname" id="rName">-</div>
+    <div class="rtag" id="rTag">-</div>
+    <img class="rimg" id="rImg" alt="本命佳人">
+    <div class="rdesc" id="rDesc">-</div>
+    <div class="gate" id="gate">
+      <p>📜 完整人物志 · 你的古风开运签，看 30 秒视频免费解锁</p>
+      <button class="bAd" id="bAd">看视频 · 解锁完整人物志</button>
+    </div>
+    <div id="fullPart" style="display:none">
+      <div class="rdesc" id="rFull">-</div>
+      <button class="bSave" id="bSave">生成结果卡 · 保存分享</button>
+      <canvas id="shot" width="640" height="860"></canvas>
+      <div class="share" id="shareBox"><textarea id="copyText" readonly></textarea></div>
+      <div class="hint">截图结果卡发好友，测测谁是你的同款佳人 🏮</div>
+    </div>
+  </div>
+
+  <div class="disc">本测试为娱乐互动内容，角色均为虚构古风形象（AI 生成插画，非真实人物肖像），结果仅供参考。</div>
+  <div id="dbg"></div>
+</div>
+<script>
+/* 古风佳人测试（E17）—— 结果联动 G9 背影杀 IP 资产（聂小倩/小龙女） */
+var KEY='am_state_v1';
+var st={unlocked:false,ans:{},muse:null,visits:1,lastVisit:''};
+var IS_KS=(typeof ks!=='undefined'&&ks.navigateTo);
+var finishedAd=location.search.indexOf('finishedAd=true')!==-1;
+
+var QS=[
+ {q:'月夜的古寺前，你推门而入，第一件事是？',o:[
+  ['安静地坐在廊下，等月光落满台阶','you'],
+  ['检查门闩和窗栓，先把安全顾好','xia'],
+  ['点起一盏灯，把没读完的书读完','hui'],
+  ['收拾行囊，天亮就要赶路','yong']]},
+ {q:'如果能拥有一项古人本领，你选？',o:[
+  ['在夜色中来去无踪的轻功','you'],
+  ['一套护得住身边人的剑法','xia'],
+  ['过目不忘、闻一知十的才思','hui'],
+  ['千军之中取上将首级的胆气','yong']]},
+ {q:'朋友遇到难处向你求助，你的第一反应？',o:[
+  ['先倾听，陪着把情绪安顿好','you'],
+  ['直接问需要我做什么，我来扛','xia'],
+  ['帮他分析利弊，想出三条路','hui'],
+  ['事不宜迟，先动手再商量','yong']]},
+ {q:'面对「安稳」与「远方」，你更倾向于？',o:[
+  ['远方虽远，心里有月光就不孤单','you'],
+  ['守着该守的人，安稳也是种勇敢','xia'],
+  ['两手都要：先谋生，再谋心','hui'],
+  ['当然是远方，人生就要闯','yong']]},
+ {q:'深夜无人时，你更容易被什么打动？',o:[
+  ['一段旧曲子，或一句没说完的话','you'],
+  ['别人偷偷为你做的那些小事','xia'],
+  ['一个终于想通的道理','hui'],
+  ['明天可期的一件大事','yong']]}
+];
+var MUSES={
+ you:{name:'聂小倩',tag:'月下幽兰 · 清冷深情系',
+  img:'assets/muse-nie-xiaoqian.jpg',
+  desc:'你的本命是聂小倩——外冷内热，情字藏得深。你习惯把柔软收在冷静的外表下，真正懂你的人才知道你有多暖。你不缺共情力，缺的是先把自己放在心上。',
+  full:'【完整人物志】聂小倩型的你：直觉敏锐，夜越深心越亮。感情里你付出得多、说得少，容易被"懂事"两个字困住。开运签：本月试着把一件事的真实想法说出口——你的坦诚自带月色，说出来的那一刻就是转运之时。宜靠近水边散步、听旧曲；幸运色月白，幸运数字 3。'},
+ xia:{name:'小龙女',tag:'古墓寒玉 · 飒爽担当系',
+  img:'assets/muse-xiaolongnu.jpg',
+  desc:'你的本命是小龙女——话不多，但肩上扛得住事。你的温柔是行动派的：不甜言蜜语，却在所有人慌乱时稳稳站在那里。你守护的人有福气，但也别忘了谁来守护你。',
+  full:'【完整人物志】小龙女型的你：原则分明，遇事不慌，是朋友圈里"最靠谱"的那个。你的软肋是不擅长求助——开运签：本月主动开口请人帮一次小忙，你会发现撑你的人比你以为的多。宜晨起练拳、亲近山野；幸运色月蓝，幸运数字 6。'},
+ hui:{name:'白素贞',tag:'千年修行 · 聪慧深情系',
+  img:null,
+  desc:'你的本命是白素贞——看得透、拿得起、放得下。你的聪明不是算计，是千帆过尽后的通透：知道什么该争，什么该舍。你的深情藏在理性里，一旦认定就是千年。',
+  full:'【完整人物志】白素贞型的你：谋定而后动，家里家外都能操持。你的功课是别把所有担子都自己算完——开运签：本月把一个决定交给信任的人一起商量，同心人同行，道行更进一层。宜饮茶会友、整理书房；幸运色黛青，幸运数字 2。'},
+ yong:{name:'花木兰',tag:'万里赴戎机 · 果敢热血系',
+  img:null,
+  desc:'你的本命是花木兰——敢想敢干，说走就走。你的字典里没有"等一等"，认定的事连夜收拾行囊也要出发。你为家人扛过多少事，只有你自己知道。',
+  full:'【完整人物志】花木兰型的你：行动力是你的天赋，担当是你的底色。你的提醒是：冲锋之前也看看鞋——开运签：本月出发前多留一成余量（钱、时间、体力），稳住的每一程都在为下一程蓄力。宜早起、定小目标逐一兑现；幸运色朱红，幸运数字 8。'}
+};
+
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=s;}catch(e){}
+  var today=new Date().toISOString().slice(0,10);
+  if(st.lastVisit!==today){st.visits=(st.visits||0)+1;st.lastVisit=today;save();if(st.visits>1)track('return_visit',st.visits);}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function utm(name){try{var m=new RegExp('[?&]'+name+'=([^&]+)').exec(location.search);return m?decodeURIComponent(m[1]):null;}catch(e){return null;}}
+function track(a,v){
+  try{
+    var src=utm('utm_source')||utm('channel')||utm('referrer')||null;
+    fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({appId:'tools.ancient-muse',event:a,value:v==null?1:v,
+        landing_path:location.pathname,utm_source:src,referrer:(src?null:(document.referrer||null))}),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+
+function renderQuiz(){
+  var h='';
+  QS.forEach(function(q,i){
+    h+='<div class="qbox"><div class="qno">第 '+(i+1)+' 问 / 共 '+QS.length+' 问</div><div class="qtext">'+esc(q.q)+'</div>';
+    q.o.forEach(function(o,j){
+      var sel=st.ans[i]===j?' sel':'';
+      h+='<button class="opt'+sel+'" data-q="'+i+'" data-o="'+j+'">'+esc(o[0])+'</button>';
+    });
+    h+='</div>';
+  });
+  $('quiz').innerHTML=h;
+  Array.prototype.forEach.call($('quiz').querySelectorAll('.opt'),function(el){
+    el.onclick=function(){
+      var qi=+el.getAttribute('data-q'),oi=+el.getAttribute('data-o');
+      st.ans[qi]=oi;save();track('answer',qi*10+oi);
+      var box=el.parentNode;
+      Array.prototype.forEach.call(box.querySelectorAll('.opt'),function(e){e.className='opt';});
+      el.className='opt sel';
+      checkReady();
+    };
+  });
+  checkReady();
+}
+function checkReady(){
+  var n=Object.keys(st.ans).length;
+  $('bGo').style.display=n>0?'block':'none';
+  $('bGo').disabled=n<QS.length;
+}
+
+function compute(){
+  var score={you:0,xia:0,hui:0,yong:0};
+  QS.forEach(function(q,i){
+    var a=st.ans[i];if(a==null)return;
+    score[q.o[a][1]]++;
+  });
+  var best='you',max=-1;
+  for(var k in score){if(score[k]>max){max=score[k];best=k;}}
+  return best;
+}
+
+function showResult(key){
+  st.muse=key;save();
+  var m=MUSES[key];
+  track('result',key);
+  $('rName').textContent=m.name;
+  $('rTag').textContent=m.tag;
+  if(m.img){$('rImg').src=m.img;$('rImg').style.display='block';}
+  else{$('rImg').style.display='none';}
+  $('rDesc').textContent=m.desc;
+  $('quiz').style.display='none';
+  $('bGo').style.display='none';
+  $('result').style.display='block';
+  var unlocked=st.unlocked||finishedAd;
+  $('gate').style.display=unlocked?'none':'block';
+  $('fullPart').style.display=unlocked?'block':'none';
+  if(unlocked)$('rFull').textContent=m.full;
+  try{$('result').scrollIntoView({behavior:'smooth'});}catch(e){}
+}
+
+function watchAd(){
+  track('ad_click');
+  if(IS_KS){
+    try{ks.navigateTo({url:'/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=tools/ancient-muse'});}
+    catch(e){afterAd();}
+  }else{
+    var b=$('bAd');b.textContent='广告播放中…';b.disabled=true;
+    setTimeout(afterAd,1100);
+  }
+}
+function afterAd(){
+  if(!st.unlocked){st.unlocked=true;track('ad_unlock');}
+  save();
+  try{history.replaceState({},document.title,location.pathname);}catch(e){}
+  $('gate').style.display='none';
+  $('fullPart').style.display='block';
+  if(st.muse)$('rFull').textContent=MUSES[st.muse].full;
+  var b=$('bAd');if(b){b.disabled=false;b.textContent='看视频 · 解锁完整人物志';}
+}
+
+function makeCard(){
+  track('card_show',0);
+  var m=MUSES[st.muse||'you'];
+  var c=$('shot'),x=c.getContext('2d');
+  var img=$('rImg');
+  x.fillStyle='#14100d';x.fillRect(0,0,c.width,c.height);
+  x.strokeStyle='#c9a227';x.lineWidth=3;x.strokeRect(16,16,c.width-32,c.height-32);
+  var drawInfo=function(){
+    x.fillStyle='#e8c97a';x.font='bold 40px serif';x.textAlign='center';
+    x.fillText('古 风 佳 人 录',c.width/2,80);
+    x.fillStyle='#e8c97a';x.font='bold 48px serif';
+    x.fillText(m.name,c.width/2,150);
+    x.fillStyle='#8a7a5e';x.font='18px sans-serif';
+    x.fillText(m.tag,c.width/2,190);
+    x.fillStyle='#d8c9a8';x.font='20px sans-serif';
+    var desc=m.desc;
+    var y=280;var line='';
+    for(var k=0;k<desc.length;k++){
+      var t=line+desc[k];
+      if(x.measureText(t).width>540){x.fillText(line,c.width/2,y);y+=38;line='';}
+      line=t;
+    }
+    x.fillText(line,c.width/2,y);
+    x.fillStyle='#6a5c44';x.font='15px sans-serif';
+    x.fillText('虚构古风形象 · AI 生成插画 · 趣味测试',c.width/2,c.height-50);
+    $('shot').style.display='block';
+    $('copyText').value='【古风佳人录】测出来我是「'+m.name+'」——'+m.tag+'。来测测你的古风本命→';
+    $('shareBox').style.display='block';
+    $('bSave').textContent='重新生成结果卡';
+  };
+  if(img.style.display!=='none'&&img.complete&&img.naturalWidth){
+    var iw=img.naturalWidth,ih=img.naturalHeight;
+    var tw=300,th=ih*tw/iw;
+    x.drawImage(img,(c.width-tw)/2,220,tw,th);
+    var saved=drawInfo;
+    x.fillStyle='#14100d';x.fillRect(0,220+th,c.width,c.height-(220+th));
+    drawInfo();
+  }else{
+    drawInfo();
+  }
+}
+
+load();
+$('dbg').textContent='IS_KS='+IS_KS+' finishedAd='+finishedAd;
+renderQuiz();
+if(st.muse&&Object.keys(st.ans).length===QS.length){showResult(st.muse);}
+else track('page_view');
+$('bGo').onclick=function(){showResult(compute());};
+$('bAd').onclick=watchAd;
+$('bSave').onclick=makeCard;
+</script>
+</body>
+</html>
