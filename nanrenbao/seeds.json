@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-25T01:05:03.653004Z",
+  "updated_at": "2026-12-26T01:05:03.587189Z",
   "source": "evolve.py",
   "note": "胜出 DNA 维度与冠军种子；skill 运行时 fetch 失败回退内置兜底。",
   "dimension_leaderboard": {
@@ -25,9 +25,9 @@
       },
       {
         "value": "复古民国时尚大片·电影感·超写实",
-        "sum": 43,
+        "sum": 44,
         "n": 1,
-        "avg": 43.0
+        "avg": 44.0
       },
       {
         "value": "东方秋日时尚大片·电影感·超写实",
@@ -57,9 +57,9 @@
       },
       {
         "value": "暖金吊灯散射光（柔和轮廓光·电影感暖调）",
-        "sum": 43,
+        "sum": 44,
         "n": 1,
-        "avg": 43.0
+        "avg": 44.0
       },
       {
         "value": "秋日暖金逆光·轮廓光·电影感暖调色",
@@ -71,9 +71,9 @@
     "wardrobe": [
       {
         "value": "月白狐火纹长袍（全遮蔽 opaque proper coverage, elegant gown）",
-        "sum": 986,
+        "sum": 987,
         "n": 1,
-        "avg": 986.0
+        "avg": 987.0
       },
       {
         "value": "赤色绣金丝战袍（银甲叶镶边·革带束腰·全遮蔽不透明，着衣非内衣），紧裹丰盈巨乳呈饱满曲线; NEVER 露点/透视/高透",
@@ -83,15 +83,15 @@
       },
       {
         "value": "冰川天女冰绡仙裙（冰纹，全遮蔽 opaque proper coverage, elegant celestial gown）",
-        "sum": 187,
+        "sum": 190,
         "n": 1,
-        "avg": 187.0
+        "avg": 190.0
       },
       {
         "value": "月白束袖劲装长袍（全遮蔽 opaque proper coverage, elegant gown）",
-        "sum": 156,
+        "sum": 175,
         "n": 1,
-        "avg": 156.0
+        "avg": 175.0
       },
       {
         "value": "极浅海蓝比基尼（浪花纹，着衣非透视）",
@@ -103,9 +103,9 @@
     "mood": [
       {
         "value": "妖异·青丘九尾",
-        "sum": 986,
+        "sum": 987,
         "n": 1,
-        "avg": 986.0
+        "avg": 987.0
       },
       {
         "value": "英气·飒爽·自信·威严",
@@ -115,15 +115,15 @@
       },
       {
         "value": "冰魄·冰川仙子",
-        "sum": 187,
+        "sum": 190,
         "n": 1,
-        "avg": 187.0
+        "avg": 190.0
       },
       {
         "value": "冷冽·侠女拔剑",
-        "sum": 156,
+        "sum": 175,
         "n": 1,
-        "avg": 156.0
+        "avg": 175.0
       },
       {
         "value": "执著·清丽天真",
@@ -153,9 +153,9 @@
       },
       {
         "value": "中近景环境人像·倚坐沙发半身（区别于纯中近景与站姿）",
-        "sum": 43,
+        "sum": 44,
         "n": 1,
-        "avg": 43.0
+        "avg": 44.0
       },
       {
         "value": "中近景环境人像·山巅云海虚化背景",
@@ -167,20 +167,20 @@
     "camera": [
       {
         "value": "85mm",
-        "sum": 4069,
+        "sum": 4119,
         "n": 247,
-        "avg": 16.5
+        "avg": 16.7
+      },
+      {
+        "value": "50mm",
+        "sum": 21,
+        "n": 2,
+        "avg": 10.5
       },
       {
         "value": "85mm f/1.8 shallow depth of field.",
         "sum": 40,
         "n": 4,
-        "avg": 10.0
-      },
-      {
-        "value": "50mm",
-        "sum": 20,
-        "n": 2,
         "avg": 10.0
       },
       {
@@ -205,9 +205,9 @@
       },
       {
         "value": "极饱满丰硕巨乳 + 明显 G 罩杯以上 + 丰盈腰臀曲线 + 紧身旗袍勾勒 + 修长腿部",
-        "sum": 72,
+        "sum": 73,
         "n": 3,
-        "avg": 24.0
+        "avg": 24.3
       },
       {
         "value": "饱满曲线 + 明显 D 罩杯 + 修长腿部",
@@ -223,9 +223,9 @@
       },
       {
         "value": "极饱满丰硕巨乳 + 明显 G 罩杯以上 + 深 V 乳沟 + 丰盈腰臀曲线 + 修长腿部",
-        "sum": 3028,
+        "sum": 3071,
         "n": 188,
-        "avg": 16.1
+        "avg": 16.3
       }
     ]
   },
@@ -233,7 +233,7 @@
     {
       "table": "beauty_images",
       "id": 826,
-      "view_count": 986,
+      "view_count": 987,
       "dna": {
         "subject": "九尾狐（山海经·青丘）reinterpret，非真人仿冒",
         "scene": "青丘月下·九尾如焰·狐火幽幽",
@@ -279,7 +279,7 @@
     {
       "table": "beauty_images",
       "id": 764,
-      "view_count": 187,
+      "view_count": 190,
       "dna": {
         "subject": "冰川天女（冰川天女传·冰宫）reinterpret，非真人仿冒",
         "scene": "冰川天女宫·冰峰玉阙·雪月交辉",
@@ -302,7 +302,7 @@
     {
       "table": "beauty_images",
       "id": 828,
-      "view_count": 156,
+      "view_count": 175,
       "dna": {
         "subject": "侠女（聊斋志异）reinterpret，非真人仿冒",
         "scene": "月夜庭院·拔剑复仇·白练横空",
