@@ -49,6 +49,14 @@
   a.dl{color:var(--gold);text-decoration:none}
   .foot{font-size:11.5px;color:#5c6584;text-align:center;margin-top:26px}
   .err{font-size:12.5px;color:#e06c5f;margin-top:8px;display:none}
+/* 快手 webview 授权引导层：open.kuaishou.com 不在业务域名白名单，跳转会被拦 */
+.oauth-guide{position:fixed;inset:0;background:rgba(6,8,14,.85);display:none;align-items:center;justify-content:center;z-index:99;padding:22px}
+.oauth-guide.on{display:flex}
+.oauth-guide .gcard{background:#151a26;border:1px solid #2a3245;border-radius:14px;padding:22px;max-width:350px;width:100%}
+.oauth-guide h3{margin:0 0 10px;font-size:17px;color:#f2e8d5}
+.oauth-guide p{margin:7px 0;font-size:13px;line-height:1.7;color:#9aa4b5}
+.oauth-guide strong{color:#e8d9b8}
+.oauth-guide code{display:block;background:#0c0f17;border:1px solid #2a3245;border-radius:8px;padding:10px;margin:10px 0;font-size:12px;word-break:break-all;color:#d8b26a}
 </style>
 </head>
 <body>
@@ -110,12 +118,24 @@
         <input id="pub-caption" placeholder="这就是我们家的生命线 ✦" maxlength="300">
       </div>
       <button class="btn btn-ghost" id="pub-btn">授权并发布到我的快手</button>
-      <div class="hint" style="text-align:center">发布需在快手授权页确认 · 视频发布到你自己的账号</div>
+      <div class="hint" style="text-align:center">视频发布到你自己的账号 · 快手内会引导你复制链接到浏览器完成授权</div>
     </div>
     <button class="btn btn-ghost" id="again-btn">再做一个</button>
   </section>
 
-  <div class="foot">让我试试 · family timeline</div>
+  <div class="oauth-guide" id="oauth-guide">
+  <div class="gcard">
+    <h3>✦ 两步完成授权发布</h3>
+    <p>快手内暂不支持直接跳转授权页，请用<strong>手机浏览器</strong>完成：</p>
+    <p><strong>① 复制授权链接</strong>（已自动为你复制）</p>
+    <code id="oauth-url"></code>
+    <p><strong>② 打开手机自带浏览器</strong>，在地址栏<strong>粘贴并打开</strong>，在快手授权页确认后，视频会自动发到你的账号。</p>
+    <button class="btn btn-main" id="oauth-copy">重新复制链接</button>
+    <button class="btn btn-ghost" id="oauth-close">关闭</button>
+  </div>
+</div>
+
+<div class="foot">让我试试 · family timeline</div>
 </div>
 
 <script>
@@ -141,6 +161,50 @@
 
   function err(msg){ var e=$('f-err'); e.style.display='block'; e.textContent=msg; }
   function clearErr(){ $('f-err').style.display='none'; }
+
+  // —— 快手小程序 webview 环境：授权页 open.kuaishou.com 不在业务域名白名单，
+  //    直接跳转会报「不支持非业务域名」。检测到该环境时复制授权链接，引导用户
+  //    在系统浏览器打开（UA 含 miniProgram 是快手官方文档给的环境判据）——
+  var IS_KS_WEBVIEW = /miniProgram/i.test(navigator.userAgent);
+  function legacyCopy(t){
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(t, cb){
+    try{
+      if (window.ks && typeof window.ks.setClipboardData === 'function'){
+        window.ks.setClipboardData({data:t, success:function(){cb(true)}, fail:function(){cb(legacyCopy(t))}});
+        return;
+      }
+    }catch(e){}
+    try{
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(function(){cb(true)}, function(){cb(legacyCopy(t))});
+        return;
+      }
+    }catch(e){}
+    cb(legacyCopy(t));
+  }
+  var oauthUrl = '';
+  function showOAuthGuide(url){
+    oauthUrl = url;
+    $('oauth-url').textContent = url;
+    $('oauth-guide').classList.add('on');
+    copyText(url, function(ok){
+      $('oauth-copy').textContent = ok ? '✓ 已复制，可点此再复制' : '复制链接';
+    });
+    track('oauth_webview_guide');
+  }
+  $('oauth-copy').onclick = function(){
+    var btn = this;
+    copyText(oauthUrl, function(ok){ btn.textContent = ok ? '✓ 已复制' : '请长按上方链接手动复制'; });
+  };
+  $('oauth-close').onclick = function(){ $('oauth-guide').classList.remove('on'); };
 
   function addPerson(){
     clearErr();
@@ -280,8 +344,10 @@
           pub.onclick = function(){
             track('click_publish');
             var cap = ($('pub-caption').value || '').trim() || '这就是我们家的生命线 ✦';
-            window.location.href = API + '/oauth/kuaishou/family/authorize?jobId='
+            var url = API + '/oauth/kuaishou/family/authorize?jobId='
               + encodeURIComponent(jobId) + '&caption=' + encodeURIComponent(cap);
+            if (IS_KS_WEBVIEW){ showOAuthGuide(url); return; }
+            window.location.href = url;
           };
           showSec('sec-done');
           track('render_done');
