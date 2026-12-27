@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>一家人的生命线 · 把家人的岁月画成一条视频</title>
+<style>
+  :root{
+    --bg:#0e1220; --bg2:#161c30; --card:#1a2138; --line:#2a3352;
+    --ink:#eef1f8; --ink2:#9aa3bd; --gold:#ffd678; --gold2:#f0ac5f;
+    --brand:#5a4bff; --ok:#13a06a; --warn:#c0392b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px 60px}
+  header{background:radial-gradient(120% 120% at 50% 0%,#232c52 0%,#0e1220 70%);padding:34px 18px 24px;text-align:center;border-bottom:1px solid var(--line)}
+  header h1{font-size:22px;letter-spacing:1px;color:var(--gold)}
+  header p{margin-top:8px;font-size:13.5px;color:var(--ink2)}
+  .stars{letter-spacing:6px;font-size:15px;margin-bottom:8px;color:#ffe9b0}
+  section{display:none;padding-top:18px}
+  section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:16px;margin-bottom:10px;color:var(--ink)}
+  .hint{font-size:12.5px;color:var(--ink2);margin-top:6px}
+  .row{display:flex;gap:8px}
+  .field{flex:1}
+  label{display:block;font-size:12px;color:var(--ink2);margin-bottom:4px}
+  input{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:11px 12px;font-size:15px;background:#101527;color:var(--ink);outline:none}
+  input:focus{border-color:var(--gold2)}
+  .btn{display:block;width:100%;border:none;border-radius:11px;padding:14px;font-size:16px;font-weight:700;letter-spacing:.5px;cursor:pointer;text-align:center}
+  .btn-main{background:linear-gradient(90deg,var(--gold2),var(--gold));color:#20180a;margin-top:14px}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+  .btn:disabled{opacity:.5}
+  .add-btn{background:#2a3352;color:var(--gold);font-weight:700;border:none;border-radius:9px;padding:11px 16px;font-size:14px;white-space:nowrap;cursor:pointer}
+  .plist{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .pitem{display:flex;align-items:center;gap:10px;background:#101527;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
+  .pitem .nm{font-weight:700}
+  .pitem .yr{color:var(--ink2);font-size:12.5px}
+  .pitem .del{margin-left:auto;color:#e06c5f;cursor:pointer;font-size:12.5px;border:none;background:none}
+  .pdot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  canvas{width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#0b0f1c}
+  .prog{height:10px;border-radius:6px;background:#101527;border:1px solid var(--line);overflow:hidden;margin-top:12px}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .6s}
+  .stage{font-size:13px;color:var(--ink2);margin-top:8px;text-align:center}
+  video{width:100%;border-radius:12px;border:1px solid var(--line);background:#000;display:block}
+  .banner{border-radius:10px;padding:11px 13px;font-size:13.5px;margin-bottom:12px;display:none}
+  .banner.ok{display:block;background:#0f2a20;border:1px solid #1d5c42;color:#9adfc2}
+  .banner.err{display:block;background:#2a1414;border:1px solid #6b2a24;color:#f0a9a1}
+  a.dl{color:var(--gold);text-decoration:none}
+  .foot{font-size:11.5px;color:#5c6584;text-align:center;margin-top:26px}
+  .err{font-size:12.5px;color:#e06c5f;margin-top:8px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="stars">✦　✦　✦</div>
+    <h1>一家人的生命线</h1>
+    <p>输入家人的名字和年份，把他们的岁月画成一条会生长的视频</p>
+  </header>
+
+  <div id="banner" class="banner"></div>
+
+  <section id="sec-form" class="on">
+    <div class="card">
+      <h2>① 添加家人</h2>
+      <div class="row">
+        <div class="field" style="flex:1.2">
+          <label>称呼（≤6字）</label>
+          <input id="f-name" placeholder="如：爷爷 / 我">
+        </div>
+        <div class="field">
+          <label>出生年</label>
+          <input id="f-birth" inputmode="numeric" placeholder="1932">
+        </div>
+        <div class="field">
+          <label>去世年（可选）</label>
+          <input id="f-death" inputmode="numeric" placeholder="在世可不填">
+        </div>
+      </div>
+      <div id="f-err" class="err"></div>
+      <button class="add-btn" id="add-btn" style="margin-top:10px">＋ 添加这位家人</button>
+      <div class="plist" id="plist"></div>
+      <div class="hint">建议 3~12 位家人。去世的家人会化作视频里一颗闪烁的星 ✦</div>
+    </div>
+
+    <div class="card">
+      <h2>② 预览</h2>
+      <canvas id="cv" width="648" height="840"></canvas>
+    </div>
+
+    <button class="btn btn-main" id="go-btn">③ 生成视频（约 3~5 分钟）</button>
+  </section>
+
+  <section id="sec-job">
+    <div class="card">
+      <h2>正在为你们家绘制生命线…</h2>
+      <div class="prog"><i id="prog-i"></i></div>
+      <div class="stage" id="stage-t">排队中</div>
+    </div>
+  </section>
+
+  <section id="sec-done">
+    <div class="card">
+      <h2>✦ 你们的家庭生命线视频已生成</h2>
+      <video id="pv" controls playsinline poster=""></video>
+      <a class="btn btn-main dl" id="dl-btn" download="family-timeline.mp4">下载视频</a>
+      <div class="card" style="margin-top:12px">
+        <label>发布文案（可选）</label>
+        <input id="pub-caption" placeholder="这就是我们家的生命线 ✦" maxlength="300">
+      </div>
+      <button class="btn btn-ghost" id="pub-btn">授权并发布到我的快手</button>
+      <div class="hint" style="text-align:center">发布需在快手授权页确认 · 视频发布到你自己的账号</div>
+    </div>
+    <button class="btn btn-ghost" id="again-btn">再做一个</button>
+  </section>
+
+  <div class="foot">让我试试 · family timeline</div>
+</div>
+
+<script>
+(function(){
+  var API = 'https://letmetry.cn';
+  var people = [];
+  var jobId = null, timer = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  function banner(msg, ok){
+    var b = $('banner');
+    b.className = 'banner ' + (ok ? 'ok' : 'err');
+    b.textContent = msg;
+  }
+
+  // —— 埋点（复用站点 /api/track 范式）——
+  function track(ev, extra){
+    try{
+      fetch(API + '/api/track', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(Object.assign({page:'family-timeline', event:ev, ts:Date.now()}, extra||{}))});
+    }catch(e){}
+  }
+
+  function err(msg){ var e=$('f-err'); e.style.display='block'; e.textContent=msg; }
+  function clearErr(){ $('f-err').style.display='none'; }
+
+  function addPerson(){
+    clearErr();
+    var name = $('f-name').value.trim();
+    var birth = parseInt($('f-birth').value, 10);
+    var deathV = $('f-death').value.trim();
+    var death = deathV ? parseInt(deathV, 10) : null;
+    if (!name) return err('请填写称呼');
+    if (name.length > 6) return err('称呼请控制在 6 个字以内');
+    if (!birth || birth < 1850 || birth > 2026) return err('出生年需在 1850 ~ 2026 之间');
+    if (death && (death <= birth || death > 2026)) return err('去世年需晚于出生年');
+    if (people.length >= 12) return err('最多 12 位家人');
+    if (people.some(function(p){return p.name === name;})) return err('称呼重复了，换一个吧');
+    people.push({name:name, birth:birth, death:death});
+    $('f-name').value=''; $('f-birth').value=''; $('f-death').value='';
+    $('f-name').focus();
+    render();
+    track('add_person', {count:people.length});
+  }
+
+  function delPerson(i){ people.splice(i,1); render(); }
+
+  function render(){
+    var box = $('plist');
+    box.innerHTML = '';
+    var palette = ['#58c4dd','#9684d6','#5ed1b4','#f0ac5f','#83c167','#ff8e7a','#ffd666','#fc6255','#ffb2c8'];
+    people.slice().sort(function(a,b){return a.birth-b.birth;}).forEach(function(p, i){
+      var d = document.createElement('div');
+      d.className = 'pitem';
+      var idx = people.indexOf(p);
+      d.innerHTML = '<span class="pdot" style="background:' + palette[i%palette.length] + '"></span>'
+        + '<span class="nm"></span><span class="yr"></span>';
+      d.querySelector('.nm').textContent = p.name;
+      d.querySelector('.yr').textContent = p.birth + (p.death ? ' — ' + p.death + ' ✦' : ' —');
+      var del = document.createElement('button');
+      del.className='del'; del.textContent='删除';
+      del.onclick=function(){ delPerson(idx); };
+      d.appendChild(del);
+      box.appendChild(d);
+    });
+    drawPreview();
+    $('go-btn').disabled = people.length < 1;
+  }
+
+  // —— canvas 静态预览 ——
+  function drawPreview(){
+    var cv = $('cv'), ctx = cv.getContext('2d');
+    var W = cv.width, H = cv.height;
+    ctx.fillStyle = '#0b0f1c'; ctx.fillRect(0,0,W,H);
+    if (!people.length){
+      ctx.fillStyle = '#5c6584'; ctx.font = '15px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('添加家人后，这里会出现你们家的生命线', W/2, H/2);
+      return;
+    }
+    var sorted = people.slice().sort(function(a,b){return a.birth-b.birth;});
+    var y0 = Math.min.apply(null, sorted.map(function(p){return p.birth;}));
+    var span = 2026 - y0;
+    var pxy = (H - 90) / Math.max(span, 40);
+    var yTop = 70;
+    var nowY = 2026;
+    function yy(year){ return yTop + (nowY - year) * pxy; }
+    var palette = ['#58c4dd','#9684d6','#5ed1b4','#f0ac5f','#83c167','#ff8e7a','#ffd666','#fc6255','#ffb2c8'];
+    // 年代刻度
+    ctx.textAlign='right'; ctx.font='11px sans-serif';
+    for (var dec = Math.ceil(y0/10)*10; dec <= 2020; dec += 10){
+      var y = yy(dec);
+      if (y > 20 && y < H-10){
+        ctx.fillStyle = '#3a4468'; ctx.fillText(String(dec), 44, y+4);
+        ctx.fillRect(48, y-1, 10, 1.5);
+      }
+    }
+    sorted.forEach(function(p, i){
+      var x = 70 + (W - 110) * i / Math.max(1, sorted.length - 1);
+      var col = palette[i % palette.length];
+      var tipY = yy(p.death || nowY);
+      var botY = yy(p.birth);
+      ctx.strokeStyle = col; ctx.globalAlpha = p.death ? 0.75 : 1; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(x, tipY); ctx.lineTo(x, Math.min(botY, H-8)); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, Math.min(botY, H-8), 4, 0, 7); ctx.fill();
+      ctx.textAlign='center'; ctx.font = 'bold 13px sans-serif';
+      if (p.death){
+        var yd = tipY - 14;
+        ctx.fillStyle = '#ffe9b0';
+        ctx.beginPath(); ctx.arc(x, yd, 5, 0, 7); ctx.fill();
+        ctx.fillText(p.name, x, yd - 12);
+        ctx.font = '10px sans-serif'; ctx.fillStyle = '#8a94b0';
+        ctx.fillText('享年' + (p.death - p.birth), x, yd + 20);
+      } else {
+        ctx.fillStyle = col; ctx.fillText(p.name, x, tipY - 12);
+      }
+    });
+  }
+
+  // —— 提交与轮询 ——
+  function submit(){
+    if (!people.length) return;
+    $('go-btn').disabled = true;
+    track('submit', {count:people.length});
+    fetch(API + '/api/family-timeline/create', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({people: people, mode:'personal'})
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if (!j.ok) throw new Error(j.error || '提交失败');
+      jobId = j.jobId;
+      showSec('sec-job');
+      poll();
+      timer = setInterval(poll, 3000);
+    }).catch(function(e){
+      banner('提交失败：' + e.message, false);
+      $('go-btn').disabled = false;
+    });
+  }
+
+  function showSec(id){
+    ['sec-form','sec-job','sec-done'].forEach(function(s){
+      $(s).classList.toggle('on', s === id);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function poll(){
+    if (!jobId) return;
+    fetch(API + '/api/family-timeline/status/' + jobId)
+      .then(function(r){ return r.json(); }).then(function(j){
+        if (j.status === 'running' || j.status === 'queued'){
+          $('prog-i').style.width = (j.progress || 2) + '%';
+          var st = {tts:'正在录制旁白…', mix:'正在配乐…', render:'正在逐帧绘制生命线…', done:'即将完成…'};
+          $('stage-t').textContent = (st[j.stage] || '处理中…') + ' ' + (j.progress||0) + '%';
+        } else if (j.status === 'done'){
+          clearInterval(timer);
+          $('pv').src = API + '/api/family-timeline/video/' + jobId + '.mp4';
+          $('pv').poster = API + '/api/family-timeline/video/' + jobId + '.png';
+          $('dl-btn').href = API + '/api/family-timeline/video/' + jobId + '.mp4';
+          var pub = $('pub-btn');
+          pub.disabled = false;
+          pub.onclick = function(){
+            track('click_publish');
+            var cap = ($('pub-caption').value || '').trim() || '这就是我们家的生命线 ✦';
+            window.location.href = API + '/oauth/kuaishou/family/authorize?jobId='
+              + encodeURIComponent(jobId) + '&caption=' + encodeURIComponent(cap);
+          };
+          showSec('sec-done');
+          track('render_done');
+        } else if (j.status === 'error'){
+          clearInterval(timer);
+          banner('生成失败：' + (j.error || '未知错误'), false);
+          showSec('sec-form');
+          $('go-btn').disabled = false;
+        }
+      }).catch(function(){});
+  }
+
+  $('add-btn').onclick = addPerson;
+  $('f-death').addEventListener('keydown', function(e){ if (e.key==='Enter') addPerson(); });
+  $('go-btn').onclick = submit;
+  $('again-btn').onclick = function(){
+    jobId = null; clearInterval(timer);
+    showSec('sec-form'); $('go-btn').disabled = people.length < 1;
+  };
+
+  // 回跳状态
+  var q = new URLSearchParams(window.location.search);
+  if (q.get('published') === 'success'){
+    showSec('sec-done'); banner('✦ 已成功发布到你的快手账号！', true);
+    track('published');
+  } else if (q.get('published') === 'error'){
+    showSec('sec-form');
+    banner('发布未完成：' + (q.get('msg') || '未知原因'), false);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
