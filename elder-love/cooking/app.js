@@ -12,6 +12,37 @@ const cookingConfig = {
 };
 
 /**
+ * 快手小程序 web-view 业务域名白名单（2026-12-29 官方整改）
+ * 快手小程序不允许 web-view 加载 kuaishou.com（含 v.kuaishou.com 短链）等非业务域名，
+ * 否则弹「不支持非业务域名」并被判定功能异常。提交与渲染两端同时硬闸。
+ */
+const ALLOWED_LINK_HOSTS = new Set([
+    'letmetryai.cn', 'www.letmetryai.cn',
+    'letmetry.cn', 'www.letmetry.cn',
+    'museumcheck.cn', 'www.museumcheck.cn'
+]);
+
+function isAllowedVideoLink(url) {
+    if (!url || typeof url !== 'string') return false;
+    try {
+        const u = new URL(url.trim());
+        return u.protocol === 'https:' && ALLOWED_LINK_HOSTS.has(u.hostname.toLowerCase());
+    } catch {
+        return false;
+    }
+}
+
+function sanitizeDescription(text) {
+    if (!text || typeof text !== 'string') return '';
+    return text
+        .replace(/https?:\/\/[^\s]+/g, '')
+        .replace(/点击链接[，,]?\s*打开【快手】直接观看！?/g, '')
+        .replace(/长按复制此条消息[，,]?\s*打开【快手】直接观看！?/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+/**
  * Application state
  */
 let dishes = [];
@@ -79,17 +110,22 @@ async function handleFormSubmit(event) {
     // Extract URL from the pasted content
     videoLink = extractUrl(videoLink);
     
-    if (!dishName || !videoLink) {
-        alert('请填写菜名和视频链接！');
+    if (!dishName) {
+        alert('请填写菜名！');
         return;
     }
-    
+
+    if (videoLink && !isAllowedVideoLink(videoLink)) {
+        alert('暂不支持快手站内或其他外部视频链接，请留空或填写自有域名链接。');
+        return;
+    }
+
     // Create dish object with unique ID
     const dish = {
         id: `dish-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         name: dishName,
-        videoLink: videoLink,
-        description: description,
+        videoLink: videoLink && isAllowedVideoLink(videoLink) ? videoLink : '',
+        description: sanitizeDescription(description),
         timestamp: Date.now(),
         votes: 0
     };
@@ -201,17 +237,20 @@ function createDishCard(dish) {
     title.textContent = dish.name;
     card.appendChild(title);
     
-    const videoLink = document.createElement('a');
-    videoLink.href = dish.videoLink;
-    videoLink.target = '_blank';
-    videoLink.className = 'video-link';
-    videoLink.textContent = '观看视频 →';
-    card.appendChild(videoLink);
-    
-    if (dish.description) {
+    if (isAllowedVideoLink(dish.videoLink)) {
+        const videoLink = document.createElement('a');
+        videoLink.href = dish.videoLink;
+        videoLink.target = '_blank';
+        videoLink.className = 'video-link';
+        videoLink.textContent = '观看视频 →';
+        card.appendChild(videoLink);
+    }
+
+    const safeDescription = sanitizeDescription(dish.description);
+    if (safeDescription) {
         const description = document.createElement('p');
         description.className = 'description';
-        description.textContent = dish.description;
+        description.textContent = safeDescription;
         card.appendChild(description);
     }
     
@@ -238,4 +277,5 @@ function getDishesForVoting() {
 if (typeof window !== 'undefined') {
     window.getDishesForVoting = getDishesForVoting;
     window.extractUrl = extractUrl;
+    window.isAllowedVideoLink = isAllowedVideoLink;
 }
