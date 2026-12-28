@@ -118,7 +118,7 @@
         <input id="pub-caption" placeholder="这就是我们家的生命线 ✦" maxlength="300">
       </div>
       <button class="btn btn-ghost" id="pub-btn">授权并发布到我的快手</button>
-      <div class="hint" style="text-align:center">视频发布到你自己的账号 · 快手内会引导你复制链接到浏览器完成授权</div>
+      <div class="hint" style="text-align:center">快手内将保存视频到相册并用原生发布（自动挂卡片）· 浏览器内直接授权发布</div>
     </div>
     <button class="btn btn-ghost" id="again-btn">再做一个</button>
   </section>
@@ -163,9 +163,12 @@
   function clearErr(){ $('f-err').style.display='none'; }
 
   // —— 快手小程序 webview 环境：授权页 open.kuaishou.com 不在业务域名白名单，
-  //    直接跳转会报「不支持非业务域名」。检测到该环境时复制授权链接，引导用户
-  //    在系统浏览器打开（UA 含 miniProgram 是快手官方文档给的环境判据）——
-  var IS_KS_WEBVIEW = /miniProgram/i.test(navigator.userAgent);
+  //    直接跳转会报「不支持非业务域名」。检测到该环境时跳小程序原生页（下载视频
+  //    到相册 + 原生「发快手」发布，自动挂卡片）；跳转失败则降级为复制授权链接
+  //    引导用户在系统浏览器打开。检测方式：注入的 ks 对象（kid-parent-review 范式）
+  //    + UA miniProgram 字样（快手官方文档判据）双保险——
+  var IS_KS_WEBVIEW = (typeof ks !== 'undefined' && ks.navigateTo)
+    || /miniProgram/i.test(navigator.userAgent);
   function legacyCopy(t){
     var ta = document.createElement('textarea');
     ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -346,7 +349,17 @@
             var cap = ($('pub-caption').value || '').trim() || '这就是我们家的生命线 ✦';
             var url = API + '/oauth/kuaishou/family/authorize?jobId='
               + encodeURIComponent(jobId) + '&caption=' + encodeURIComponent(cap);
-            if (IS_KS_WEBVIEW){ showOAuthGuide(url); return; }
+            if (IS_KS_WEBVIEW){
+              // 首选：跳小程序原生页（下载视频到相册 → 原生发快手，自动挂卡片）
+              track('click_publish_native');
+              try{
+                ks.navigateTo({
+                  url: '/pages/family-video/family-video?jobId=' + encodeURIComponent(jobId),
+                  fail: function(){ showOAuthGuide(url); }
+                });
+              }catch(e){ showOAuthGuide(url); }
+              return;
+            }
             window.location.href = url;
           };
           showSec('sec-done');
