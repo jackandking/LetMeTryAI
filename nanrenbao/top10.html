@@ -8,6 +8,7 @@
     <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
     <script src="../config.js"></script>
     <script src="points-system.js"></script>
+    <script src="vip-gate.js"></script>
     <script>
         var _hmt = _hmt || [];
         (function() {
@@ -334,6 +335,7 @@
     
     <div class="container">
         <div id="loading">正在加载榜单...</div>
+        <div id="vip-banner" style="display: none;"></div>
         <div id="no-images">内容安全审核中，榜单暂未开放展示。</div>
         <div id="top10Gallery" class="top10-gallery"></div>
 
@@ -400,13 +402,19 @@
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        sql: 'SELECT id, image_url, view_count, created_at FROM beauty_images WHERE deleted = 0 AND review_status = ? ORDER BY view_count DESC, created_at DESC LIMIT 10',
+                        sql: 'SELECT id, image_url, view_count, created_at, coverage_pct FROM beauty_images WHERE deleted = 0 AND review_status = ? ORDER BY view_count DESC, created_at DESC LIMIT 10',
                         params: ['approved']
                     })
                 });
 
                 let data = await response.json();
                 loading.style.display = 'none';
+
+                // 全站统一 VIP 门禁：非 VIP 仅 coverage>=50
+                if (typeof VipGate !== 'undefined') {
+                    data = VipGate.filterByCoverage(data);
+                    VipGate.mountBanner('vip-banner', '攒够美分自动成为 VIP，解锁更多珍藏美女');
+                }
 
                 // Sort: unseen images first (while keeping top 10)
                 if (data && data.length > 0) {

@@ -23,8 +23,11 @@
         <p>为男人提供各种情绪管理工具</p>
     </header>
     
+    <script src="points-system.js"></script>
+    <script src="vip-gate.js"></script>
     <main>
         <div class="container">
+            <div id="vip-banner" style="display: none;"></div>
             <section class="card">
                 <a href="appreciate.html">
                     <div class="card-content">
@@ -47,7 +50,7 @@
                 <a href="scratch-lottery.html">
                     <div class="card-content">
                         <h2>🎰 刮刮乐</h2>
-                        <p>1 积分抽一位没看过的新美女，刮开马赛克看真容</p>
+                        <p>1 美分抽一位没看过的新美女，刮开马赛克看真容</p>
                     </div>
                 </a>
             </section>
@@ -85,6 +88,13 @@
         <p>&copy; 2025 男人宝. 保留所有权利. <a href="https://beian.miit.gov.cn" style="color: #667eea;" target="_blank" rel="noopener">京ICP备2024092319号-1</a> · <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11010802046500" style="color: #667eea;" target="_blank" rel="noopener">京公网安备11010802046500号</a> · <a href="privacy.html" style="color: #667eea;">隐私政策</a></p>
     </footer>
     
+    <script>
+        try { PointsSystem.initialize(); } catch (e) {}
+        if (typeof VipGate !== 'undefined') {
+            VipGate.mountBanner('vip-banner', '攒够美分自动成为 VIP，解锁更多珍藏美女');
+        }
+    </script>
+
     <!-- VConsole for mobile debugging - loads only when ?debug=true is in URL -->
     <script>
         // Load and initialize VConsole only if debug parameter is present

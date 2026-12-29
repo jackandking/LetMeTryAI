@@ -98,11 +98,11 @@
   <div class="container">
     <a href="index.html" class="nav-back">← 返回</a>
     <div class="title">我的后宫</div>
-    <div class="desc" id="harem-desc">激活后，您在本站看到的美女图片都会自动收录在这里，无需再花积分查看。</div>
+    <div class="desc" id="harem-desc">美分满 50 自动成为 VIP，本站看到的美女图片都会自动收录在这里，无需再花美分查看。</div>
     <div class="activation-stats">
       目前有 <span id="harem-activation-count" class="count">0</span> 个用户开通了此功能
     </div>
-    <button class="activate-btn" id="activate-harem">花 50 积分激活</button>
+    <button class="activate-btn" id="activate-harem">满 50 美分自动开启 VIP</button>
 
     <div id="pointsNotification" class="points-notification"></div>
     <div class="points-display"><span class="points-icon">💎</span> <span id="pointsValue">0</span> 分</div>
@@ -137,7 +137,7 @@
 
     document.addEventListener('keydown', function(e){ if (e.key==='Escape' && fullModal && fullModal.style.display && fullModal.style.display !== 'none') hideFullImage(); });
 
-    document.addEventListener('DOMContentLoaded', function(){ updatePointsDisplay(); const info = PointsSystem.initialize(); if (info.isNewUser) showPointsNotification(`🎉 欢迎新用户！获得 ${PointsSystem.POINTS_CONFIG.NEW_USER} 积分`); else if (info.dailyVisit && info.dailyVisit.awarded) showPointsNotification(`✨ 每日签到奖励！+${info.dailyVisit.points} 积分`); if (typeof renderHaremImages==='function') renderHaremImages(); });
+    document.addEventListener('DOMContentLoaded', function(){ updatePointsDisplay(); const info = PointsSystem.initialize(); if (info.isNewUser) showPointsNotification(`🎉 欢迎新用户！获得 ${PointsSystem.POINTS_CONFIG.NEW_USER} 美分`); else if (info.dailyVisit && info.dailyVisit.awarded) showPointsNotification(`✨ 每日签到奖励！+${info.dailyVisit.points} 美分`); if (typeof renderHaremImages==='function') renderHaremImages(); });
   </script>
 <div style="text-align:center;font-size:12px;color:#999;padding:8px 0 16px;"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#999;text-decoration:none;">京ICP备2024092319号-1</a></div>
 </body>

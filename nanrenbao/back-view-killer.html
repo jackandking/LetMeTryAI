@@ -8,6 +8,7 @@
     <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
     <script src="../config.js"></script>
     <script src="points-system.js"></script>
+    <script src="vip-gate.js"></script>
         <script src="harem.js"></script>
     <script>
         var _hmt = _hmt || [];
@@ -434,7 +435,7 @@
         <a href="index.html" class="nav-back">← 返回</a>
         <h1>背影杀 💃</h1>
         <a class="upload-btn" href="back-view-killer-upload.html">📤 上传背影杀</a>
-        <a class="upload-btn recharge-btn" href="recharge.html">💳 充值积分</a>
+        <a class="upload-btn recharge-btn" href="recharge.html">💳 充值美分</a>
         <div class="points-display">
             <span class="points-icon">💎</span>
             <span id="pointsValue">0</span> 分
@@ -447,15 +448,16 @@
         <div class="info-box">
             <div class="title">💎 玩法说明</div>
             <div class="content">
-                <strong>查看正面：</strong>点击背影消费1积分翻转看正面，3天内免费重看<br>
-                <strong>赚取积分：</strong>上传背影杀+20分 | 每日访问+5分 | 看广告+3~10分
+                <strong>查看正面：</strong>点击背影消费1美分翻转看正面，3天内免费重看<br>
+                <strong>赚取美分：</strong>上传背影杀+20分 | 每日访问+5分 | 看广告+3~10分
             </div>
         </div>
         
         <div class="ad-buttons-container">
-            <button class="watch-ad-btn" id="watchAdBtn" onclick="showAdForPoints()">📺 看广告赚积分</button>
+            <button class="watch-ad-btn" id="watchAdBtn" onclick="showAdForPoints()">📺 看广告赚美分</button>
         </div>
 
+        <div id="vip-banner" style="display: none;"></div>
         <div id="loading">正在加载...</div>
         <div id="no-images">暂无内容，快去上传吧！</div>
         <div id="gallery" class="gallery"></div>
@@ -477,10 +479,10 @@
                 
                 if (finishedAd === 'true') {
                     pointsToAdd = 10;
-                    message = '🎉 感谢观看完整广告！获得 10 积分';
+                    message = '🎉 感谢观看完整广告！获得 10 美分';
                 } else {
                     pointsToAdd = 3;
-                    message = '👍 感谢观看！获得 3 积分';
+                    message = '👍 感谢观看！获得 3 美分';
                 }
                 
                 PointsSystem.addPoints(pointsToAdd);
@@ -499,7 +501,7 @@
                 // In non-miniapp debug mode, directly award full ad points
                 PointsSystem.addPoints(PointsSystem.POINTS_CONFIG.AD_FULL);
                 updatePointsDisplay();
-                showPointsNotification(`🎉 Debug 模式：已获得 ${PointsSystem.POINTS_CONFIG.AD_FULL} 积分`);
+                showPointsNotification(`🎉 Debug 模式：已获得 ${PointsSystem.POINTS_CONFIG.AD_FULL} 美分`);
                 return;
             }
 
@@ -552,7 +554,7 @@
         updatePointsDisplay();
 
         /**
-         * 运行环境检测：看广告得积分仅快手小程序内可用（ks.navigateTo 拉起激励视频），
+         * 运行环境检测：看广告得美分仅快手小程序内可用（ks.navigateTo 拉起激励视频），
          * 浏览器端不工作，故在浏览器隐藏该按钮。
          */
         const IS_KUAISHOU = (typeof ks !== 'undefined' && typeof ks.navigateTo === 'function');
@@ -560,9 +562,9 @@
         if (watchAdBtn) watchAdBtn.style.display = IS_KUAISHOU ? '' : 'none';
 
         if (pointsInfo.isNewUser) {
-            showPointsNotification(`🎉 欢迎新用户！获得 ${PointsSystem.POINTS_CONFIG.NEW_USER} 积分`);
+            showPointsNotification(`🎉 欢迎新用户！获得 ${PointsSystem.POINTS_CONFIG.NEW_USER} 美分`);
         } else if (pointsInfo.dailyVisit.awarded) {
-            showPointsNotification(`✨ 每日签到奖励！+${pointsInfo.dailyVisit.points} 积分`);
+            showPointsNotification(`✨ 每日签到奖励！+${pointsInfo.dailyVisit.points} 美分`);
         }
 
         // Track flipped cards using image pair IDs
@@ -610,9 +612,9 @@
             const viewStatus = PointsSystem.canViewImage(viewKey);
             
             if (!viewStatus.canView) {
-                showPointsNotification(`❌ 积分不足！需要 ${PointsSystem.POINTS_CONFIG.VIEW_IMAGE} 积分查看正面`);
+                showPointsNotification(`❌ 美分不足！需要 ${PointsSystem.POINTS_CONFIG.VIEW_IMAGE} 美分查看正面`);
                 setTimeout(() => {
-                    showPointsNotification(`💡 获取积分：看广告赚3~10分 | 上传背影杀+20分`);
+                    showPointsNotification(`💡 获取美分：看广告赚3~10分 | 上传背影杀+20分`);
                 }, 3500);
                 return;
             }
@@ -629,7 +631,7 @@
             updatePointsDisplay();
             
             if (result.pointsSpent > 0) {
-                showPointsNotification(`💎 消费 ${result.pointsSpent} 积分查看正面`);
+                showPointsNotification(`💎 消费 ${result.pointsSpent} 美分查看正面`);
             }
 
             // Increment click count in database
@@ -694,6 +696,22 @@
                 let data = await response.json();
                 loading.style.display = 'none';
 
+                // 全站统一 VIP 门禁：非 VIP 仅可看 G9 端庄古装背影（id 47/48 / 含 g9-），
+                // VIP（美分 >= 50）解锁全部背影杀珍藏。
+                if (typeof VipGate !== 'undefined') {
+                    const before = data && data.length ? data.length : 0;
+                    if (!VipGate.isVip()) {
+                        data = (data || []).filter(function (item) {
+                            return (String(item.back_image_url || '').indexOf('g9-') !== -1)
+                                || item.id === 47 || item.id === 48;
+                        });
+                    }
+                    const hidden = before - (data ? data.length : 0);
+                    VipGate.mountBanner('vip-banner', hidden > 0
+                        ? `还有 ${hidden} 组背影杀珍藏等你解锁`
+                        : '攒够美分自动成为 VIP，解锁更多珍藏美女');
+                }
+
                 // 深链模式（G9 背影杀飞轮 · 星火任务 ?id=<mysql_id>）：
                 // 小程序 showRewardedVideoAd 返回会拼成 "?id=46?finishedAd=true"（query 被覆盖，畸形），
                 // parseInt 遇非数字即停，天然兼容。带 id 时该卡置顶、其余顺延，不打乱；
@@ -749,10 +767,10 @@
                                     <button class="delete-x" title="删除 (-${PointsSystem.POINTS_CONFIG.DELETE_IMAGE} 分)">✕</button>
                                     <div class="card-overlay">
                                         <div class="click-hint">👆 点击翻转看正面</div>
-                                        ${!isUnlocked ? `<div class="points-cost">消费 1 积分</div>` : `<div class="points-cost" style="color: #4caf50;">已解锁 ${safeDaysLeft} 天</div>`}
+                                        ${!isUnlocked ? `<div class="points-cost">消费 1 美分</div>` : `<div class="points-cost" style="color: #4caf50;">已解锁 ${safeDaysLeft} 天</div>`}
                                         ${safeClickCount > 0 ? `<div class="popularity">🔥 ${safeClickCount} 人已翻</div>` : ''}
                                     </div>
-                                    ${!isUnlocked && PointsSystem.getPoints() < 1 ? '<div class="locked-overlay">🔒 积分不足</div>' : ''}
+                                    ${!isUnlocked && PointsSystem.getPoints() < 1 ? '<div class="locked-overlay">🔒 美分不足</div>' : ''}
                                 </div>
                                 <div class="flip-card-back">
                                     <img src="${rawFrontUrl}" alt="正面" class="card-image">
@@ -761,7 +779,7 @@
                         `;
 
                         cardEl.onclick = async function() {
-                            // 后宫激活后自动收录且无需再花积分
+                            // 后宫激活后自动收录且无需再花美分
                             if (window.isHaremActivated && window.isHaremActivated()) {
                                 if (window.addHaremImage) window.addHaremImage(rawFrontUrl);
                                 if (PointsSystem && typeof PointsSystem.markBackViewViewedById === 'function') {
@@ -778,7 +796,7 @@
                         if (deleteBtn) {
                             deleteBtn.addEventListener('click', async function(e) {
                                 e.stopPropagation();
-                                const ok = confirm('确认消耗 ' + PointsSystem.POINTS_CONFIG.DELETE_IMAGE + ' 积分将该照片标记为删除吗？');
+                                const ok = confirm('确认消耗 ' + PointsSystem.POINTS_CONFIG.DELETE_IMAGE + ' 美分将该照片标记为删除吗？');
                                 if (!ok) return;
                                 try {
                                     const res = await PointsSystem.deleteBackViewImage(item.id);

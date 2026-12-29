@@ -35,7 +35,7 @@
         packagesElement.innerHTML = PACKAGES.map((item, index) => `
             <button class="package${index === 0 ? ' selected' : ''}" type="button"
                 role="radio" aria-checked="${index === 0}" data-package-id="${item.id}">
-                <span class="points">${item.points} 积分</span>
+                <span class="points">${item.points} 美分</span>
                 <span class="price">¥${item.amount}</span>
             </button>
         `).join('');

@@ -5,9 +5,12 @@
 const HAREM_COUNTER_KEY = 'nanrenbao.harem.activations';
 const HAREM_COUNTED_KEY = 'haremCountedForUser'; // Track if user was already counted
 
-// 获取激活状态
+// 获取激活状态：美分 >= 50 自动成为 VIP 并自动开启后宫（不扣分）
 function isHaremActivated() {
-  return localStorage.getItem('haremActivated') === '1';
+  if (localStorage.getItem('haremActivated') === '1') return true;
+  return (typeof PointsSystem !== 'undefined' && typeof PointsSystem.isVip === 'function')
+    ? PointsSystem.isVip()
+    : false;
 }
 
 // Helper: Parse counter data from KV store (handles both number and object formats)
@@ -89,7 +92,7 @@ function addHaremImage(url) {
   return true;
 }
 
-// 从后宫删除一张照片（收录免费，删除不退不扣任何积分）
+// 从后宫删除一张照片（收录免费，删除不退不扣任何美分）
 function removeHaremImage(url) {
   let imgs = getHaremImages();
   const idx = imgs.indexOf(url);
@@ -143,7 +146,7 @@ function renderHaremImages() {
     img.className = 'harem-thumb';
     img.onclick = function() { if (window.showFullImage) window.showFullImage(url); };
 
-    // 删除按钮：确认后从后宫移除（收录免费，删除不涉及积分）
+    // 删除按钮：确认后从后宫移除（收录免费，删除不涉及美分）
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'harem-delete';
@@ -166,9 +169,9 @@ function renderHaremImages() {
   if (capEl) capEl.textContent = `${imgs.length} / ${cap}`;
   if (expandBtn) {
     expandBtn.onclick = function() {
-      if (typeof PointsSystem === 'undefined') { alert('积分系统未加载'); return; }
+      if (typeof PointsSystem === 'undefined') { alert('美分系统未加载'); return; }
       const pts = PointsSystem.getPoints();
-      if (pts < 1) { if (typeof showPointsNotification === 'function') showPointsNotification('积分不足，扩容需要 1 分'); else alert('积分不足，扩容需要 1 分'); return; }
+      if (pts < 1) { if (typeof showPointsNotification === 'function') showPointsNotification('美分不足，扩容需要 1 分'); else alert('美分不足，扩容需要 1 分'); return; }
       // immediate apply (no confirmation)
       PointsSystem.addPoints(-1);
       increaseHaremCapacity(1);
@@ -188,7 +191,10 @@ function setupActivateBtn() {
   if (!btn) return;
 
   if (isHaremActivated()) {
-    // hide activation UI when already activated
+    // 已自动 VIP：直接激活后宫（不扣分），隐藏激活 UI
+    activateHarem();
+    const cap = getHaremCapacity();
+    if (!cap || cap <= 0) setHaremCapacity(10);
     if (btn) btn.style.display = 'none';
     const desc = document.getElementById('harem-desc');
     if (desc) desc.style.display = 'none';
@@ -196,27 +202,23 @@ function setupActivateBtn() {
     btn.disabled = false;
     btn.onclick = function() {
       if (typeof PointsSystem === 'undefined') {
-        alert('积分系统未加载，无法激活');
+        alert('美分系统未加载，无法激活');
         return;
       }
       var points = PointsSystem.getPoints();
-      if (points < 50) {
-        alert('积分不足，激活“我的后宫”需要50积分。当前积分：' + points);
+      var threshold = (PointsSystem.POINTS_CONFIG && PointsSystem.POINTS_CONFIG.VIP_THRESHOLD) || 50;
+      if (points < threshold) {
+        alert('还差 ' + (threshold - points) + ' 美分自动成为 VIP，即可开启「我的后宫」并解锁更多珍藏美女。当前美分：' + points);
         return;
       }
-      if (confirm('确定花50积分激活“我的后宫”功能？')) {
-        PointsSystem.addPoints(-50);
-        activateHarem();
-        // set default capacity immediately
-        const cap = getHaremCapacity();
-        if (!cap || cap <= 0) setHaremCapacity(10);
-        // hide activation UI
-        if (btn) btn.style.display = 'none';
-        const desc = document.getElementById('harem-desc');
-        if (desc) desc.style.display = 'none';
-        renderHaremImages();
-        if (typeof showPointsNotification === 'function') showPointsNotification('激活成功！已扣除50积分。'); else alert('激活成功！已扣除50积分。');
-      }
+      activateHarem();
+      const cap = getHaremCapacity();
+      if (!cap || cap <= 0) setHaremCapacity(10);
+      if (btn) btn.style.display = 'none';
+      const desc = document.getElementById('harem-desc');
+      if (desc) desc.style.display = 'none';
+      renderHaremImages();
+      if (typeof showPointsNotification === 'function') showPointsNotification('VIP 已生效，「我的后宫」自动开启！'); else alert('VIP 已生效，「我的后宫」自动开启！');
     };
   }
 }
@@ -242,8 +244,9 @@ function loadHaremActivationCount() {
 
 document.addEventListener('DOMContentLoaded', function() {
   setupActivateBtn();
-  // Ensure capacity default when activated
+  // VIP 自动激活后宫（不扣分）
   if (isHaremActivated()) {
+    activateHarem();
     const cap = getHaremCapacity();
     if (!cap || cap <= 0) setHaremCapacity(10);
   }

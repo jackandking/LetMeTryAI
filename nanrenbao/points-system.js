@@ -23,8 +23,35 @@ const PointsSystem = (function() {
         AD_FULL: 10,            // Points for watching full ad
         AD_PARTIAL: 3,          // Points for partially watching ad
         SHARE: 10,              // Points per share (honor-system on H5, no reliable verification)
-        SHARE_DAILY_LIMIT: 10   // Max share rewards per day
+        SHARE_DAILY_LIMIT: 10,  // Max share rewards per day
+        VIP_THRESHOLD: 50,      // 美分达到此值自动成为 VIP（不扣分），解锁 coverage<50 的珍藏图
+        CURRENCY_NAME: '美分'   // 面向用户的积分称谓
     };
+
+    /**
+     * 是否 VIP：美分 >= 50，自动达成，不扣分。
+     * VIP 才可查看 coverage_pct < 50 的珍藏图（全站统一门禁）。
+     */
+    function isVip() {
+        return getPoints() >= POINTS_CONFIG.VIP_THRESHOLD;
+    }
+
+    /** 距离 VIP 还差多少美分（已 VIP 返回 0） */
+    function pointsToVip() {
+        return Math.max(0, POINTS_CONFIG.VIP_THRESHOLD - getPoints());
+    }
+
+    /** VIP 状态汇总，供各页引导条使用 */
+    function getVipStatus() {
+        const points = getPoints();
+        return {
+            isVip: points >= POINTS_CONFIG.VIP_THRESHOLD,
+            points: points,
+            threshold: POINTS_CONFIG.VIP_THRESHOLD,
+            needed: Math.max(0, POINTS_CONFIG.VIP_THRESHOLD - points),
+            percent: Math.min(100, Math.round(points / POINTS_CONFIG.VIP_THRESHOLD * 100))
+        };
+    }
 
     /**
      * Generate a UUID v4
@@ -241,8 +268,8 @@ const PointsSystem = (function() {
             newTotal: newTotal,
             remaining: left,
             message: left > 0
-                ? `🎉 转发成功！获得 ${POINTS_CONFIG.SHARE} 积分（今日还可转发 ${left} 次）`
-                : `🎉 转发成功！获得 ${POINTS_CONFIG.SHARE} 积分（今日已拿满）`
+                ? `🎉 转发成功！获得 ${POINTS_CONFIG.SHARE} 美分（今日还可转发 ${left} 次）`
+                : `🎉 转发成功！获得 ${POINTS_CONFIG.SHARE} 美分（今日已拿满）`
         };
     }
 
@@ -377,7 +404,7 @@ const PointsSystem = (function() {
                 success: false,
                 pointsSpent: 0,
                 newTotal: getPoints(),
-                message: '积分不足，无法查看'
+                message: '美分不足，无法查看'
             };
         }
 
@@ -402,7 +429,7 @@ const PointsSystem = (function() {
             success: true,
             pointsSpent: POINTS_CONFIG.VIEW_IMAGE,
             newTotal: newTotal,
-            message: `消费 ${POINTS_CONFIG.VIEW_IMAGE} 积分查看`
+            message: `消费 ${POINTS_CONFIG.VIEW_IMAGE} 美分查看`
         };
     }
 
@@ -595,7 +622,7 @@ const PointsSystem = (function() {
         const cost = POINTS_CONFIG.DELETE_IMAGE;
         const currentPoints = getPoints();
         if (currentPoints < cost) {
-            return { success: false, pointsSpent: 0, newTotal: currentPoints, message: '积分不足，无法删除图片' };
+            return { success: false, pointsSpent: 0, newTotal: currentPoints, message: '美分不足，无法删除图片' };
         }
 
         const newTotal = addPoints(-cost);
@@ -604,7 +631,7 @@ const PointsSystem = (function() {
             // consider success when affectedRows or changedRows > 0
             const affected = res && (res.affectedRows || res.changedRows || 0);
             if (affected > 0) {
-                return { success: true, pointsSpent: cost, newTotal: newTotal, message: `已消耗 ${cost} 积分，图片已标记为删除` };
+                return { success: true, pointsSpent: cost, newTotal: newTotal, message: `已消耗 ${cost} 美分，图片已标记为删除` };
             } else {
                 // refund
                 addPoints(cost);
@@ -632,7 +659,7 @@ const PointsSystem = (function() {
                 success: false,
                 pointsSpent: 0,
                 newTotal: currentPoints,
-                message: '积分不足，无法删除图片'
+                message: '美分不足，无法删除图片'
             };
         }
 
@@ -645,7 +672,7 @@ const PointsSystem = (function() {
                 success: true,
                 pointsSpent: cost,
                 newTotal: newTotal,
-                message: `已消耗 ${cost} 积分，图片已标记为删除`
+                message: `已消耗 ${cost} 美分，图片已标记为删除`
             };
         } catch (error) {
             console.error('Failed to mark image deleted in DB:', error);
@@ -758,6 +785,10 @@ const PointsSystem = (function() {
         markBackViewViewedById: markBackViewViewedById,
         hasViewedImage: hasViewedImage,
         POINTS_CONFIG: POINTS_CONFIG,
+        // 全站统一 VIP 门禁（美分 >= 50 自动 VIP，解锁 coverage<50）
+        isVip: isVip,
+        pointsToVip: pointsToVip,
+        getVipStatus: getVipStatus,
         // Viewed IDs API for prioritizing unseen images
         markImageIdAsViewed: markImageIdAsViewed,
         hasViewedImageId: hasViewedImageId,

@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>美图欣赏</title>
+<script src="points-system.js"></script>
+<script src="vip-gate.js"></script>
 <script>
     var _hmt = _hmt || [];
     (function() {
@@ -84,6 +86,7 @@
 
 <div class="progress"><i id="bar"></i></div>
 <div class="hint" id="hint">↓ 手指擦开马赛克，看美女真容</div>
+<div id="vip-banner" style="position:fixed;left:12px;right:12px;bottom:66px;z-index:25;display:none;"></div>
 <div class="exp-tag" id="expTag" style="display:none;"></div>
 
 <div class="panel" id="panel">
@@ -127,6 +130,11 @@
     { id: 540, url: "https://letmetry.cn/images/4f957fbc-cdc6-4974-af56-8c87a878d902.jpg" },
     { id: 539, url: "https://letmetry.cn/images/8c347da2-d365-4bba-9f12-b63fd7407a80.jpg" }
   ];
+  // 全站统一 VIP 门禁：非 VIP 仅可抽 coverage>=50 的合规图；VIP 解锁全部
+  if (typeof VipGate !== 'undefined') {
+    IMAGES = VipGate.filterScratchPool(IMAGES);
+    VipGate.mountBanner('vip-banner', '攒够美分自动成为 VIP，解锁全部珍藏美女');
+  }
   var THUMB = 140;         // 马赛克单元参考
   var UNLOCK = 0.30;       // 擦除30%解锁（control 刮擦臂）
   var MASK_W = 96;         // 面积统计mask宽度(css px基准)
@@ -237,7 +245,7 @@
     return fetch('https://letmetry.cn/mysql/query', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sql: "SELECT image_url FROM beauty_images WHERE id=" + safeId + " AND deleted=0 AND review_status='approved'" })
+      body: JSON.stringify({ sql: "SELECT image_url FROM beauty_images WHERE id=" + safeId + " AND deleted=0 AND review_status='approved'" + (typeof VipGate !== 'undefined' && !VipGate.isVip() ? " AND (coverage_pct IS NULL OR coverage_pct >= 50)" : "") })
     }).then(function(r){ return r.json(); }).then(function(arr){
       if (Array.isArray(arr) && arr.length) return arr[0].image_url || null;
       if (arr && arr.data && arr.data.length) return arr.data[0].image_url || null;
@@ -577,7 +585,8 @@
     var ids = (excludeIds || []).map(function(x){ return parseInt(x, 10); })
               .filter(function(x){ return !isNaN(x) && x > 0; });
     var excl = ids.length ? (' AND id NOT IN (' + ids.join(',') + ')') : '';
-    var sql = "SELECT id, image_url FROM beauty_images WHERE deleted=0 AND review_status='approved'" + excl + " ORDER BY RAND() LIMIT " + BONUS_N;
+    var vipGateSql = (typeof VipGate !== 'undefined' && !VipGate.isVip()) ? " AND (coverage_pct IS NULL OR coverage_pct >= 50)" : "";
+    var sql = "SELECT id, image_url FROM beauty_images WHERE deleted=0 AND review_status='approved'" + vipGateSql + excl + " ORDER BY RAND() LIMIT " + BONUS_N;
     return fetch('https://letmetry.cn/mysql/query', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -673,7 +682,7 @@
   });
   // 单图→我的后宫 引流漏斗：点击进入后宫时记录来源照片 id，并带归因参数落到 harem 页；
   // 同时在服务端 /api/track 落一条 harem_redirect 事件（失败静默，不影响体验）。
-  // 后宫自带积分体系（新用户/每日签到获分、50 积分激活消费），落地即触发积分获得/消费动作。
+  // 后宫自带美分体系（新用户/每日签到获分、50 美分激活消费），落地即触发美分获得/消费动作。
   $('homeBtn').addEventListener('click',function(){
     var fromId = (singleMode && singleItem) ? singleItem.id
                : (singleMode && _rawId ? parseInt(_rawId,10) : '');

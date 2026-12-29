@@ -6,6 +6,7 @@
 <title>刮刮乐 - 男人宝</title>
 <script src="../config.js"></script>
 <script src="points-system.js"></script>
+<script src="vip-gate.js"></script>
 <script src="harem.js"></script>
 <script>
     var _hmt = _hmt || [];
@@ -98,7 +99,7 @@
 <div class="topbar">
   <a class="back" href="index.html">← 返回</a>
   <div class="title">🎰 刮刮乐</div>
-  <div class="points" id="points">积分 0</div>
+  <div class="points" id="points">美分 0</div>
 </div>
 
 <div class="stage">
@@ -108,6 +109,7 @@
 
 <div class="progress"><i id="bar"></i></div>
 <div class="hint" id="hint" style="opacity:0;">↓ 手指擦开马赛克，看美女真容</div>
+<div id="vip-banner" style="position:fixed;left:12px;right:12px;bottom:66px;z-index:25;display:none;"></div>
 <div class="teaser" id="teaser"></div>
 <div class="exp-tag" id="expTag" style="display:none;"></div>
 <div class="toast" id="toast"></div>
@@ -117,9 +119,9 @@
   <div class="done-sub" id="panelIdentity" style="display:none;"></div>
   <div class="done-sub" id="panelSub"></div>
   <div class="harem-note" id="panelHarem" style="display:none;"></div>
-  <button class="btn" id="drawBtn">🎰 花 1 积分抽一位新美女</button>
-  <button class="btn" id="nextBtn" style="display:none;">▶ 下一张（1 积分）</button>
-  <button class="btn ghost" id="rechargeBtn" style="display:none;">💰 积分不足，去赚积分</button>
+  <button class="btn" id="drawBtn">🎰 花 1 美分抽一位新美女</button>
+  <button class="btn" id="nextBtn" style="display:none;">▶ 下一张（1 美分）</button>
+  <button class="btn ghost" id="rechargeBtn" style="display:none;">💰 美分不足，去赚美分</button>
   <button class="btn ghost" id="resetBtn" style="display:none;">🔄 重开一轮（清空刮刮乐记录）</button>
   <button class="btn ghost" id="homeBtn">👑 进入我的后宫</button>
   <div class="footer-note">艺术写真 / 时尚美图，仅供欣赏 · 已看过的美女不会再抽到</div>
@@ -147,7 +149,7 @@
   // localStorage 键：刮刮乐自己的看过记录 + 图库池缓存（v2：10-18 升级，旧 v1 缓存作废重拉）
   var KEYS = { SCRATCH_SEEN: 'nrb_scratch_seen', POOL_CACHE: 'nrb_scratch_pool_v2' };
   var POOL_TTL_MS = 6 * 60 * 60 * 1000;   // 图库缓存 6 小时
-  var COST_PER_DRAW = 1;                  // 每抽一张 1 积分
+  var COST_PER_DRAW = 1;                  // 每抽一张 1 美分
 
   function readJson(key, fallback){
     try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -293,7 +295,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        sql: 'SELECT id, image_url, prompt_dna FROM beauty_images WHERE deleted = 0 AND review_status = ? ORDER BY id DESC LIMIT 500',
+        sql: 'SELECT id, image_url, prompt_dna, coverage_pct FROM beauty_images WHERE deleted = 0 AND review_status = ? ORDER BY id DESC LIMIT 500',
         params: ['approved']
       })
     }).then(function(r){ return r.json(); }).then(function(rows){
@@ -301,7 +303,7 @@
       var items = [];
       for (var i=0;i<list.length;i++){
         var row = list[i];
-        if (row && row.image_url) items.push({ id: parseInt(row.id,10), url: row.image_url, dna: extractDna(row.prompt_dna) });
+        if (row && row.image_url) items.push({ id: parseInt(row.id,10), url: row.image_url, dna: extractDna(row.prompt_dna), coverage_pct: row.coverage_pct });
       }
       return items.filter(function(x){ return !isNaN(x.id); });
     });
@@ -403,7 +405,7 @@
   function refreshPoints(){
     var p = 0;
     try { p = PointsSystem.getPoints(); } catch(e){}
-    pointsEl.textContent = '积分 ' + p;
+    pointsEl.textContent = '美分 ' + p;
     return p;
   }
   function showToast(msg){
@@ -596,7 +598,7 @@
         bumpViewCount(item.id, item.url);
       }
     } catch(e){ bumpViewCount(item.id, item.url); }
-    // 4) 后宫收录（与欣赏/背影杀同规则：激活后刮开即自动收入，无需再花积分）
+    // 4) 后宫收录（与欣赏/背影杀同规则：激活后刮开即自动收入，无需再花美分）
     haremStatus = '';
     try {
       if (window.isHaremActivated && window.isHaremActivated()) {
@@ -622,7 +624,7 @@
     if (haremStatus === 'added') {
       msg = '💗 已收入你的后宫';
     } else if (haremStatus === 'full') {
-      msg = '💗 后宫已满，可花 1 积分扩容';
+      msg = '💗 后宫已满，可花 1 美分扩容';
     } else if (haremStatus === 'inactive') {
       msg = '💗 激活「我的后宫」，刮到自动收录';
     }
@@ -654,7 +656,7 @@
     panel.classList.add('show');
   }
 
-  // ---- 抽图（核心动作）：扣 1 积分 → 随机抽未看过 → 写 seen → 渲染 ----
+  // ---- 抽图（核心动作）：扣 1 美分 → 随机抽未看过 → 写 seen → 渲染 ----
   function draw(){
     if (state === 'drawing') return;
     hideTeaser();
@@ -664,8 +666,8 @@
     var points = refreshPoints();
     if (points < COST_PER_DRAW){
       state='insufficient';
-      panelTitle.textContent='积分不足 😢';
-      panelSub.textContent='抽一位新美女需要 ' + COST_PER_DRAW + ' 积分，每日访问男人宝可领 5 积分';
+      panelTitle.textContent='美分不足 😢';
+      panelSub.textContent='抽一位新美女需要 ' + COST_PER_DRAW + ' 美分，每日访问男人宝可领 5 美分';
       drawBtn.style.display='none';
       nextBtn.style.display='none';
       rechargeBtn.style.display='';
@@ -719,7 +721,7 @@
       else { buildCover(); }
     };
     img.onerror=function(){
-      // 单张加载失败：退还积分 + 从 seen 里摘掉（不算看过），换一张重抽
+      // 单张加载失败：退还美分 + 从 seen 里摘掉（不算看过），换一张重抽
       removeScratchSeen(it.id);
       try { PointsSystem.addPoints(COST_PER_DRAW); } catch(e){}
       refreshPoints();
@@ -753,7 +755,7 @@
     var left = countUnseen(pool);
     panelTitle.textContent='🎰 刮刮乐';
     panelSub.textContent = left > 0
-      ? ('花 ' + COST_PER_DRAW + ' 积分随机抽一位没看过的新美女，刮开真容 · 图库还剩 ' + left + ' 位')
+      ? ('花 ' + COST_PER_DRAW + ' 美分随机抽一位没看过的新美女，刮开真容 · 图库还剩 ' + left + ' 位')
       : '图库里没看过的新美女都刮完了';
     drawBtn.style.display = left > 0 ? '' : 'none';
     nextBtn.style.display='none';
@@ -790,10 +792,21 @@
   resetBtn.addEventListener('click', resetRound);
   $('homeBtn').addEventListener('click',function(){ location.href='harem.html?from=nanrenbao_lottery'; });
 
-  // ---- 启动：初始化积分（新用户 3 + 每日 5）→ 拉图库 → 待机面板 ----
+  // ---- 启动：初始化美分（新用户 3 + 每日 5）→ 拉图库 → 待机面板 ----
   try { PointsSystem.initialize(); } catch(e){}
   refreshPoints();
   loadPool().then(function(items){
+    // 全站统一 VIP 门禁：非 VIP 仅 coverage>=50；旧缓存无 coverage_pct 时用 VipGate 映射补漏
+    var before = items && items.length ? items.length : 0;
+    if (typeof VipGate !== 'undefined' && !VipGate.isVip()) {
+      items = (items || []).filter(function(x){
+        var cov = (x.coverage_pct != null) ? Number(x.coverage_pct) : VipGate.SCRATCH_COVERAGE[x.id];
+        return cov == null || cov >= 50;
+      });
+    }
+    if (typeof VipGate !== 'undefined') {
+      VipGate.mountBanner('vip-banner', '攒够美分自动成为 VIP，解锁全部珍藏美女');
+    }
     pool = items;
     loading.style.display='none';
     showPaywall();

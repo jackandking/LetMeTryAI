@@ -8,6 +8,7 @@
     <link rel="icon" href="/icons/favicon.ico" type="image/x-icon" />
     <script src="../config.js"></script>
     <script src="points-system.js"></script>
+    <script src="vip-gate.js"></script>
         <script src="harem.js"></script>
     <script src="exp-naming.js"></script>
     <script>
@@ -467,7 +468,7 @@
             }
         }
 
-        /* 积分耗尽引导面板（替代原先的 toast 提示，提供充值/转发/看广告入口） */
+        /* 美分耗尽引导面板（替代原先的 toast 提示，提供充值/转发/看广告入口） */
         .points-blocked-overlay {
             position: fixed;
             inset: 0;
@@ -563,7 +564,7 @@
         <a href="index.html" class="nav-back">← 返回</a>
         <h1>欣赏美女</h1>
         <a href="upload.html" class="upload-link">📤 上传图片</a>
-        <a href="recharge.html" class="upload-link recharge-link">💳 充值积分</a>
+        <a href="recharge.html" class="upload-link recharge-link">💳 充值美分</a>
         <div class="points-display">
             <span class="points-icon">💎</span>
             <span id="pointsValue">0</span> 分
@@ -575,21 +576,24 @@
     
     <div class="container">
         <div style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-            <div style="font-size: 1.1em; font-weight: bold; color: #2e7d32; margin-bottom: 8px;">💎 积分说明</div>
+            <div style="font-size: 1.1em; font-weight: bold; color: #2e7d32; margin-bottom: 8px;">💎 美分说明</div>
             <div style="font-size: 0.9em; color: #1b5e20; line-height: 1.6;">
-                <strong>获取积分：</strong>每日访问+5分 | 看广告+3~10分 | 转发+10分/次（每日限10次）<br>
-                <strong>消费积分：</strong>查看图片-1分/张（3天内免费重看）
+                <strong>获取美分：</strong>每日访问+5分 | 看广告+3~10分 | 转发+10分/次（每日限10次）<br>
+                <strong>消费美分：</strong>查看图片-1分/张（3天内免费重看）
             </div>
         </div>
         
         <!-- Watch Ad Button -->
         <div class="ad-buttons-container">
-            <button class="watch-ad-btn" id="watchAdBtn" onclick="showAdForPoints()">📺 看广告赚积分</button>
-            <button class="share-btn" id="shareForPointsBtn" onclick="shareForPoints()">🔗 转发得积分</button>
+            <button class="watch-ad-btn" id="watchAdBtn" onclick="showAdForPoints()">📺 看广告赚美分</button>
+            <button class="share-btn" id="shareForPointsBtn" onclick="shareForPoints()">🔗 转发得美分</button>
         </div>
 
-        <!-- 后宫门禁提示：有被隐藏的低遮蔽度图片时向未激活用户展示（文案含蓄化：不点破「隐藏/高能」机制，用数量钩子引流） -->
-        <div id="harem-gate-notice" style="display: none; background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%); padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <!-- VIP 升级引导条：非 VIP 展示，引导攒美分自动升级解锁更多珍藏美女 -->
+        <div id="vip-banner" style="display: none;"></div>
+
+        <!-- 兼容旧后宫门禁提示节点（VIP 门禁下不再单独展示） -->
+        <div id="harem-gate-notice" style="display: none;">
             <div style="font-size: 1.1em; font-weight: bold; color: #ad1457; margin-bottom: 8px;">✨ 更多珍藏</div>
             <div style="font-size: 0.9em; color: #880e4f; line-height: 1.6;">
                 <span id="harem-gate-text">更有珍藏佳作，静候知音。</span>
@@ -613,14 +617,14 @@
         <img id="fullImageModalImg" alt="全屏图片">
     </div>
     
-    <!-- 积分耗尽引导面板：积分不足时弹出，提供充值/转发/看广告入口（替代原 toast） -->
+    <!-- 美分耗尽引导面板：美分不足时弹出，提供充值/转发/看广告入口（替代原 toast） -->
     <div id="pointsBlockedModal" class="points-blocked-overlay">
         <div class="points-blocked-card">
-            <h3>💎 积分不足</h3>
-            <p id="pbcMessage">查看这张美图需要 1 积分，当前积分不够啦。<br>充值或转发都能快速获得积分~</p>
-            <button class="pbc-cta pbc-recharge" id="pbcRechargeBtn">💳 充值积分（¥1 起）</button>
-            <button class="pbc-cta pbc-share" id="pbcShareBtn">🔗 转发得 10 积分</button>
-            <button class="pbc-cta pbc-ad" id="pbcAdBtn" style="display:none;">📺 看广告赚积分</button>
+            <h3>💎 美分不足</h3>
+            <p id="pbcMessage">查看这张美图需要 1 美分，当前美分不够啦。<br>充值或转发都能快速获得美分~</p>
+            <button class="pbc-cta pbc-recharge" id="pbcRechargeBtn">💳 充值美分（¥1 起）</button>
+            <button class="pbc-cta pbc-share" id="pbcShareBtn">🔗 转发得 10 美分</button>
+            <button class="pbc-cta pbc-ad" id="pbcAdBtn" style="display:none;">📺 看广告赚美分</button>
             <button class="pbc-cta pbc-dismiss" id="pbcDismissBtn">稍后再看</button>
         </div>
     </div>
@@ -642,11 +646,11 @@
                 if (finishedAd === 'true') {
                     // User watched full ad
                     pointsToAdd = 10;
-                    message = '🎉 感谢观看完整广告！获得 10 积分';
+                    message = '🎉 感谢观看完整广告！获得 10 美分';
                 } else {
                     // User didn't finish ad
                     pointsToAdd = 3;
-                    message = '👍 感谢观看！获得 3 积分';
+                    message = '👍 感谢观看！获得 3 美分';
                 }
                 
                 // Award points
@@ -674,7 +678,7 @@
                     // In non-miniapp debug mode, directly award full ad points
                     PointsSystem.addPoints(PointsSystem.POINTS_CONFIG.AD_FULL);
                     updatePointsDisplay();
-                    showPointsNotification(`🎉 Debug 模式：已获得 ${PointsSystem.POINTS_CONFIG.AD_FULL} 积分`);
+                    showPointsNotification(`🎉 Debug 模式：已获得 ${PointsSystem.POINTS_CONFIG.AD_FULL} 美分`);
                     return;
                 }
 
@@ -690,7 +694,7 @@
         }
 
         /**
-         * 转发得积分（H5 荣誉体系，浏览器无法验证是否真转发，每日限 10 次）。
+         * 转发得美分（H5 荣誉体系，浏览器无法验证是否真转发，每日限 10 次）。
          * 优先调起系统分享面板；不支持时用「复制链接」兜底，再发分。
          * 注：快手小程序内此按钮会被隐藏（见 IS_KUAISHOU 处理），避免「点一下就误发分」。
          */
@@ -698,7 +702,7 @@
             const shareUrl = (window.location.origin + '/nanrenbao/appreciate.html');
             const shareData = {
                 title: '男人宝 · 欣赏美女',
-                text: '来看看男人宝的美女画廊，转发还能赚积分~',
+                text: '来看看男人宝的美女画廊，转发还能赚美分~',
                 url: shareUrl
             };
 
@@ -708,7 +712,7 @@
                 } catch (err) {
                     // 用户主动取消分享：不发分
                     if (err && err.name === 'AbortError') {
-                        showPointsNotification('已取消转发，未获得积分');
+                        showPointsNotification('已取消转发，未获得美分');
                         return;
                     }
                     // 其他异常（如环境不允许）继续走兜底发分
@@ -717,7 +721,7 @@
                 // 桌面端 / 不支持 Web Share：复制链接兜底
                 try {
                     await navigator.clipboard.writeText(shareUrl);
-                    showPointsNotification('🔗 链接已复制，转发到微信/快手即可得积分');
+                    showPointsNotification('🔗 链接已复制，转发到微信/快手即可得美分');
                 } catch (e) {
                     showPointsNotification('请手动复制地址栏链接转发');
                 }
@@ -737,7 +741,7 @@
             const btn = document.getElementById('shareForPointsBtn');
             if (!btn) return;
             if (IS_KUAISHOU) {
-                // 快手内隐藏转发得积分（点一下就误发分，且无平台回执校验）
+                // 快手内隐藏转发得美分（点一下就误发分，且无平台回执校验）
                 btn.style.display = 'none';
                 return;
             }
@@ -747,14 +751,14 @@
                 btn.textContent = '✅ 今日已拿满';
             } else {
                 btn.disabled = false;
-                btn.textContent = `🔗 转发得积分（剩 ${remaining} 次）`;
+                btn.textContent = `🔗 转发得美分（剩 ${remaining} 次）`;
             }
         }
 
         /**
          * 运行环境检测：页面同时跑在浏览器和快手小程序 webview 里，两端各只显示能正常工作的入口。
-         * - 看广告得积分：仅快手内可用（ks.navigateTo 拉起激励视频），浏览器隐藏
-         * - 转发得积分：仅浏览器可用（honor-system），快手内误发分，隐藏
+         * - 看广告得美分：仅快手内可用（ks.navigateTo 拉起激励视频），浏览器隐藏
+         * - 转发得美分：仅浏览器可用（honor-system），快手内误发分，隐藏
          */
         const IS_KUAISHOU = (typeof ks !== 'undefined' && typeof ks.navigateTo === 'function');
         function applyEnvAwareButtons() {
@@ -789,7 +793,7 @@
         }
 
         // 通用埋点：复用后端 /api/track（与充值页 payment_intent 同源），
-        // 用于统计「积分墙」使用意愿（points_blocked / points_blocked_cta）。
+        // 用于统计「美分墙」使用意愿（points_blocked / points_blocked_cta）。
         const TRACK_ENDPOINT = 'https://letmetry.cn/api/track';
         function trackEvent(event, extra) {
             try {
@@ -809,15 +813,15 @@
             } catch (e) { /* 埋点失败静默 */ }
         }
 
-        // 本会话已上报过「积分墙」事件的图片（去重，避免同一张图重复计数）
+        // 本会话已上报过「美分墙」事件的图片（去重，避免同一张图重复计数）
         const blockedReported = new Set();
 
         function showPointsBlockedModal(imageId, sourceImageUrl) {
             const need = PointsSystem.POINTS_CONFIG.VIEW_IMAGE;
             const msg = document.getElementById('pbcMessage');
-            if (msg) msg.innerHTML = `查看这张美图需要 ${need} 积分，当前积分不够啦。<br>充值或转发都能快速获得积分~`;
+            if (msg) msg.innerHTML = `查看这张美图需要 ${need} 美分，当前美分不够啦。<br>充值或转发都能快速获得美分~`;
 
-            // 上报积分墙事件（每图每会话仅一次）
+            // 上报美分墙事件（每图每会话仅一次）
             if (imageId != null && !blockedReported.has(imageId)) {
                 blockedReported.add(imageId);
                 trackEvent('points_blocked', { imageId: imageId, pointsLeft: PointsSystem.getPoints() });
@@ -867,9 +871,9 @@
 
         // Show notifications for new user or daily visit
         if (pointsInfo.isNewUser) {
-            showPointsNotification(`🎉 欢迎新用户！获得 ${PointsSystem.POINTS_CONFIG.NEW_USER} 积分`);
+            showPointsNotification(`🎉 欢迎新用户！获得 ${PointsSystem.POINTS_CONFIG.NEW_USER} 美分`);
         } else if (pointsInfo.dailyVisit.awarded) {
-            showPointsNotification(`✨ 每日签到奖励！+${pointsInfo.dailyVisit.points} 积分`);
+            showPointsNotification(`✨ 每日签到奖励！+${pointsInfo.dailyVisit.points} 美分`);
         }
 
         // Modal functionality
@@ -939,7 +943,7 @@
         }
 
         async function showModal(imageUrl, sourceImageUrl = imageUrl) {
-            // 后宫激活后，自动收录图片且无需再花积分
+            // 后宫激活后，自动收录图片且无需再花美分
             if (window.isHaremActivated && window.isHaremActivated()) {
                 if (window.addHaremImage) window.addHaremImage(imageUrl);
                 if (PointsSystem && typeof PointsSystem.markImageViewed === 'function') {
@@ -955,7 +959,7 @@
             // Check if user can view the image
             const viewStatus = PointsSystem.canViewImage(sourceImageUrl);
             if (!viewStatus.canView) {
-                // 积分不足：弹出引导面板（含充值/转发/看广告入口），并上报后台事件用于统计使用意愿
+                // 美分不足：弹出引导面板（含充值/转发/看广告入口），并上报后台事件用于统计使用意愿
                 showPointsBlockedModal(getImageIdFromUrl(sourceImageUrl), sourceImageUrl);
                 return;
             }
@@ -1032,19 +1036,15 @@
                 let data = await response.json();
                 loading.style.display = 'none';
 
-                // 后宫门禁：遮蔽度 coverage_pct < 50 的图仅对已激活「后宫」的用户展示。
-                // 说明：此规则只作用于欣赏美女页；快手任务落地页(beauty-scratch)与
-                // 刮刮乐(scratch-lottery)不做过滤。NULL=未知遮蔽度（如 legacy 存量）不拦截。
-                if (!(window.isHaremActivated && window.isHaremActivated())) {
+                // 全站统一 VIP 门禁：美分 >= 50 自动成为 VIP，仅 VIP 可看 coverage_pct < 50。
+                // NULL=未知遮蔽度（如 legacy 存量）不拦截。
+                if (typeof VipGate !== 'undefined') {
                     const before = data && data.length ? data.length : 0;
-                    data = (data || []).filter(item => item.coverage_pct == null || Number(item.coverage_pct) >= 50);
-                    const hidden = before - data.length;
-                    if (hidden > 0) {
-                        const notice = document.getElementById('harem-gate-notice');
-                        const text = document.getElementById('harem-gate-text');
-                        if (text) text.textContent = `还有 ${hidden} 幅作品在密室中等你。`;
-                        if (notice) notice.style.display = 'block';
-                    }
+                    data = VipGate.filterByCoverage(data);
+                    const hidden = before - (data ? data.length : 0);
+                    VipGate.mountBanner('vip-banner', hidden > 0
+                        ? `还有 ${hidden} 幅珍藏佳作等你解锁`
+                        : '攒够美分自动成为 VIP，解锁更多珍藏美女');
                 }
 
                 // Shuffle on every load so popularity does not determine exposure order.
@@ -1086,7 +1086,7 @@
                                 
                                 if (viewStatus.needsPayment) {
                                     // Not viewed or expired - show cost with blur
-                                    blurOverlay.innerHTML = `<div>点击查看</div><div style="font-size: 0.8em; margin-top: 5px;">消费 ${PointsSystem.POINTS_CONFIG.VIEW_IMAGE} 积分</div>${viewCountText}`;
+                                    blurOverlay.innerHTML = `<div>点击查看</div><div style="font-size: 0.8em; margin-top: 5px;">消费 ${PointsSystem.POINTS_CONFIG.VIEW_IMAGE} 美分</div>${viewCountText}`;
                                     imageWrapper.appendChild(blurOverlay);
                                 } else {
                                     // Already viewed - no blur, just show small indicator
@@ -1099,7 +1099,7 @@
                             } catch (err) {
                                 // Fallback to default display if check fails
                                 console.warn('查看状态检查失败:', err);
-                                blurOverlay.innerHTML = `<div>点击查看</div><div style="font-size: 0.8em; margin-top: 5px;">消费 ${PointsSystem.POINTS_CONFIG.VIEW_IMAGE} 积分</div>`;
+                                blurOverlay.innerHTML = `<div>点击查看</div><div style="font-size: 0.8em; margin-top: 5px;">消费 ${PointsSystem.POINTS_CONFIG.VIEW_IMAGE} 美分</div>`;
                                 imageWrapper.appendChild(blurOverlay);
                             }
                             
@@ -1110,10 +1110,10 @@
                                 const deleteX = document.createElement('button');
                                 deleteX.className = 'delete-x';
                                 deleteX.textContent = '✕';
-                                deleteX.title = '标记删除（消耗 ' + PointsSystem.POINTS_CONFIG.DELETE_IMAGE + ' 积分）';
+                                deleteX.title = '标记删除（消耗 ' + PointsSystem.POINTS_CONFIG.DELETE_IMAGE + ' 美分）';
                                 deleteX.onclick = async function(e) {
                                     e.stopPropagation();
-                                    const ok = window.confirm('确认消耗 ' + PointsSystem.POINTS_CONFIG.DELETE_IMAGE + ' 积分将该图片标记为删除吗？');
+                                    const ok = window.confirm('确认消耗 ' + PointsSystem.POINTS_CONFIG.DELETE_IMAGE + ' 美分将该图片标记为删除吗？');
                                     if (!ok) return;
                                     try {
                                         const res = await PointsSystem.deleteImage(sourceImageUrl);
@@ -1133,7 +1133,7 @@
                                 div.onclick = function() {
                                     // Mark as viewed for prioritization
                                     PointsSystem.markImageIdAsViewed(item.id, 'beauty');
-                                    // A/B 实验埋点：点击意图（先于积分校验，积分不足也计数）
+                                    // A/B 实验埋点：点击意图（先于美分校验，美分不足也计数）
                                     if (window.NbbExp) window.NbbExp.logClick(item.id);
                                     showModal(imageUrl, sourceImageUrl);
                                 };
