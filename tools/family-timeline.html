@@ -33,10 +33,12 @@
   .btn:disabled{opacity:.5}
   .add-btn{background:#2a3352;color:var(--gold);font-weight:700;border:none;border-radius:9px;padding:11px 16px;font-size:14px;white-space:nowrap;cursor:pointer}
   .plist{margin-top:12px;display:flex;flex-direction:column;gap:8px}
-  .pitem{display:flex;align-items:center;gap:10px;background:#101527;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
-  .pitem .nm{font-weight:700}
-  .pitem .yr{color:var(--ink2);font-size:12.5px}
-  .pitem .del{margin-left:auto;color:#e06c5f;cursor:pointer;font-size:12.5px;border:none;background:none}
+  .prow{display:flex;gap:8px;align-items:center}
+  .prow input{padding:9px 10px;font-size:14px;border-radius:9px;flex:0 0 auto}
+  .prow .r-name{flex:1.1;min-width:0}
+  .prow .r-birth{flex:0 0 84px;width:84px}
+  .prow .r-death{flex:0 0 84px;width:84px}
+  .prow .del{flex:0 0 30px;width:30px;height:38px;color:#e06c5f;cursor:pointer;font-size:15px;border:none;background:none}
   .pdot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
   canvas{width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#0b0f1c}
   .prog{height:10px;border-radius:6px;background:#101527;border:1px solid var(--line);overflow:hidden;margin-top:12px}
@@ -71,25 +73,12 @@
 
   <section id="sec-form" class="on">
     <div class="card">
-      <h2>① 添加家人</h2>
-      <div class="row">
-        <div class="field" style="flex:1.2">
-          <label>称呼（≤6字）</label>
-          <input id="f-name" placeholder="如：爷爷 / 我">
-        </div>
-        <div class="field">
-          <label>出生年</label>
-          <input id="f-birth" inputmode="numeric" placeholder="1932">
-        </div>
-        <div class="field">
-          <label>去世年（可选）</label>
-          <input id="f-death" inputmode="numeric" placeholder="在世可不填">
-        </div>
-      </div>
+      <h2>① 你的一家</h2>
+      <div class="hint" style="margin:0 0 10px">已为你预填了常见家人：改成真实称呼和年份、删掉不需要的行、或添加新的家人。不改动也能直接预览效果。</div>
+      <div id="plist" class="plist"></div>
       <div id="f-err" class="err"></div>
-      <button class="add-btn" id="add-btn" style="margin-top:10px">＋ 添加这位家人</button>
-      <div class="plist" id="plist"></div>
-      <div class="hint">建议 3~12 位家人。去世的家人会化作视频里一颗闪烁的星 ✦</div>
+      <button class="add-btn" id="add-btn" style="margin-top:10px">＋ 添加一位家人</button>
+      <div class="hint">去世的家人会化作视频里一颗闪烁的星 ✦（在世的家人不填去世年）</div>
     </div>
 
     <div class="card">
@@ -141,7 +130,19 @@
 <script>
 (function(){
   var API = 'https://letmetry.cn';
-  var people = [];
+  // 预填一组常见家人（出生年为示例值，任何人零修改即可预览；去世年一律留空）
+  var DEFAULT_PEOPLE = [
+    {name:'爷爷', birth:1948, death:null},
+    {name:'奶奶', birth:1950, death:null},
+    {name:'外公', birth:1952, death:null},
+    {name:'外婆', birth:1954, death:null},
+    {name:'爸爸', birth:1975, death:null},
+    {name:'妈妈', birth:1978, death:null},
+    {name:'我',   birth:1985, death:null}
+  ];
+  var people = DEFAULT_PEOPLE.map(function(p){
+    return {name:p.name, birth:p.birth, death:p.death};
+  });
   var jobId = null, timer = null;
 
   var $ = function(id){ return document.getElementById(id); };
@@ -209,60 +210,92 @@
   };
   $('oauth-close').onclick = function(){ $('oauth-guide').classList.remove('on'); };
 
+  // —— 可编辑行：每行即一位家人，预填行可直接修改 ——
+  function bindRow(rowEl, i){
+    var inName = rowEl.querySelector('.r-name');
+    var inBirth = rowEl.querySelector('.r-birth');
+    var inDeath = rowEl.querySelector('.r-death');
+    inName.value = people[i].name || '';
+    inBirth.value = people[i].birth || '';
+    inDeath.value = people[i].death || '';
+    inName.addEventListener('input', function(){ people[i].name = this.value.trim(); onPeopleChange(); });
+    inBirth.addEventListener('input', function(){
+      var v = parseInt(this.value, 10);
+      people[i].birth = (v >= 1850 && v <= 2026) ? v : null;
+      onPeopleChange();
+    });
+    inDeath.addEventListener('input', function(){
+      var v = parseInt(this.value, 10);
+      people[i].death = (v >= 1850 && v <= 2026) ? v : null;
+      onPeopleChange();
+    });
+    rowEl.querySelector('.del').addEventListener('click', function(){ delPerson(i, rowEl); });
+  }
+
+  function appendRow(i){
+    var d = document.createElement('div');
+    d.className = 'prow'; d.dataset.i = i;
+    d.innerHTML = '<input class="r-name" maxlength="6" placeholder="称呼">'
+      + '<input class="r-birth" inputmode="numeric" placeholder="出生年">'
+      + '<input class="r-death" inputmode="numeric" placeholder="在世可不填">'
+      + '<button class="del" title="删除">✕</button>';
+    $('plist').appendChild(d);
+    bindRow(d, i);
+    return d;
+  }
+
+  function renderRows(){
+    var box = $('plist');
+    box.innerHTML = '';
+    for (var i = 0; i < people.length; i++) appendRow(i);
+  }
+
   function addPerson(){
     clearErr();
-    var name = $('f-name').value.trim();
-    var birth = parseInt($('f-birth').value, 10);
-    var deathV = $('f-death').value.trim();
-    var death = deathV ? parseInt(deathV, 10) : null;
-    if (!name) return err('请填写称呼');
-    if (name.length > 6) return err('称呼请控制在 6 个字以内');
-    if (!birth || birth < 1850 || birth > 2026) return err('出生年需在 1850 ~ 2026 之间');
-    if (death && (death <= birth || death > 2026)) return err('去世年需晚于出生年');
     if (people.length >= 12) return err('最多 12 位家人');
-    if (people.some(function(p){return p.name === name;})) return err('称呼重复了，换一个吧');
-    people.push({name:name, birth:birth, death:death});
-    $('f-name').value=''; $('f-birth').value=''; $('f-death').value='';
-    $('f-name').focus();
-    render();
+    people.push({name:'', birth:null, death:null});
+    var el = appendRow(people.length - 1);
+    el.querySelector('.r-name').focus();
+    onPeopleChange();
     track('add_person', {count:people.length});
   }
 
-  function delPerson(i){ people.splice(i,1); render(); }
-
-  function render(){
-    var box = $('plist');
-    box.innerHTML = '';
-    var palette = ['#58c4dd','#9684d6','#5ed1b4','#f0ac5f','#83c167','#ff8e7a','#ffd666','#fc6255','#ffb2c8'];
-    people.slice().sort(function(a,b){return a.birth-b.birth;}).forEach(function(p, i){
-      var d = document.createElement('div');
-      d.className = 'pitem';
-      var idx = people.indexOf(p);
-      d.innerHTML = '<span class="pdot" style="background:' + palette[i%palette.length] + '"></span>'
-        + '<span class="nm"></span><span class="yr"></span>';
-      d.querySelector('.nm').textContent = p.name;
-      d.querySelector('.yr').textContent = p.birth + (p.death ? ' — ' + p.death + ' ✦' : ' —');
-      var del = document.createElement('button');
-      del.className='del'; del.textContent='删除';
-      del.onclick=function(){ delPerson(idx); };
-      d.appendChild(del);
-      box.appendChild(d);
-    });
-    drawPreview();
-    $('go-btn').disabled = people.length < 1;
+  function delPerson(i, rowEl){
+    people.splice(i, 1);
+    rowEl.remove();
+    renderRows();  // 重建以修正各行的索引绑定
+    onPeopleChange();
   }
+
+  // 有效人数（有称呼且有出生年）→ 控制生成按钮可用态
+  function validCount(){
+    var n = 0, seen = {};
+    for (var i = 0; i < people.length; i++){
+      if (people[i].name && people[i].birth){
+        if (!seen[people[i].name]) { seen[people[i].name] = 1; n++; }
+      }
+    }
+    return n;
+  }
+  function onPeopleChange(){
+    drawPreview();
+    $('go-btn').disabled = validCount() < 1;
+  }
+
+  function render(){ renderRows(); onPeopleChange(); }
 
   // —— canvas 静态预览 ——
   function drawPreview(){
     var cv = $('cv'), ctx = cv.getContext('2d');
     var W = cv.width, H = cv.height;
     ctx.fillStyle = '#0b0f1c'; ctx.fillRect(0,0,W,H);
-    if (!people.length){
+    var usable = people.filter(function(p){ return p.name && p.birth; });
+    if (!usable.length){
       ctx.fillStyle = '#5c6584'; ctx.font = '15px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('添加家人后，这里会出现你们家的生命线', W/2, H/2);
+      ctx.fillText('填好称呼和出生年后，这里会出现你们家的生命线', W/2, H/2);
       return;
     }
-    var sorted = people.slice().sort(function(a,b){return a.birth-b.birth;});
+    var sorted = usable.slice().sort(function(a,b){return a.birth-b.birth;});
     var y0 = Math.min.apply(null, sorted.map(function(p){return p.birth;}));
     var span = 2026 - y0;
     var pxy = (H - 90) / Math.max(span, 40);
@@ -304,9 +337,26 @@
 
   // —— 提交与轮询 ——
   function submit(){
-    if (!people.length) return;
+    clearErr();
+    var list = [];
+    var seen = {};
+    for (var i = 0; i < people.length; i++){
+      var p = people[i];
+      var name = (p.name || '').trim();
+      var birth = p.birth, death = p.death;
+      if (!name && !birth) continue;              // 空行直接跳过
+      if (!name) return err('第 ' + (i+1) + ' 行：请填写称呼');
+      if (!birth) return err('第 ' + (i+1) + ' 行（' + name + '）：请填写出生年');
+      if (death && death <= birth) return err(name + '：去世年需晚于出生年');
+      if (seen[name]) return err('称呼「' + name + '」重复了，换一个吧');
+      seen[name] = 1;
+      list.push({name:name, birth:birth, death:death || null});
+    }
+    if (!list.length) return err('请至少保留一位家人');
+    people = list;                                 // 以校验后的干净数据提交
+    renderRows();
     $('go-btn').disabled = true;
-    track('submit', {count:people.length});
+    track('submit', {count:list.length});
     fetch(API + '/api/family-timeline/create', {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({people: people, mode:'personal'})
@@ -374,11 +424,10 @@
   }
 
   $('add-btn').onclick = addPerson;
-  $('f-death').addEventListener('keydown', function(e){ if (e.key==='Enter') addPerson(); });
   $('go-btn').onclick = submit;
   $('again-btn').onclick = function(){
     jobId = null; clearInterval(timer);
-    showSec('sec-form'); $('go-btn').disabled = people.length < 1;
+    showSec('sec-form'); $('go-btn').disabled = validCount() < 1;
   };
 
   // 回跳状态
