@@ -155,7 +155,7 @@
   function track(ev, extra){
     try{
       fetch(API + '/api/track', {method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify(Object.assign({page:'family-timeline', event:ev, ts:Date.now()}, extra||{}))});
+        body: JSON.stringify(Object.assign({appId:'family-timeline', page:'family-timeline', event:ev, ts:Date.now()}, extra||{}))});
     }catch(e){}
   }
 
