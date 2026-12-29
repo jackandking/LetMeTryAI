@@ -138,14 +138,24 @@ function createScamContainer(scam, index) {
         container.appendChild(description);
     }
     
-    // Add video link button
-    const videoLinkBtn = document.createElement('a');
-    videoLinkBtn.href = scam.videoLink;
-    videoLinkBtn.target = '_blank';
-    videoLinkBtn.className = 'video-link-btn';
-    videoLinkBtn.textContent = '📺 查看案例';
-    videoLinkBtn.onclick = (e) => e.stopPropagation(); // Prevent container click when clicking link
-    container.appendChild(videoLinkBtn);
+    // Add video link button only when a valid in-site link exists (empty link causes "no response" on tap)
+    const allowedHosts = ['letmetryai.cn', 'museumcheck.cn', 'letmetry.cn'];
+    let safeLink = '';
+    try {
+        if (scam.videoLink) {
+            const u = new URL(scam.videoLink, location.href);
+            if (allowedHosts.includes(u.hostname)) safeLink = u.href;
+        }
+    } catch (e) {}
+    if (safeLink) {
+        const videoLinkBtn = document.createElement('a');
+        videoLinkBtn.href = safeLink;
+        videoLinkBtn.target = '_blank';
+        videoLinkBtn.className = 'video-link-btn';
+        videoLinkBtn.textContent = '📺 查看案例';
+        videoLinkBtn.onclick = (e) => e.stopPropagation(); // Prevent container click when clicking link
+        container.appendChild(videoLinkBtn);
+    }
     
     return container;
 }
@@ -177,6 +187,7 @@ function showAd() {
     
     // Check if running in Kuaishou environment
     if (typeof ks !== 'undefined' && ks.navigateTo) {
+        if (!confirm('接下来将播放一段广告，结束后即可查看投票结果，是否继续？')) return;
         ks.navigateTo({
             url: "/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=elder-love/scams",
         });

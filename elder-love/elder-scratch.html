@@ -298,6 +298,7 @@
   function showAdForNext(){
     track('advance');
     if (typeof ks !== 'undefined' && ks.navigateTo) {
+      if (!confirm('接下来将播放广告，结束后可解锁下一张图片，是否继续？')) return;
       var singleId = (singleItem && singleItem.id) || parseInt(_rawId, 10) || 0;
       ks.navigateTo({
         url: "/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=" + encodeURIComponent('elder-love/elder-scratch?id=' + singleId)

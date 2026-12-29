@@ -168,6 +168,7 @@ function showAd() {
     
     // Check if running in Kuaishou environment
     if (typeof ks !== 'undefined' && ks.navigateTo) {
+        if (!confirm('接下来将播放一段广告，结束后即可查看投票结果，是否继续？')) return;
         ks.navigateTo({
             url: "/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=elder-love/cooking",
         });
