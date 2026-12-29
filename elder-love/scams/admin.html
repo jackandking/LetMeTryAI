@@ -172,6 +172,12 @@
         const scamsConfig = {
             scamsKey: "elder-love-scams"
         };
+        const ALLOWED_LINK_HOSTS = new Set(['letmetryai.cn','www.letmetryai.cn','letmetry.cn','www.letmetry.cn','museumcheck.cn','www.museumcheck.cn']);
+        function isAllowedVideoLink(url) {
+            if (!url || typeof url !== 'string') return false;
+            try { const u = new URL(url.trim()); return u.protocol === 'https:' && ALLOWED_LINK_HOSTS.has(u.hostname.toLowerCase()); }
+            catch { return false; }
+        }
 
         let scams = [];
 
@@ -228,11 +234,11 @@
                 row.innerHTML = `
                     <td>${scam.name}</td>
                     <td>${scam.description || '-'}</td>
-                    <td><a href="${scam.videoLink}" target="_blank" style="color: #3498db;">查看</a></td>
+                    <td>${isAllowedVideoLink(scam.videoLink) ? `<a href="${scam.videoLink}" target="_blank" style="color: #3498db;">查看</a>` : '-'}</td>
                     <td>${scam.votes || 0}</td>
                     <td>${dateStr}</td>
                     <td>
-                        <button class="action-btn view-btn" onclick="window.open('${scam.videoLink}', '_blank')">查看视频</button>
+                        ${isAllowedVideoLink(scam.videoLink) ? `<button class="action-btn view-btn" onclick="window.open('${scam.videoLink}', '_blank')">查看视频</button>` : ''}
                         <button class="action-btn delete-btn" onclick="deleteScam('${scam.id}')">删除</button>
                     </td>
                 `;

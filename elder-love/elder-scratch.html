@@ -392,7 +392,8 @@
     showAdForNext();
   });
   $('galleryBtn').addEventListener('click',function(){
-    location.href = 'https://letmetry.cn/elder-love/';
+    // 快手小程序 web-view 只允许业务域名内跳转，改同源 letmetryai.cn 避免「不支持非业务域名」/第三方引流
+    location.href = 'https://letmetryai.cn/elder-love/';
   });
 
   function bootstrap(){

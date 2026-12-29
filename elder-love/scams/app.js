@@ -12,6 +12,35 @@ const scamsConfig = {
 };
 
 /**
+ * 快手小程序 web-view 业务域名白名单（2026-12-29 官方整改）
+ * 不允许 kuaishou.com（含 v.kuaishou.com 短链）等非业务域名，避免「第三方引流」与「不支持非业务域名」。
+ */
+const ALLOWED_LINK_HOSTS = new Set([
+    'letmetryai.cn', 'www.letmetryai.cn',
+    'letmetry.cn', 'www.letmetry.cn',
+    'museumcheck.cn', 'www.museumcheck.cn'
+]);
+
+function isAllowedVideoLink(url) {
+    if (!url || typeof url !== 'string') return false;
+    try {
+        const u = new URL(url.trim());
+        return u.protocol === 'https:' && ALLOWED_LINK_HOSTS.has(u.hostname.toLowerCase());
+    } catch {
+        return false;
+    }
+}
+
+function sanitizeDescription(text) {
+    if (!text || typeof text !== 'string') return '';
+    return text
+        .replace(/https?:\/\/[^\s]+/g, '')
+        .replace(/点击链接[，,]?\s*打开【快手】直接观看！?/g, '')
+        .replace(/长按复制此条消息[，,]?\s*打开【快手】直接观看！?/g, '')
+        .replace(/\s+/g, ' ').trim();
+}
+
+/**
  * Application state
  */
 let scams = [];
@@ -79,17 +108,22 @@ async function handleFormSubmit(event) {
     // Extract URL from the pasted content
     videoLink = extractUrl(videoLink);
     
-    if (!scamName || !videoLink) {
-        alert('请填写骗局名称和视频链接！');
+    if (!scamName) {
+        alert('请填写骗局名称！');
         return;
     }
-    
+
+    if (videoLink && !isAllowedVideoLink(videoLink)) {
+        alert('暂不支持快手站内或其他外部视频链接，请留空或填写自有域名链接。');
+        return;
+    }
+
     // Create scam object with unique ID
     const scam = {
         id: `scam-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         name: scamName,
-        videoLink: videoLink,
-        description: description,
+        videoLink: videoLink && isAllowedVideoLink(videoLink) ? videoLink : '',
+        description: sanitizeDescription(description),
         timestamp: Date.now(),
         votes: 0
     };
@@ -201,17 +235,20 @@ function createScamCard(scam) {
     title.textContent = scam.name;
     card.appendChild(title);
     
-    const videoLink = document.createElement('a');
-    videoLink.href = scam.videoLink;
-    videoLink.target = '_blank';
-    videoLink.className = 'video-link';
-    videoLink.textContent = '观看案例视频 →';
-    card.appendChild(videoLink);
-    
-    if (scam.description) {
+    if (isAllowedVideoLink(scam.videoLink)) {
+        const videoLink = document.createElement('a');
+        videoLink.href = scam.videoLink;
+        videoLink.target = '_blank';
+        videoLink.className = 'video-link';
+        videoLink.textContent = '打开案例视频 →';
+        card.appendChild(videoLink);
+    }
+
+    const safeDescription = sanitizeDescription(scam.description);
+    if (safeDescription) {
         const description = document.createElement('p');
         description.className = 'description';
-        description.textContent = scam.description;
+        description.textContent = safeDescription;
         card.appendChild(description);
     }
     
@@ -238,4 +275,5 @@ function getScamsForVoting() {
 if (typeof window !== 'undefined') {
     window.getScamsForVoting = getScamsForVoting;
     window.extractUrl = extractUrl;
+    window.isAllowedVideoLink = isAllowedVideoLink;
 }

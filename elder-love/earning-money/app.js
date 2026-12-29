@@ -235,7 +235,7 @@ function createTipCard(tip) {
         videoLink.href = tip.videoLink;
         videoLink.target = '_blank';
         videoLink.className = 'video-link';
-        videoLink.textContent = '观看视频 →';
+        videoLink.textContent = '打开视频 →';
         card.appendChild(videoLink);
     }
     
