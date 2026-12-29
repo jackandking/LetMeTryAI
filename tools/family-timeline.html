@@ -391,6 +391,9 @@
     banner('发布未完成：' + (q.get('msg') || '未知原因'), false);
   }
 
+  // 漏斗顶部：页面加载即上报（此前只有交互事件，纯访客不留痕）
+  track('page_load', {env: IS_KS_WEBVIEW ? 'ks_webview' : 'browser'});
+
   render();
 })();
 </script>
