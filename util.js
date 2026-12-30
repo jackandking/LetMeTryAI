@@ -1,3 +1,38 @@
+/* KS web-view 合规：页面内提示替代原生 alert/confirm，避免快手 web-view 弹窗头暴露「网址为 https://… 的网页显示」（第三方引流） */
+(function () {
+  if (window.__ksDialogPatched) return;
+  window.__ksDialogPatched = true;
+  function isKS() {
+    try {
+      var ua = (navigator.userAgent || '').toLowerCase();
+      return (typeof window.ks !== 'undefined' && !!window.ks.navigateTo)
+        || ua.indexOf('kwai') !== -1 || ua.indexOf('kuaishou') !== -1
+        || (window.location.search || '').indexOf('affiliate=KS') !== -1;
+    } catch (e) { return false; }
+  }
+  function ksToast(msg) {
+    var el = document.createElement('div');
+    el.setAttribute('data-ks-toast', '1');
+    el.textContent = String(msg);
+    el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);'
+      + 'z-index:2147483647;max-width:80vw;padding:16px 20px;border-radius:12px;'
+      + 'background:rgba(0,0,0,.85);color:#fff;font-size:15px;line-height:1.5;'
+      + 'text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3);pointer-events:none;';
+    (document.body || document.documentElement).appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1800);
+  }
+  window.ksToast = ksToast;
+  if (isKS()) {
+    var nativeConfirm = window.confirm;
+    window.alert = function (msg) { ksToast(msg); };
+    window.confirm = function (msg) {
+      // 广告播放前告知：用页面内提示条保留「明确告知」，但不弹原生对话框（不暴露网址）
+      if (/广告/.test(String(msg))) { ksToast(msg); return true; }
+      return nativeConfirm.call(window, msg);
+    };
+  }
+})();
+
 /**
  * Utility functions for LetMeTryAI application
  * Provides logging, key-value storage, configuration management, and fireworks functionality
