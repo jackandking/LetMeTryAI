@@ -313,22 +313,23 @@ h1 {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-bottom: 15px;
-    padding: 10px 15px;
+    margin-bottom: 10px;
+    padding: 5px 10px;
     background: #f8f9fa;
     border-radius: 15px;
 }
 
 .hands-visual svg {
+    display: block;
     width: 100%;
-    max-width: 480px;
+    max-width: 300px;
     height: auto;
 }
 
 .hands-caption {
-    font-size: 13px;
+    font-size: 11px;
     color: #888;
-    margin-top: 4px;
+    margin-top: 2px;
 }
 
 .hand-palm {
@@ -1166,6 +1167,14 @@ h1 {
     
     .keyboard-visual {
         background: #3d3d5c;
+    }
+    
+    .hands-visual {
+        background: #3d3d5c;
+    }
+    
+    .hands-caption {
+        color: #aaa;
     }
     
     .keyboard-key {
