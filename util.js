@@ -1,4 +1,4 @@
-/* KS web-view 合规：页面内提示替代原生 alert/confirm，避免快手 web-view 弹窗头暴露「网址为 https://… 的网页显示」（第三方引流） */
+/* KS web-view 合规：页面内常驻确认弹窗替代原生 alert/confirm，避免快手 web-view 弹窗头暴露「网址为 https://… 的网页显示」（第三方引流），同时满足「播放广告前明确告知解锁」 */
 (function () {
   if (window.__ksDialogPatched) return;
   window.__ksDialogPatched = true;
@@ -22,12 +22,58 @@
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1800);
   }
   window.ksToast = ksToast;
+  function ksAdConfirm(msg, onOk) {
+    var wrap = document.createElement('div');
+    wrap.setAttribute('data-ks-ad-confirm', '1');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.6);'
+      + 'display:flex;align-items:center;justify-content:center;padding:20px;';
+    var box = document.createElement('div');
+    box.style.cssText = 'width:100%;max-width:340px;background:#fff;color:#222;border-radius:14px;'
+      + 'padding:22px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-family:-apple-system,BlinkMacSystemFont,sans-serif;';
+    var text = document.createElement('div');
+    text.setAttribute('data-ks-ad-confirm-text', '1');
+    text.textContent = String(msg || '接下来将播放一段广告，结束后即可解锁相关内容，是否继续？');
+    text.style.cssText = 'font-size:16px;line-height:1.6;text-align:center;margin-bottom:20px;';
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:10px;';
+    function close() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
+    function btn(label, primary, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = label;
+      b.setAttribute('data-ks-ad-confirm-btn', primary ? 'ok' : 'cancel');
+      b.style.cssText = 'flex:1;padding:11px 0;border:0;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;'
+        + (primary ? 'background:#ff4d4f;color:#fff;' : 'background:#f2f2f2;color:#555;');
+      b.addEventListener('click', function (e) { e.stopPropagation(); close(); if (fn) fn(); });
+      return b;
+    }
+    row.appendChild(btn('取消', false, null));
+    row.appendChild(btn('播放广告解锁', true, onOk));
+    box.appendChild(text); box.appendChild(row); wrap.appendChild(box);
+    (document.body || document.documentElement).appendChild(wrap);
+  }
+  window.ksAdConfirm = ksAdConfirm;
   if (isKS()) {
     var nativeConfirm = window.confirm;
+    function wrapKsNav() {
+      var obj = window.ks;
+      if (!obj || typeof obj.navigateTo !== 'function' || obj.__ksAdNavWrapped) return;
+      try {
+        obj.__ksAdNavWrapped = true;
+        var origNav = obj.navigateTo;
+        obj.navigateTo = function (opts) {
+          if (opts && /rewarded/i.test(String(opts.url || ''))) {
+            ksAdConfirm(null, function () { origNav.call(obj, opts); });
+            return;
+          }
+          return origNav.apply(obj, arguments);
+        };
+      } catch (e) { /* 若不可写则保留原逻辑 */ }
+    }
+    wrapKsNav();
     window.alert = function (msg) { ksToast(msg); };
     window.confirm = function (msg) {
-      // 广告播放前告知：用页面内提示条保留「明确告知」，但不弹原生对话框（不暴露网址）
-      if (/广告/.test(String(msg))) { ksToast(msg); return true; }
+      // 广告播放前告知：不弹原生 confirm（避免网址头），改由 ks.navigateTo 拦截弹出页面内常驻确认框
+      if (/广告/.test(String(msg))) { wrapKsNav(); return true; }
       return nativeConfirm.call(window, msg);
     };
   }
