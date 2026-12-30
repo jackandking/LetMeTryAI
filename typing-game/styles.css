@@ -82,6 +82,8 @@ h1 {
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
     position: relative;
     overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .screen {
@@ -387,6 +389,124 @@ h1 {
 @keyframes fingerPulse {
     0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 165, 0, 0.4)); }
     50% { filter: drop-shadow(0 0 8px rgba(255, 165, 0, 0.8)); }
+}
+
+.action-btn.fullscreen-btn {
+    background: #667eea;
+    color: #fff;
+}
+
+/* ==========================================================================
+   Fullscreen Mode - everything fits on one screen, no scrolling
+   (desktop / tablet landscape oriented)
+   ========================================================================== */
+
+:fullscreen {
+    overflow: hidden;
+}
+
+:fullscreen body {
+    padding: 0;
+}
+
+:fullscreen .game-container {
+    height: 100dvh;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    padding: 10px 20px;
+    overflow: hidden;
+    border-radius: 0;
+}
+
+:fullscreen h1 {
+    font-size: 20px;
+    margin-bottom: 0;
+}
+
+:fullscreen .game-stats {
+    margin-bottom: 0;
+}
+
+:fullscreen .stat-item {
+    padding: 4px 14px;
+    min-width: 70px;
+}
+
+:fullscreen .stat-value {
+    font-size: 18px;
+}
+
+:fullscreen .word-display {
+    margin-bottom: 0;
+}
+
+:fullscreen .chinese-word {
+    font-size: 32px;
+    margin-bottom: 4px;
+}
+
+:fullscreen .english-word {
+    font-size: 30px;
+    letter-spacing: 6px;
+    margin-bottom: 4px;
+    min-height: 40px;
+}
+
+:fullscreen .word-letter {
+    padding: 2px 8px;
+}
+
+:fullscreen .word-hint {
+    margin-bottom: 0;
+}
+
+:fullscreen .keyboard-with-hands {
+    margin-bottom: 0;
+    gap: 6px;
+}
+
+:fullscreen .hands-side svg {
+    width: 85px;
+}
+
+:fullscreen .hands-caption {
+    margin-bottom: 0;
+}
+
+:fullscreen .keyboard-visual {
+    padding: 8px;
+}
+
+:fullscreen .keyboard-row {
+    gap: 4px;
+}
+
+:fullscreen .keyboard-key {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+    border-radius: 6px;
+}
+
+:fullscreen .input-area {
+    margin-bottom: 0;
+}
+
+:fullscreen .word-input {
+    padding: 8px 15px;
+    font-size: 18px;
+    border-width: 2px;
+}
+
+:fullscreen .game-actions {
+    margin: 0;
+}
+
+:fullscreen .action-btn {
+    padding: 6px 16px;
+    font-size: 13px;
 }
 
 /* ==========================================================================

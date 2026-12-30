@@ -327,6 +327,23 @@ function setupEventListeners() {
         input.addEventListener('keydown', handleKeyDown);
     }
     
+    // 鼠标/触摸防干扰：点击非按钮区域不改变焦点（打字游戏不需要鼠标）
+    // preventDefault 阻止 mousedown 默认的焦点转移，输入框焦点永远不会被抢走
+    document.addEventListener('mousedown', (e) => {
+        if (!e.target.closest('button')) {
+            e.preventDefault();
+        }
+    });
+    
+    // 点击（含按钮点击）后把焦点还给输入框，保证继续打字
+    document.addEventListener('click', () => {
+        if (!gameState.isPlaying || gameState.isPaused) return;
+        const wordInput = document.getElementById('wordInput');
+        if (wordInput && document.activeElement !== wordInput) {
+            wordInput.focus();
+        }
+    });
+    
     // Keyboard highlighting
     document.addEventListener('keydown', (e) => {
         if (gameState.isPlaying && !gameState.isPaused) {
@@ -337,6 +354,41 @@ function setupEventListeners() {
     document.addEventListener('keyup', (e) => {
         highlightKey(e.key.toUpperCase(), false);
     });
+}
+
+/**
+ * Enter fullscreen mode (best-effort, requires user gesture)
+ */
+function enterFullscreen() {
+    try {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+            const result = el.requestFullscreen();
+            if (result && typeof result.catch === 'function') {
+                result.catch(() => {});  // 全屏失败不影响游戏
+            }
+        } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+        }
+    } catch (err) {
+        console.warn('Fullscreen unavailable:', err);
+    }
+}
+
+/**
+ * Toggle fullscreen mode
+ */
+function toggleFullscreen() {
+    const current = document.fullscreenElement || document.webkitFullscreenElement;
+    if (current) {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        }
+    } else {
+        enterFullscreen();
+    }
 }
 
 /**
@@ -396,6 +448,9 @@ function selectHintMode(mode) {
  * Start the game
  */
 function startGame() {
+    // 借用"开始游戏"这次用户点击进入全屏（浏览器要求全屏必须由用户手势触发）
+    enterFullscreen();
+    
     // Reset game state
     gameState = {
         isPlaying: true,
