@@ -16,7 +16,7 @@
     </script>
     <title>打字小游戏 - 快乐学单词</title>
     <script src="../util.js"></script>
-    <script src="app.js?v=4"></script>
+    <script src="app.js?v=5"></script>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -139,6 +139,30 @@
                 <div class="word-hint" id="wordHint">
                     💡 提示：这是一种常见的红色水果
                 </div>
+            </div>
+            
+            <div class="hands-visual" id="handsVisual">
+                <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" aria-label="手指分配提示图">
+                    <!-- 左手：手指先画，手掌后画盖住指根 -->
+                    <g class="hand hand-left">
+                        <rect class="hand-finger" id="finger-L-pinky" x="62" y="62" width="32" height="85" rx="16"/>
+                        <rect class="hand-finger" id="finger-L-ring" x="98" y="40" width="32" height="107" rx="16"/>
+                        <rect class="hand-finger" id="finger-L-middle" x="134" y="30" width="32" height="117" rx="16"/>
+                        <rect class="hand-finger" id="finger-L-index" x="170" y="40" width="32" height="107" rx="16"/>
+                        <ellipse class="hand-finger" id="finger-L-thumb" cx="240" cy="185" rx="20" ry="38" transform="rotate(-40 240 185)"/>
+                        <rect class="hand-palm" x="60" y="130" width="160" height="112" rx="45"/>
+                    </g>
+                    <!-- 右手：镜像 -->
+                    <g class="hand hand-right">
+                        <ellipse class="hand-finger" id="finger-R-thumb" cx="400" cy="185" rx="20" ry="38" transform="rotate(40 400 185)"/>
+                        <rect class="hand-finger" id="finger-R-index" x="438" y="40" width="32" height="107" rx="16"/>
+                        <rect class="hand-finger" id="finger-R-middle" x="474" y="30" width="32" height="117" rx="16"/>
+                        <rect class="hand-finger" id="finger-R-ring" x="510" y="40" width="32" height="107" rx="16"/>
+                        <rect class="hand-finger" id="finger-R-pinky" x="546" y="62" width="32" height="85" rx="16"/>
+                        <rect class="hand-palm" x="420" y="130" width="160" height="112" rx="45"/>
+                    </g>
+                </svg>
+                <div class="hands-caption">🖐️ 亮起来的手指就是该用的小手指哦</div>
             </div>
             
             <div class="keyboard-visual" id="keyboardVisual">

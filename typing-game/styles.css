@@ -306,6 +306,57 @@ h1 {
 }
 
 /* ==========================================================================
+   Hands Visual - finger guidance
+   ========================================================================== */
+
+.hands-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 10px 15px;
+    background: #f8f9fa;
+    border-radius: 15px;
+}
+
+.hands-visual svg {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+}
+
+.hands-caption {
+    font-size: 13px;
+    color: #888;
+    margin-top: 4px;
+}
+
+.hand-palm {
+    fill: #ffe0c2;
+    stroke: #e0b088;
+    stroke-width: 2;
+}
+
+.hand-finger {
+    fill: #ffe8d1;
+    stroke: #e0b088;
+    stroke-width: 2;
+    transition: fill 0.15s ease;
+}
+
+.hand-finger.active-finger {
+    fill: #ffd700;
+    stroke: #ffa500;
+    stroke-width: 3;
+    animation: fingerPulse 1s ease-in-out infinite;
+}
+
+@keyframes fingerPulse {
+    0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 165, 0, 0.4)); }
+    50% { filter: drop-shadow(0 0 8px rgba(255, 165, 0, 0.8)); }
+}
+
+/* ==========================================================================
    Visual Keyboard
    ========================================================================== */
 
@@ -1161,6 +1212,7 @@ h1 {
     .game-stats,
     .game-actions,
     .keyboard-visual,
+    .hands-visual,
     .celebration-container,
     .floating-messages {
         display: none !important;

@@ -131,6 +131,45 @@ const wordDatabase = {
 };
 
 /**
+ * Finger map: which finger should press each letter (standard touch typing)
+ * Left hand: pinky QAZ, ring WSX, middle EDC, index RTFGVB
+ * Right hand: index YUHJNM, middle IK, ring OL, pinky P
+ */
+const fingerMap = {
+    q: 'L-pinky', a: 'L-pinky', z: 'L-pinky',
+    w: 'L-ring', s: 'L-ring', x: 'L-ring',
+    e: 'L-middle', d: 'L-middle', c: 'L-middle',
+    r: 'L-index', t: 'L-index', f: 'L-index', g: 'L-index', v: 'L-index', b: 'L-index',
+    y: 'R-index', u: 'R-index', h: 'R-index', j: 'R-index', n: 'R-index', m: 'R-index',
+    i: 'R-middle', k: 'R-middle',
+    o: 'R-ring', l: 'R-ring',
+    p: 'R-pinky'
+};
+
+/**
+ * Highlight the finger that should press the given letter
+ */
+function updateFingerHint(letter) {
+    clearFingerHighlights();
+    if (!letter) return;
+    const fingerId = fingerMap[letter.toLowerCase()];
+    if (!fingerId) return;
+    const fingerElement = document.getElementById(`finger-${fingerId}`);
+    if (fingerElement) {
+        fingerElement.classList.add('active-finger');
+    }
+}
+
+/**
+ * Clear all finger highlights
+ */
+function clearFingerHighlights() {
+    document.querySelectorAll('.hand-finger.active-finger').forEach(finger => {
+        finger.classList.remove('active-finger');
+    });
+}
+
+/**
  * Encouraging messages for correct answers
  */
 const encouragingMessages = [
@@ -504,6 +543,13 @@ function displayWord(word) {
         clearKeyboardHighlights();
     }
     
+    // 手指提示：始终显示该用哪个手指敲第一个字母
+    if (word.english.length > 0) {
+        updateFingerHint(word.english[0]);
+    } else {
+        clearFingerHighlights();
+    }
+    
     // Read the word aloud
     speakWord(word);
 }
@@ -597,6 +643,13 @@ function handleInput(e) {
         highlightNextKey(targetWord[userInput.length].toUpperCase());
     } else if (gameConfig.keyboardHintMode === 'pre') {
         clearKeyboardHighlights();
+    }
+    
+    // 手指提示：始终指向下一个该按的字母对应手指
+    if (userInput.length < targetWord.length) {
+        updateFingerHint(targetWord[userInput.length]);
+    } else {
+        clearFingerHighlights();
     }
     
     // Check if complete word is typed
