@@ -158,6 +158,24 @@ document.addEventListener('DOMContentLoaded', () => {
     openid = urlParams.get('openid') || 'unknown_' + Date.now();
     track('page_load', { openid: openid });
 
+    // 看完激励视频免费解锁返回（rewardedWebview 带 finishedAd=true & type=<resultType>）
+    // 兼容 showRewardedVideoAd 页回跳产生的畸形 query："?id=x?finishedAd=true"，用 includes 判定
+    const finishedAd = location.search.indexOf('finishedAd=true') !== -1;
+    const adSkipped = location.search.indexOf('finishedAd=false') !== -1;
+    if (finishedAd || adSkipped) {
+        const forcedType = urlParams.get('type') || (function () {
+            try { return sessionStorage.getItem('parent_type_test_result'); } catch (e) { return null; }
+        })();
+        if (finishedAd) {
+            track('ad_unlock_success', { openid: openid, resultType: forcedType || calculateResult() });
+            showFullReport(null, forcedType || undefined);
+        } else {
+            track('ad_unlock_skip', { openid: openid, resultType: forcedType || undefined });
+            showBriefResult(forcedType || undefined);
+        }
+        return;
+    }
+
     // 支付成功返回（returnUrl 带 paid=1&type=<resultType>）
     // 校验后端确实已付费后再展示完整报告，防止手动拼 URL 白嫖
     if (urlParams.get('paid') === '1') {
@@ -262,10 +280,20 @@ function calculateResult() {
     return maxType;
 }
 
-function showBriefResult() {
-    const resultType = calculateResult();
+function getResultType() {
+    if (answers.length >= QUESTIONS.length) {
+        const t = calculateResult();
+        try { sessionStorage.setItem('parent_type_test_result', t); } catch (e) {}
+        return t;
+    }
+    try { return sessionStorage.getItem('parent_type_test_result') || calculateResult(); }
+    catch (e) { return calculateResult(); }
+}
+
+function showBriefResult(forcedType) {
+    const resultType = forcedType || getResultType();
     const result = RESULTS[resultType];
-    track('quiz_complete', { openid: openid, resultType: resultType });
+    if (!forcedType) track('quiz_complete', { openid: openid, resultType: resultType });
 
     document.getElementById('quiz-section').classList.add('hidden');
     document.getElementById('brief-result').classList.remove('hidden');
@@ -277,18 +305,36 @@ function showBriefResult() {
             <p class="brief">${result.brief}</p>
         </div>
         <div class="price-tag">
-            <div class="price">${PRICE_LABEL}</div>
-            <div class="unit">解锁完整分析报告</div>
+            <div class="price">免费</div>
+            <div class="unit">看一段广告，或 ¥${(AMOUNT / 100).toFixed(2)} 免广告解锁完整报告</div>
         </div>
-        <button class="btn btn-pay" onclick="unlockReport()">🔓 立即解锁完整报告
+        <button class="btn btn-pay" onclick="unlockByAd()">🎬 看广告免费解锁完整报告
+        </button>
+        <button id="btn-paid" class="btn btn-primary" style="margin-top:12px;" onclick="unlockReport()">🔓 付费 ¥${(AMOUNT / 100).toFixed(2)} 免广告解锁
         </button>
         <p style="text-align:center;color:#999;font-size:0.85em;margin-top:15px;">已有 <strong>2,847</strong> 位家长解锁报告</p>
     `;
 }
 
+// 用户主动点击「看广告免费解锁」→ 跳家长爱原生激励视频页（合规：用户显式点击后弹广告）
+// 看完广告由 rewardedWebview 带 finishedAd=true & openid & type 回跳本页，DOMContentLoaded 直接展示报告
+function unlockByAd() {
+    const resultType = getResultType();
+    track('ad_unlock_click', { openid: openid, resultType: resultType });
+    if (typeof ks === 'undefined' || typeof ks.navigateTo !== 'function') {
+        alert('请在快手小程序内观看广告解锁完整报告');
+        return;
+    }
+    const target = 'parent-tools/parent-type-test/?type=' + encodeURIComponent(resultType);
+    ks.navigateTo({
+        url: '/pages/rewardedWebview/rewardedWebview?target=' + encodeURIComponent(target) + '&flow=rewarded'
+    });
+}
+
 async function unlockReport() {
-    track('pay_click', { openid: openid, resultType: calculateResult() });
-    const btn = document.querySelector('.btn-pay');
+    const resultType = getResultType();
+    track('pay_click', { openid: openid, resultType: resultType });
+    const btn = document.getElementById('btn-paid');
     if (btn) {
         btn.disabled = true;
         btn.innerHTML = '<span class="loading"></span> 正在创建订单...';
@@ -304,7 +350,7 @@ async function unlockReport() {
                 productId: PRODUCT_ID,
                 productName: PRODUCT_NAME,
                 amount: AMOUNT,
-                resultType: calculateResult()
+                resultType: resultType
             })
         });
         const data = await res.json();
@@ -325,7 +371,6 @@ async function unlockReport() {
 
         // 构造返回 URL：当前页 + ?paid=1&type=<resultType>
         // type 必须带回：支付返回时页面重新加载，本地 answers 会丢失
-        const resultType = calculateResult();
         const currentUrl = window.location.href.split('?')[0];
         const returnUrl = currentUrl + '?paid=1&type=' + encodeURIComponent(resultType);
 
@@ -349,7 +394,7 @@ async function unlockReport() {
             ks.navigateTo({ url: payUrl });
             if (btn) {
                 btn.disabled = false;
-                btn.innerHTML = '🔓 立即解锁完整报告';
+                btn.innerHTML = '🔓 付费 ' + PRICE_LABEL + ' 免广告解锁';
             }
         } else if (hasKsPay) {
             // 方式3：ks.pay 原生调起
@@ -371,7 +416,7 @@ async function unlockReport() {
                     alert('支付未完成: ' + (err.errMsg || '请重试'));
                     if (btn) {
                         btn.disabled = false;
-                        btn.innerHTML = '🔓 立即解锁完整报告';
+                        btn.innerHTML = '🔓 付费 ' + PRICE_LABEL + ' 免广告解锁';
                     }
                 }
             });
@@ -393,7 +438,7 @@ async function unlockReport() {
                     alert('支付未完成: ' + (err.errMsg || '请重试'));
                     if (btn) {
                         btn.disabled = false;
-                        btn.innerHTML = '🔓 立即解锁完整报告';
+                        btn.innerHTML = '🔓 付费 ' + PRICE_LABEL + ' 免广告解锁';
                     }
                 }
             });
@@ -402,7 +447,7 @@ async function unlockReport() {
             console.log('[pay] No ks API available, showing mock payment dialog');
             if (btn) {
                 btn.disabled = false;
-                btn.innerHTML = '🔓 立即解锁完整报告';
+                btn.innerHTML = '🔓 付费 ' + PRICE_LABEL + ' 免广告解锁';
             }
 
             // 显示模拟支付弹窗
@@ -426,7 +471,7 @@ async function unlockReport() {
         alert('解锁失败: ' + err.message);
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = '🔓 立即解锁完整报告';
+            btn.innerHTML = '🔓 付费 ' + PRICE_LABEL + ' 免广告解锁';
         }
     }
 }
