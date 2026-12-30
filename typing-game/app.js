@@ -192,9 +192,9 @@ const gameConfig = {
     difficulty: 'easy',
     category: 'animals',
     timeLimit: {
-        easy: 60,
-        medium: 60,
-        hard: 60
+        easy: 180,
+        medium: 180,
+        hard: 180
     },
     scoreMultiplier: {
         easy: 1,
