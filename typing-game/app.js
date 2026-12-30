@@ -105,6 +105,28 @@ const wordDatabase = {
         { english: 'lamp', chinese: '灯', hint: '照亮房间的东西', difficulty: 2 },
         { english: 'shoe', chinese: '鞋子', hint: '穿在脚上的', difficulty: 2 },
         { english: 'hat', chinese: '帽子', hint: '戴在头上的', difficulty: 1 }
+    ],
+    mistakes: [
+        { english: 'fog', chinese: '雾', hint: '注意开头是 f，别写成 sog', difficulty: 1 },
+        { english: 'rain', chinese: '雨', hint: '中间是 ai，别写成 rane', difficulty: 1 },
+        { english: 'also', chinese: '也', hint: 'a-l-s-o，别写成 asoe', difficulty: 1 },
+        { english: 'there', chinese: '那里 / 有', hint: '开头是 th，别写成 thery', difficulty: 1 },
+        { english: 'have', chinese: '有', hint: '就是 have，别多加字母写成 heave', difficulty: 1 },
+        { english: 'hour', chinese: '小时', hint: 'h 不发音但一定要写，别写成 hure', difficulty: 1 },
+        { english: 'trip', chinese: '旅行', hint: '开头是 t，别写成 rrip', difficulty: 1 },
+        { english: 'twice', chinese: '两次 / 两倍', hint: 'i 在 r 前面，别写成 twire', difficulty: 2 },
+        { english: 'phone', chinese: '电话 / 手机', hint: '别忘了开头的 p，别写成 shon', difficulty: 2 },
+        { english: 'before', chinese: '在……之前', hint: 'b-e-f-o-r-e，别写成 befcr', difficulty: 2 },
+        { english: 'nature', chinese: '自然', hint: '中间是 tur，别写成 nacher', difficulty: 2 },
+        { english: 'famous', chinese: '著名的', hint: '结尾是 mous，别写成 fomns', difficulty: 2 },
+        { english: 'noodles', chinese: '面条', hint: '开头是 n，有双 o，别写成 zoles', difficulty: 2 },
+        { english: 'mountain', chinese: '山', hint: '顺序是 t-a-i-n，别写成 mountian', difficulty: 2 },
+        { english: 'raincoat', chinese: '雨衣', hint: 'rain + coat，一个字母都不能少，别写成 raincot', difficulty: 2 },
+        { english: 'flood', chinese: '洪水', hint: '有两个 o，别写成 flod', difficulty: 2 },
+        { english: 'dumpling', chinese: '饺子', hint: '中间是 mpl，别写成 dumpting', difficulty: 3 },
+        { english: 'waterfall', chinese: '瀑布', hint: 'water + fall 合成的，别写成 wateasfall', difficulty: 3 },
+        { english: 'dangerous', chinese: '危险的', hint: '结尾是 ous，别写成 dangeres', difficulty: 3 },
+        { english: 'afternoon', chinese: '下午', hint: 'after + noon，noon 有双 o，别写成 afternorn', difficulty: 3 }
     ]
 };
 
@@ -423,7 +445,8 @@ function nextWord() {
                            gameConfig.difficulty === 'medium' ? 2 : 3;
     
     // Filter words by difficulty
-    const availableWords = words.filter(word => {
+    // 错题本分类跳过难度过滤：练习错词时全量出题
+    const availableWords = gameConfig.category === 'mistakes' ? words : words.filter(word => {
         // Include words at or below current difficulty level
         return word.difficulty <= difficultyLevel;
     });
