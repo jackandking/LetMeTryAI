@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>睡前跟练视频生成器 · 1元解锁高清发快手</title>
+<style>
+  :root{--bg:#0b0e18;--card:#151b2d;--line:#28314d;--ink:#eef1f8;--ink2:#9aa3bd;--accent:#9684d6;--ok:#13a06a;--warn:#c0392b;--gold:#ffd678}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px 60px}
+  header{background:radial-gradient(120% 120% at 50% 0%,#242048 0%,#0b0e18 72%);padding:32px 18px 22px;text-align:center;border-bottom:1px solid var(--line)}
+  header h1{font-size:22px;color:var(--gold);letter-spacing:.5px}
+  header p{margin-top:8px;font-size:13px;color:var(--ink2)}
+  section{display:none;padding-top:18px}
+  section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:15.5px;margin-bottom:10px}
+  .hint{font-size:12px;color:var(--ink2);margin-top:6px}
+  label{display:block;font-size:12px;color:var(--ink2);margin-bottom:5px}
+  input{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:11px 12px;font-size:15px;background:#101527;color:var(--ink);outline:none}
+  input:focus{border-color:var(--accent)}
+  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .chip{border:1.5px solid var(--line);background:#101527;border-radius:10px;padding:11px 6px;text-align:center;cursor:pointer;font-size:13px;color:var(--ink2)}
+  .chip.sel{border-color:var(--accent);background:#241f45;color:#fff;font-weight:700}
+  .chip small{display:block;font-size:11px;color:var(--ink2);margin-top:2px}
+  .colors{display:flex;gap:10px;margin-top:4px}
+  .cdot{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+  .cdot.sel{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+  .btn{display:block;width:100%;border:none;border-radius:11px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
+  .btn-main{background:linear-gradient(90deg,#8b77e0,#b39df0);color:#18122e;margin-top:14px}
+  .btn-pay{background:linear-gradient(90deg,#f0ac5f,#ffd678);color:#20180a;margin-top:10px}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+  .btn:disabled{opacity:.5}
+  .prog{height:10px;border-radius:6px;background:#101527;border:1px solid var(--line);overflow:hidden;margin-top:12px}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b77e0,#b39df0);transition:width .6s}
+  .stage{font-size:12.5px;color:var(--ink2);margin-top:8px;text-align:center}
+  video{width:100%;border-radius:12px;border:1px solid var(--line);background:#000;display:block}
+  .banner{border-radius:10px;padding:11px 13px;font-size:13px;margin-bottom:12px;display:none}
+  .banner.ok{display:block;background:#0f2a20;border:1px solid #1d5c42;color:#9adfc2}
+  .banner.err{display:block;background:#2a1414;border:1px solid #6b2a24;color:#f0a9a1}
+  .banner.pay{display:block;background:#2b2110;border:1px solid #6b5220;color:#f0d69a}
+  .price{font-size:28px;font-weight:800;color:var(--gold);text-align:center;margin:6px 0}
+  .foot{font-size:11px;color:#5c6584;text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>睡前跟练视频生成器</h1>
+    <p>选一个节奏、写下你的名字，自动生成一条专属竖屏跟练视频</p>
+  </header>
+  <div id="banner" class="banner"></div>
+
+  <section id="sec-form" class="on">
+    <div class="card">
+      <h2>① 选节奏预设</h2>
+      <div class="presets" id="presets">
+        <div class="chip sel" data-p="sleep60">睡前舒缓<small>60s · 96 BPM</small></div>
+        <div class="chip" data-p="easy60">轻松慢练<small>60s · 84 BPM</small></div>
+        <div class="chip" data-p="night30">速练<small>30s · 96 BPM</small></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>② 写上你的信息</h2>
+      <label>视频标题</label>
+      <input id="f-title" maxlength="24" value="睡前1分钟腹式呼吸">
+      <label style="margin-top:10px">副标题 / 口号</label>
+      <input id="f-slogan" maxlength="24" value="躺床就能悄悄练">
+      <label style="margin-top:10px">你的署名（显示在视频里）</label>
+      <input id="f-author" maxlength="16" placeholder="如 @小明">
+      <label style="margin-top:10px">结尾打卡暗号</label>
+      <input id="f-checkin" maxlength="8" value="练了">
+      <label style="margin-top:12px">高亮配色</label>
+      <div class="colors" id="colors">
+        <div class="cdot sel" data-c="purple" style="background:#9684d6"></div>
+        <div class="cdot" data-c="teal" style="background:#5ed1b4"></div>
+        <div class="cdot" data-c="blue" style="background:#58c4dd"></div>
+        <div class="cdot" data-c="gold" style="background:#f0ac5f"></div>
+      </div>
+      <div class="hint">全程含「慢收慢放 · 自然呼吸别憋气 · 不适即停」安全提示</div>
+    </div>
+    <button class="btn btn-main" id="go-btn">③ 生成并预览（免费）</button>
+  </section>
+
+  <section id="sec-job">
+    <div class="card">
+      <h2>正在生成你的跟练视频…</h2>
+      <div class="prog"><i id="prog-i"></i></div>
+      <div class="stage" id="stage-t">排队中</div>
+    </div>
+  </section>
+
+  <section id="sec-done">
+    <div class="card">
+      <h2>预览（带水印）</h2>
+      <video id="pv" controls playsinline></video>
+      <div class="banner pay" id="pay-box" style="margin-top:12px">
+        <div class="price">¥1.00</div>
+        <div style="text-align:center;font-size:13px">解锁无水印高清成片，一键发到自己的快手并挂载小程序卡</div>
+        <button class="btn btn-pay" id="pay-btn">支付 1 元解锁高清</button>
+        <div class="hint" id="pay-hint" style="text-align:center"></div>
+      </div>
+      <div id="unlocked-box" style="display:none">
+        <div class="banner ok" style="display:block">✅ 已解锁高清无水印成片</div>
+        <button class="btn btn-pay" id="pub-btn">下载并发布到我的快手</button>
+        <a class="btn btn-ghost" id="dl-btn" download="workout-video.mp4">直接下载高清 MP4</a>
+        <div class="hint" style="text-align:center">快手内将保存视频到相册并用原生发布（自动挂卡片）</div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" id="again-btn">再做一个</button>
+  </section>
+  <div class="foot">预览免费 · 高清 ¥1 · 快手原生发布</div>
+</div>
+<script>
+var API = 'https://letmetry.cn';
+var $ = function(id){return document.getElementById(id)};
+var show = function(id){ for (var s of document.querySelectorAll('section')) s.classList.remove('on'); $(id).classList.add('on'); };
+var banner = function(msg, cls){ var b=$('banner'); b.className='banner '+(cls||''); b.textContent=msg||''; };
+var IS_KS = (typeof ks !== 'undefined' && ks.navigateTo) || /miniProgram/i.test(navigator.userAgent);
+var preset='sleep60', accent='purple', jobId=null, orderNo=null, userUuid=null;
+try { userUuid = localStorage.getItem('wv_uuid'); if(!userUuid){ userUuid='u'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('wv_uuid',userUuid);} } catch(e){ userUuid='u'+Date.now().toString(36); }
+
+for (var c of document.querySelectorAll('#presets .chip')) c.onclick=function(){ document.querySelectorAll('#presets .chip').forEach(x=>x.classList.remove('sel')); this.classList.add('sel'); preset=this.dataset.p; };
+for (var c of document.querySelectorAll('#colors .cdot')) c.onclick=function(){ document.querySelectorAll('#colors .cdot').forEach(x=>x.classList.remove('sel')); this.classList.add('sel'); accent=this.dataset.c; };
+
+function poll(){
+  fetch(API+'/api/workout-video/status/'+jobId).then(r=>r.json()).then(st=>{
+    $('prog-i').style.width=(st.progress||0)+'%';
+    $('stage-t').textContent = ({queued:'排队中',tts:'合成旁白',mix:'混音',render:'绘制画面',mux:'合成成片',done:'完成'})[st.stage]||st.stage||'处理中';
+    if(st.status==='done'){ show('sec-done'); $('pv').src=API+'/api/workout-video/preview/'+jobId+'.preview.mp4?page='+Date.now(); }
+    else if(st.status==='error'){ banner('生成失败：'+(st.error||'未知错误'),'err'); show('sec-form'); }
+    else setTimeout(poll, 1500);
+  }).catch(e=>{ banner('网络异常，请重试','err'); show('sec-form'); });
+}
+
+$('go-btn').onclick=function(){
+  banner(''); this.disabled=true;
+  fetch(API+'/api/workout-video/create', {method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({preset:preset,accent:accent,title:$('f-title').value,slogan:$('f-slogan').value,author:$('f-author').value,checkin:$('f-checkin').value})
+  }).then(r=>r.json()).then(d=>{
+    this.disabled=false;
+    if(!d.ok){ banner(d.error||'提交失败','err'); return; }
+    jobId=d.jobId; orderNo=null; $('pay-box').style.display='block'; $('unlocked-box').style.display='none';
+    show('sec-job'); poll();
+  }).catch(e=>{ this.disabled=false; banner('网络异常','err'); });
+};
+
+$('pay-btn').onclick=function(){
+  this.disabled=true; $('pay-hint').textContent='创建订单中…';
+  fetch(API+'/api/workout-video/order',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({jobId:jobId,userUuid:userUuid})
+  }).then(r=>r.json()).then(async d=>{
+    if(!d.ok){ $('pay-btn').disabled=false; $('pay-hint').textContent=d.error||'下单失败'; return; }
+    orderNo=d.order.orderNo;
+    if(d.free){ unlockDone(); return; }
+    if(d.pay && d.pay.adapter==='mock'){
+      // 仅联调通道：走服务端验签确认，真实收款待快手担保支付资质开通
+      var c=await fetch(API+'/api/workout-video/pay/mock-confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderNo:orderNo})});
+      var cr=await c.json();
+      if(cr.ok) unlockDone(); else { $('pay-btn').disabled=false; $('pay-hint').textContent=cr.error||'模拟支付失败'; }
+    } else {
+      // 生产：跳转原生页调 ks.pay 唤起快手收银台
+      openNative();
+    }
+  }).catch(e=>{ $('pay-btn').disabled=false; $('pay-hint').textContent='网络异常'; });
+};
+
+function unlockDone(){
+  $('pay-box').style.display='none'; $('unlocked-box').style.display='block';
+  $('pay-btn').disabled=false;
+  $('dl-btn').href=API+'/api/workout-video/unlock/'+orderNo+'/'+jobId+'?userUuid='+encodeURIComponent(userUuid);
+}
+function openNative(){
+  var url='/pages/workout-video/workout-video?jobId='+encodeURIComponent(jobId)+'&orderNo='+encodeURIComponent(orderNo)+'&userUuid='+encodeURIComponent(userUuid);
+  if(IS_KS && typeof ks!=='undefined' && ks.navigateTo){ ks.navigateTo({url:url}); }
+  else banner('请在快手内打开以使用原生发布','err');
+}
+$('pub-btn').onclick=openNative;
+$('again-btn').onclick=function(){ show('sec-form'); };
+</script>
+</body>
+</html>
