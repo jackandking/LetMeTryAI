@@ -503,6 +503,36 @@ function displayWord(word) {
     } else {
         clearKeyboardHighlights();
     }
+    
+    // Read the word aloud
+    speakWord(word);
+}
+
+/**
+ * Speak the word aloud using the browser's speech synthesis
+ */
+function speakWord(word) {
+    try {
+        if (!('speechSynthesis' in window) || !window.speechSynthesis) return;
+        
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(word.english);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.85;  // 放慢语速，适合孩子跟读
+        utterance.pitch = 1.1;
+        
+        // Prefer an English voice when available
+        const voices = window.speechSynthesis.getVoices();
+        const voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        
+        window.speechSynthesis.speak(utterance);
+    } catch (err) {
+        // Speech is best-effort; never break the game over it
+        console.warn('Speech synthesis unavailable:', err);
+    }
 }
 
 /**
@@ -532,8 +562,32 @@ function handleInput(e) {
     if (!gameState.isPlaying || gameState.isPaused) return;
     
     const input = e.target;
-    const userInput = input.value.toLowerCase();
+    let userInput = input.value.toLowerCase();
     const targetWord = gameState.currentWord.english.toLowerCase();
+    
+    // 拒收错误字符：只保留与目标词匹配的最长前缀
+    // 输错的字符不会进入输入框，孩子无需按删除键
+    if (userInput.length > 0 && !targetWord.startsWith(userInput)) {
+        let validLen = 0;
+        while (validLen < userInput.length && userInput[validLen] === targetWord[validLen]) {
+            validLen++;
+        }
+        input.value = input.value.substring(0, validLen);
+        userInput = input.value.toLowerCase();
+        
+        // Wrong input feedback
+        input.classList.add('shake');
+        setTimeout(() => input.classList.remove('shake'), 300);
+        
+        // Track attempts
+        gameState.totalAttempts++;
+        
+        // Reset combo on wrong input
+        if (gameState.combo > 0) {
+            gameState.combo = 0;
+            updateStats();
+        }
+    }
     
     // Highlight matching letters
     highlightMatchingLetters(userInput, targetWord);
@@ -548,19 +602,6 @@ function handleInput(e) {
     // Check if complete word is typed
     if (userInput === targetWord) {
         handleCorrectAnswer();
-    } else if (userInput.length > 0 && !targetWord.startsWith(userInput)) {
-        // Wrong input
-        input.classList.add('shake');
-        setTimeout(() => input.classList.remove('shake'), 300);
-        
-        // Track attempts
-        gameState.totalAttempts++;
-        
-        // Reset combo on wrong input
-        if (gameState.combo > 0) {
-            gameState.combo = 0;
-            updateStats();
-        }
     }
 }
 
