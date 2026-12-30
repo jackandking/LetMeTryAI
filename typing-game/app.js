@@ -611,25 +611,40 @@ function displayWord(word) {
 
 /**
  * Speak the word aloud using the browser's speech synthesis
+ * 采用"最新者生效"守卫：打字快时连续切换单词，只有最新一个词会被朗读，
+ * 防止部分浏览器 cancel() 清不掉已入队未开念的条目导致语音积压（
+ * 表现为：屏幕已切到下一个词，扬声器还在念上一个词）
  */
+let currentUtterance = null;
+
 function speakWord(word) {
     try {
         if (!('speechSynthesis' in window) || !window.speechSynthesis) return;
         
-        window.speechSynthesis.cancel();
+        const synth = window.speechSynthesis;
+        synth.cancel();
+        
         const utterance = new SpeechSynthesisUtterance(word.english);
         utterance.lang = 'en-US';
         utterance.rate = 0.85;  // 放慢语速，适合孩子跟读
         utterance.pitch = 1.1;
         
         // Prefer an English voice when available
-        const voices = window.speechSynthesis.getVoices();
+        const voices = synth.getVoices();
         const voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
         if (voice) {
             utterance.voice = voice;
         }
         
-        window.speechSynthesis.speak(utterance);
+        currentUtterance = utterance;
+        
+        // cancel 后留一拍再入队，绕开 cancel/speak 竞态；期间若又切了新词，
+        // 这个旧定时器会因守卫失效而自动作废
+        setTimeout(() => {
+            if (currentUtterance === utterance) {
+                synth.speak(utterance);
+            }
+        }, 120);
     } catch (err) {
         // Speech is best-effort; never break the game over it
         console.warn('Speech synthesis unavailable:', err);
@@ -901,6 +916,12 @@ function togglePause() {
  */
 function endGame() {
     gameState.isPlaying = false;
+    
+    // 清掉待播语音：游戏结束后不再念单词
+    currentUtterance = null;
+    if ('speechSynthesis' in window && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+    }
     
     // Stop timer
     if (gameState.timer) {
