@@ -131,8 +131,13 @@
     { id: 539, url: "https://letmetry.cn/images/8c347da2-d365-4bba-9f12-b63fd7407a80.jpg" }
   ];
   // 全站统一 VIP 门禁：非 VIP 仅可抽 coverage>=50 的合规图；VIP 解锁全部
-  if (typeof VipGate !== 'undefined') {
+  // 例外：?id=<mysql_id> 深链（星火老任务挂载的指定照片）放行单图，避免老任务打不开；
+  // 轮播池与看广告奖励池仍受门禁约束，放行面严格收敛在显式指定的那一张图。
+  var _hasDeepLink = (function(){ try { return !!new URLSearchParams(location.search).get('id'); } catch(e){ return false; } })();
+  if (typeof VipGate !== 'undefined' && !_hasDeepLink) {
     IMAGES = VipGate.filterScratchPool(IMAGES);
+  }
+  if (typeof VipGate !== 'undefined') {
     VipGate.mountBanner('vip-banner', '攒够美分自动成为 VIP，解锁全部珍藏美女');
   }
   var THUMB = 140;         // 马赛克单元参考
@@ -239,13 +244,16 @@
   var curIsBonus = false;
 
   // 按 id 从后端动态取图（不在写死数组时使用）。后端 /mysql/query 已开启 CORS(*)
+  // 深链 ?id=N 老任务兼容：单图模式绕过 coverage VIP 门禁，轮播/奖励池不受影响
   function fetchBeautyUrl(id){
     var safeId = parseInt(id, 10);
     if (isNaN(safeId)) return Promise.resolve(null);
+    var vipSql = (typeof VipGate !== 'undefined' && !VipGate.isVip() && !singleMode)
+      ? " AND (coverage_pct IS NULL OR coverage_pct >= 50)" : "";
     return fetch('https://letmetry.cn/mysql/query', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sql: "SELECT image_url FROM beauty_images WHERE id=" + safeId + " AND deleted=0 AND review_status='approved'" + (typeof VipGate !== 'undefined' && !VipGate.isVip() ? " AND (coverage_pct IS NULL OR coverage_pct >= 50)" : "") })
+      body: JSON.stringify({ sql: "SELECT image_url FROM beauty_images WHERE id=" + safeId + " AND deleted=0 AND review_status='approved'" + vipSql })
     }).then(function(r){ return r.json(); }).then(function(arr){
       if (Array.isArray(arr) && arr.length) return arr[0].image_url || null;
       if (arr && arr.data && arr.data.length) return arr.data[0].image_url || null;
