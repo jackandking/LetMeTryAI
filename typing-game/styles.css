@@ -309,27 +309,59 @@ h1 {
    Hands Visual - finger guidance
    ========================================================================== */
 
-.hands-visual {
+.keyboard-with-hands {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    margin-bottom: 10px;
-    padding: 5px 10px;
-    background: #f8f9fa;
-    border-radius: 15px;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
 }
 
-.hands-visual svg {
+.keyboard-with-hands .keyboard-visual {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+}
+
+.hands-side {
+    display: flex;
+    align-items: center;
+}
+
+.hands-side svg {
     display: block;
-    width: 100%;
-    max-width: 300px;
+    width: 110px;
     height: auto;
 }
 
 .hands-caption {
     font-size: 11px;
     color: #888;
-    margin-top: 2px;
+    text-align: center;
+    margin: 0 0 15px;
+}
+
+@media (max-width: 768px) {
+    /* 窄屏：两只手并排一行放到键盘上方，不再挤占单词区 */
+    .hands-side {
+        order: 1;
+    }
+    .hands-side svg {
+        width: 72px;
+    }
+    .keyboard-with-hands .keyboard-visual {
+        order: 2;
+        flex: 1 1 100%;
+    }
+    .hands-caption {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .hands-side svg {
+        width: 58px;
+    }
 }
 
 .hand-palm {
@@ -1169,10 +1201,6 @@ h1 {
         background: #3d3d5c;
     }
     
-    .hands-visual {
-        background: #3d3d5c;
-    }
-    
     .hands-caption {
         color: #aaa;
     }
@@ -1221,7 +1249,7 @@ h1 {
     .game-stats,
     .game-actions,
     .keyboard-visual,
-    .hands-visual,
+    .keyboard-with-hands,
     .celebration-container,
     .floating-messages {
         display: none !important;
