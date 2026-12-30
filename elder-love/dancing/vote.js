@@ -111,10 +111,15 @@ function showAd() {
     if (selectedDanceIndex === null) { alert('请先选择一支舞！'); return; }
     saveVote();
     if (typeof ks !== 'undefined' && ks.navigateTo) {
-        if (!confirm('接下来将播放一段广告，结束后即可查看投票结果，是否继续？')) return;
-        ks.navigateTo({
-            url: "/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=elder-love/dancing",
-        });
+        var adMsg = '接下来将播放一段广告，结束后即可查看投票结果，是否继续？';
+        var goAd = function () {
+            ks.navigateTo({
+                url: "/pages/showRewardedVideoAd/showRewardedVideoAd?result_page_id=elder-love/dancing",
+            });
+        };
+        if (typeof window.ksAdConfirm === 'function') { window.ksAdConfirm(adMsg, goAd); return; }
+        if (!confirm(adMsg)) return;
+        goAd();
     } else {
         window.location.href = 'vote.html?showResults=true';
     }

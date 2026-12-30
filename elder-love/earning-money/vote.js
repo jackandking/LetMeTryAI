@@ -167,16 +167,21 @@ function showAd() {
     
     // Check if running in Kuaishou environment
     if (typeof ks !== 'undefined' && ks.showAd) {
-        if (!confirm('接下来将播放一段广告，结束后即可查看投票结果，是否继续？')) return;
-        ks.showAd({
-            success: function() {
-                window.location.href = 'vote.html?showResults=true';
-            },
-            fail: function() {
-                // If ad fails, still show results
-                window.location.href = 'vote.html?showResults=true';
-            }
-        });
+        var adMsg = '接下来将播放一段广告，结束后即可查看投票结果，是否继续？';
+        var goAd = function () {
+            ks.showAd({
+                success: function() {
+                    window.location.href = 'vote.html?showResults=true';
+                },
+                fail: function() {
+                    // If ad fails, still show results
+                    window.location.href = 'vote.html?showResults=true';
+                }
+            });
+        };
+        if (typeof window.ksAdConfirm === 'function') { window.ksAdConfirm(adMsg, goAd); return; }
+        if (!confirm(adMsg)) return;
+        goAd();
     } else {
         // If not in Kuaishou environment, directly show results
         window.location.href = 'vote.html?showResults=true';
