@@ -878,8 +878,18 @@ async function main() {
     const submitBtn = activePage.locator(specificSubmitSelector).first();
 
     if (await submitBtn.isVisible()) {
-        console.log('Found Submit button (specific selector), clicking...');
+        const btnInfo = await submitBtn.evaluate(el => ({
+            text: (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+            disabled: el.disabled === true || el.classList.contains('is-disabled'),
+            html: el.outerHTML.slice(0, 220)
+        }));
+        console.log('Found Submit button (specific selector):', JSON.stringify(btnInfo));
         await submitBtn.click();
+        const afterClick = await submitBtn.evaluate(el => ({
+            text: (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+            disabled: el.disabled === true || el.classList.contains('is-disabled')
+        })).catch(() => null);
+        console.log('Submit button after click:', JSON.stringify(afterClick));
 
         const outcome = await waitForSubmissionOutcome(activePage, BASE_URL);
         if (outcome.success) {
@@ -891,6 +901,29 @@ async function main() {
                 console.log('❌ Submission Error:', outcome.messageText);
             } else {
                  console.log(`❓ Unknown status. Current URL: ${outcome.currentUrl}`);
+            }
+            // Unknown status does not throw, so the catch-block forensics never run.
+            // Dump page state + all visible messages to diagnose why no toast appeared.
+            try {
+                await reportDialogStack(activePage, 'unknown-submit');
+                const allMessages = await activePage.locator('.el-message__content, .ks-message__content, .ks-notification, .el-message, [class*="message"]')
+                    .allInnerTexts().catch(() => []);
+                console.log('🔎 [unknown-submit] visible messages:', JSON.stringify(allMessages.filter(x => x && x.trim()).slice(0, 20)));
+                // Broader capture: form validation errors + any visible error-ish text
+                const errorTexts = await activePage.locator('.ks-form-item__error, .el-form-item__error, [class*="error"], [class*="tip"]')
+                    .allInnerTexts().catch(() => []);
+                console.log('🔎 [unknown-submit] form errors/tips:', JSON.stringify(errorTexts.filter(x => x && x.trim()).slice(0, 30)));
+                const bodyText = await activePage.locator('body').innerText().catch(() => '');
+                const errLines = bodyText.split('\n').map(s => s.trim()).filter(s => /失败|错误|请选择|请填写|不能为空|未通过|异常|必填|请上传|签署|协议/.test(s));
+                console.log('🔎 [unknown-submit] error lines in body:', JSON.stringify(errLines.slice(0, 20)));
+                const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+                const dir = path.resolve('/Users/jak/LetMeTryAI/.automation/.local/logs/publish-errors');
+                ensureParentDirectory(path.join(dir, '.keep'));
+                await activePage.screenshot({ path: path.join(dir, `${appId}-unknown-submit-${stamp}.png`) }).catch(() => {});
+                fs.writeFileSync(path.join(dir, `${appId}-unknown-submit-${stamp}.html`), await activePage.content());
+                console.log(`📄 Unknown-submit state dumped (${stamp})`);
+            } catch (e) {
+                console.log('⚠️ Unknown-submit forensics failed:', e.message);
             }
         }
     } else {

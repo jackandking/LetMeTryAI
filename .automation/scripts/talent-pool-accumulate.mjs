@@ -163,7 +163,7 @@ fs.writeFileSync(POOL_FILE, JSON.stringify(pool, null, 1));
 const T = Object.values(pool.talents);
 const tier = t => T.filter(a => a.tier === t).length;
 const lines = [
-  `# 达人数据积累日报 · ${TODAY}`,
+  `# [B1 · 底座] 达人数据积累日报 · ${TODAY}`,
   '',
   `> 第 ${pool.meta.runs} 次运行 · 主库累计 ${T.length} 达人`,
   '',
@@ -191,6 +191,15 @@ const lines = [
   ...T.filter(a => a.tier === 'S').sort((a, b) => b.totalEnters - a.totalEnters)
     .map(a => `| ${a.name} | ${a.peakFans} | ${a.totalVideos} | ${a.totalEnters} | ${a.ctr}% | ${a.cat} | ${a.lastSeen} |`),
   '',
+  // B1 加强：活跃度衰减预警 —— S/A 级但超过 30 天无新挂载，投放前先看谁已沉默
+  '## ⚠️ 流失预警（S/A 级久未活跃）',
+  '',
+  '| 昵称 | 等级 | 粉丝 | 进入 | 垂类 | 沉默天数 | 最近活跃 |',
+  '|---|---|---:|---:|---|---:|---|',
+  ...T.filter(a => (a.tier === 'S' || a.tier === 'A') && a.lastSeen < addDays(TODAY, -CFG.activeWindowDays))
+    .sort((a, b) => b.totalEnters - a.totalEnters).slice(0, 15)
+    .map(a => `| ${a.name} | ${a.tier} | ${a.peakFans} | ${a.totalEnters} | ${a.cat} | ${Math.floor((Date.now() - new Date(a.lastSeen + 'T00:00:00Z').getTime()) / 86400000)} | ${a.lastSeen} |`),
+  '',
   '---',
   '',
   '> ⚠️ UID 缺口：openId 非 uid，无法直接用于「指定达人」任务；OpenAPI 无 @/私信接口。',
@@ -200,3 +209,41 @@ const dailyFile = path.join(POOL_DIR, 'daily', TODAY + '.md');
 fs.writeFileSync(dailyFile, lines.join('\n'));
 console.log(`[3] 主库 ${T.length} 达人 · 日报: ${dailyFile}`);
 console.log(`[✓] 新增 ${changes.newTalents.length} / 升级 ${changes.upgraded.length}`);
+
+// ── 邮件可视副本（B1 · 底座）：走 Vault SMTP，仅发 CEO 本人，带幂等标记 ──
+// 2026-12-22 Owner 授权：B 系列日报每天发邮箱，标题带 [Bn · 底座] 标签。
+// 注意：--no-fetch 调试重跑不重复发信（幂等标记挡住）。
+const B1_MAIL_MARK = '<!-- B1_MAIL_SENT -->';
+const dailyText = fs.readFileSync(dailyFile, 'utf8');
+if (!dailyText.includes(B1_MAIL_MARK)) {
+  try {
+    const { createRequire } = await import('module');
+    const req = createRequire(import.meta.url);
+    const { sendViaVault } = req('/Users/jak/LetMeTryAI/.harness/scripts/lib/smtp-mail.cjs');
+    const { buildReportHtml } = req('/Users/jak/LetMeTryAI/.harness/scripts/lib/md-to-html.cjs');
+    const info = await sendViaVault({
+      to: 'jackandking@163.com',
+      subject: `[B1 · 底座] 达人数据积累日报 ${TODAY} · 主库 ${T.length} / 今日 +${changes.newTalents.length}`,
+      text: [
+        `B1（F2）达人数据积累日报 · ${TODAY}`,
+        '可靠性底座：纯本地脚本，无本地登录态依赖',
+        '', dailyText, '',
+        '—— 可视副本，仅发 Yingjie 本人。',
+      ].join('\n'),
+      html: buildReportHtml({
+        badge: 'B1 · 底座', badgeColor: '#0f766e',
+        title: '达人数据积累日报',
+        subtitle: `${TODAY} · 主库 ${T.length} / 今日 +${changes.newTalents.length} · 纯本地脚本，无本地登录态依赖`,
+        alerts: [{ text: '⚠️ UID 缺口：openId 非 uid，无法直接用于「指定达人」任务；OpenAPI 无 @/私信接口——能筛人，暂不能触达人。', level: 'warn' }],
+        bodyMd: dailyText,
+        source: dailyFile,
+      }),
+      fromName: 'B1·达人库底座（F2）',
+    });
+    console.log(`[邮件] OK (${info.user || 'smtp'} → jackandking@163.com)`);
+    try { fs.appendFileSync(dailyFile, `${B1_MAIL_MARK}\n`); } catch {}
+  } catch (e) {
+    console.error(`[邮件] 失败（不影响主闭环）: ${e.message}`);
+    try { fs.appendFileSync(dailyFile, `\n- [B1 邮件异常] ${e.message}\n`); } catch {}
+  }
+}

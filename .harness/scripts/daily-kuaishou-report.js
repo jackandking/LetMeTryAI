@@ -27,6 +27,7 @@ import {
     resolveRuntimeDir
 } from './lib/runtime-paths.js';
 import { buildUsageReport, formatEmailBody as formatAdoptionEmail } from './lib/usage-report-builder.js';
+import { enrichTargets, recentPlanIds } from './lib/plan-target-cache.mjs';
 import { requestOfficialAccessToken } from './kuaishou-follow-api.js';
 import { loadFollowAppConfigs } from './kuaishou-follow-config.js';
 
@@ -1145,6 +1146,15 @@ async function main() {
 
         // 3. Fetch stats for each task
         const results = await fetchAllStats(tasks, cookies);
+
+        // 3.5 补真实落地页 target（增量缓存，仅近 14 天首现的新 plan 查 detail；供 B3 报告人工校验）
+        try {
+            const cutoff = dateOffset(dateStr, -14);
+            const onlyIds = recentPlanIds(CONFIG.outputDir, cutoff);
+            await enrichTargets(results, cookies, { log, onlyIds });
+        } catch (e) {
+            log(`WARN: target 增量补齐失败（不影响 stats 主流程）: ${e.message}`);
+        }
 
         // 4. Generate report
         log('INFO', 'Generating report...');

@@ -78,7 +78,7 @@ function wrap76(s) { return String(s).replace(/.{1,76}/g, m => m + '\r\n').repla
 function encHeader(s) { return `=?UTF-8?B?${b64(s)}?=`; }
 
 /** 隐式 TLS SMTP 会话：220 → EHLO → AUTH LOGIN → MAIL/RCPT/DATA → QUIT */
-async function sendSmtpMail(cfg, { to, subject, text, from, fromName }) {
+async function sendSmtpMail(cfg, { to, subject, text, html, from, fromName }) {
   const sock = tls.connect({ host: cfg.host, port: cfg.port, servername: cfg.host, timeout: 15000 });
   sock.setEncoding('utf8');
   let buf = '', current = [], replies = [], waiter = null, fatal = null;
@@ -142,10 +142,32 @@ async function sendSmtpMail(cfg, { to, subject, text, from, fromName }) {
       `Date: ${new Date().toUTCString()}`,
       `Message-ID: <${Date.now()}.${Math.random().toString(36).slice(2)}@${os.hostname()}>`,
       'MIME-Version: 1.0',
-      'Content-Type: text/plain; charset=UTF-8',
-      'Content-Transfer-Encoding: base64',
-    ].join('\r\n');
-    const payload = `${headers}\r\n\r\n${wrap76(b64(text))}\r\n.`;
+    ];
+    let payload;
+    if (html) {
+      // multipart/alternative：纯文本兜底 + HTML 富文本，客户端优先渲染后者。
+      // 每个 part 单独 base64 + 76 列折行；boundary 保证不与正文相撞。
+      const boundary = `----=_Bnd_${Date.now()}.${Math.random().toString(36).slice(2)}`;
+      headers.push(`Content-Type: multipart/alternative; boundary="${boundary}"`);
+      const part = (type, body) => [
+        `--${boundary}`,
+        `Content-Type: ${type}; charset=UTF-8`,
+        'Content-Transfer-Encoding: base64',
+        '',
+        wrap76(b64(body || '')),
+      ].join('\r\n');
+      payload = [
+        headers.join('\r\n'),
+        '',
+        part('text/plain', text),
+        part('text/html', html),
+        `--${boundary}--`,
+        '.',
+      ].join('\r\n');
+    } else {
+      headers.push('Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64');
+      payload = `${headers.join('\r\n')}\r\n\r\n${wrap76(b64(text))}\r\n.`;
+    }
     await cmd(payload, 250);
     try { await cmd('QUIT', 221); } catch { /* 部分服务器 QUIT 不回 221，忽略 */ }
     return true;
@@ -155,9 +177,9 @@ async function sendSmtpMail(cfg, { to, subject, text, from, fromName }) {
 }
 
 /** 一步到位：Vault 取凭据 → 163 SMTP 直发。错误已脱敏（不含 token/授权码）。 */
-async function sendViaVault({ to, subject, text, from, fromName }) {
+async function sendViaVault({ to, subject, text, html, from, fromName }) {
   const cfg = await loadSmtpConfig();
-  await sendSmtpMail(cfg, { to, subject, text, from, fromName });
+  await sendSmtpMail(cfg, { to, subject, text, html, from, fromName });
   return { host: cfg.host, user: cfg.user };
 }
 

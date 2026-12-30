@@ -3,6 +3,8 @@
 // 用法: node publish-kuaishou-api.mjs <appId> <appName> [profileId] [sourceTaskId]
 import fs from 'fs';
 import { enforceKuaishouImageCoverage, formatGateError } from './ks-image-coverage-gate.js';
+// 统一发布收口层（2026-12-30）：与 G1 共用跨进程自适应节奏，避免绕过闸打穿平台限制
+import { gateAcquire, gateRecord } from '/Users/jak/WorkBuddy/2026-11-16-06-47-45/money-flywheel/scripts/publish-gate.mjs';
 
 const AUTH_FILE = '/Users/jak/LetMeTryAI/.automation/.local/auth/kuaishou_auth.json';
 const BASE_URL = 'https://daren.kuaishou.com';
@@ -80,6 +82,16 @@ async function main() {
   const coverageGate = await enforceKuaishouImageCoverage(appId);
   if (!coverageGate.allowed) { err(formatGateError(coverageGate)); process.exit(1); }
   if (coverageGate.applied) ok(`[KS_IMAGE_COVERAGE_GATE] 图片 id=${coverageGate.imageId} coverage=${coverageGate.coverage} > 50`);
+
+  // ★ 整条任务链前置节流（主节奏，与 G1 一致，跨进程共享自适应间隔）
+  //   队列驱动时（QUEUE_DRIVEN=1）由队列统一 gateAcquire，这里跳过避免重复等待/重复预约
+  const gateTag = `ks-api:${profileId}`;
+  if (process.env.QUEUE_DRIVEN !== '1') {
+    const waited = await gateAcquire(gateTag);
+    if (waited > 0) console.log(`  [发布闸] 全局间隔等待 ${(waited / 1000).toFixed(0)}s（自适应间隔，见 money-flywheel/logs/publish-gate-state.json）`);
+  }
+  let gateRecorded = false;
+  const isRateLimited = (r) => r?.data?.status === 0 && /操作太快|稍后重试|频繁|rate.?limit|too many/i.test(String(r?.data?.message || r?.message || ''));
 
   // 1) 取模板详情
   log('\n[1] distribution/detail');
@@ -180,10 +192,26 @@ async function main() {
     taskMountType: template.taskMountType || 1,
     examples: [],
   };
-  const create = await apiPost('/rest/pc/creator/marketing/distribution/create', payload);
-  if (create.result !== 1) throw new Error(`create 失败: result=${create.result}, message=${create.message}`);
-  ok(`🎉 提交成功！Plan ID: ${create.data?.distributionPlanId}`);
-  ok('已进入审核，预计 3-5 个工作日');
+  // 由队列驱动时（QUEUE_DRIVEN=1）不重复 gateRecord，由队列回写统一记账
+  const recordGate = process.env.QUEUE_DRIVEN !== '1';
+  try {
+    const create = await apiPost('/rest/pc/creator/marketing/distribution/create', payload);
+    const planId = create?.data?.distributionPlanId;
+    gateRecorded = true;
+    if (create.result !== 1 || !planId) {
+      const rl = isRateLimited(create);
+      if (recordGate) gateRecord(rl ? '419' : 'fail', gateTag);
+      const e = new Error(`create 失败: result=${create.result}, message=${JSON.stringify(create.data?.message || create.message || '')}`);
+      if (rl) e.rateLimited = true;
+      throw e;
+    }
+    if (recordGate) gateRecord('ok', gateTag);
+    ok(`🎉 提交成功！Plan ID: ${planId}`);
+    ok('已进入审核，预计 3-5 个工作日');
+  } catch (e) {
+    if (!gateRecorded && recordGate) gateRecord('fail', gateTag);
+    throw e;
+  }
 }
 
-main().catch(e => { err(e.message); process.exit(1); });
+main().catch(e => { err(e.message); process.exit(e.rateLimited ? 42 : 1); });
