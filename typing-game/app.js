@@ -282,7 +282,7 @@ const encouragingMessages = [
  */
 const gameConfig = {
     difficulty: 'easy',
-    category: 'animals',
+    category: 'mistakes',
     timeLimit: {
         easy: 180,
         medium: 180,
@@ -349,7 +349,7 @@ function loadProgress() {
     if (savedProgress) {
         const progress = JSON.parse(savedProgress);
         gameConfig.difficulty = progress.difficulty || 'easy';
-        gameConfig.category = progress.category || 'animals';
+        gameConfig.category = progress.category || 'mistakes';
     }
 }
 
