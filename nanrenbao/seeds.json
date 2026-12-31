@@ -1,21 +1,21 @@
 {
   "version": 1,
-  "updated_at": "2026-12-30T01:05:02.730220Z",
+  "updated_at": "2026-12-31T01:05:03.277508Z",
   "source": "evolve.py",
   "note": "胜出 DNA 维度与冠军种子；skill 运行时 fetch 失败回退内置兜底。",
   "dimension_leaderboard": {
     "style": [
       {
         "value": "古装军旅时尚大片·东方史诗·电影感·超写实",
-        "sum": 311,
+        "sum": 312,
         "n": 1,
-        "avg": 311.0
+        "avg": 312.0
       },
       {
         "value": "电影感·东方武侠时尚大片·超写实",
-        "sum": 82,
+        "sum": 85,
         "n": 1,
-        "avg": 82.0
+        "avg": 85.0
       },
       {
         "value": "电影感·异域华贵时尚大片·超写实",
@@ -39,15 +39,15 @@
     "lighting": [
       {
         "value": "黎明金色顶光 + 塞风寒雾（高反差·电影感暖调）",
-        "sum": 311,
+        "sum": 312,
         "n": 1,
-        "avg": 311.0
+        "avg": 312.0
       },
       {
         "value": "冷调晨雾柔光·漫射散射·电影感冷调调色",
-        "sum": 82,
+        "sum": 85,
         "n": 1,
-        "avg": 82.0
+        "avg": 85.0
       },
       {
         "value": "蓝调雪光·暖窗补光",
@@ -71,21 +71,21 @@
     "wardrobe": [
       {
         "value": "月白狐火纹长袍（全遮蔽 opaque proper coverage, elegant gown）",
-        "sum": 1008,
+        "sum": 1012,
         "n": 1,
-        "avg": 1008.0
+        "avg": 1012.0
       },
       {
         "value": "赤色绣金丝战袍（银甲叶镶边·革带束腰·全遮蔽不透明，着衣非内衣），紧裹丰盈巨乳呈饱满曲线; NEVER 露点/透视/高透",
-        "sum": 311,
+        "sum": 312,
         "n": 1,
-        "avg": 311.0
+        "avg": 312.0
       },
       {
         "value": "冰川天女冰绡仙裙（冰纹，全遮蔽 opaque proper coverage, elegant celestial gown）",
-        "sum": 201,
+        "sum": 205,
         "n": 1,
-        "avg": 201.0
+        "avg": 205.0
       },
       {
         "value": "月白束袖劲装长袍（全遮蔽 opaque proper coverage, elegant gown）",
@@ -103,21 +103,21 @@
     "mood": [
       {
         "value": "妖异·青丘九尾",
-        "sum": 1008,
+        "sum": 1012,
         "n": 1,
-        "avg": 1008.0
+        "avg": 1012.0
       },
       {
         "value": "英气·飒爽·自信·威严",
-        "sum": 311,
+        "sum": 312,
         "n": 1,
-        "avg": 311.0
+        "avg": 312.0
       },
       {
         "value": "冰魄·冰川仙子",
-        "sum": 201,
+        "sum": 205,
         "n": 1,
-        "avg": 201.0
+        "avg": 205.0
       },
       {
         "value": "冷冽·侠女拔剑",
@@ -135,15 +135,15 @@
     "composition": [
       {
         "value": "中景全身环境人像·点将台执枪立马式（区别于纯中近景）",
-        "sum": 311,
+        "sum": 312,
         "n": 1,
-        "avg": 311.0
+        "avg": 312.0
       },
       {
         "value": "中近景环境人像·冷山雾虚化背景",
-        "sum": 82,
+        "sum": 85,
         "n": 1,
-        "avg": 82.0
+        "avg": 85.0
       },
       {
         "value": "中近景环境人像·暖金虚化背景",
@@ -167,15 +167,15 @@
     "camera": [
       {
         "value": "85mm",
-        "sum": 4249,
+        "sum": 4292,
         "n": 247,
-        "avg": 17.2
+        "avg": 17.4
       },
       {
         "value": "50mm",
-        "sum": 21,
+        "sum": 22,
         "n": 2,
-        "avg": 10.5
+        "avg": 11.0
       },
       {
         "value": "85mm f/1.8 shallow depth of field.",
@@ -199,9 +199,9 @@
     "body_type": [
       {
         "value": "极饱满丰硕巨乳 + 明显 G 罩杯以上 + 丰盈腰臀曲线 + 战袍勾勒 + 修长腿部",
-        "sum": 311,
+        "sum": 312,
         "n": 1,
-        "avg": 311.0
+        "avg": 312.0
       },
       {
         "value": "极饱满丰硕巨乳 + 明显 G 罩杯以上 + 丰盈腰臀曲线 + 紧身旗袍勾勒 + 修长腿部",
@@ -223,9 +223,9 @@
       },
       {
         "value": "极饱满丰硕巨乳 + 明显 G 罩杯以上 + 深 V 乳沟 + 丰盈腰臀曲线 + 修长腿部",
-        "sum": 3177,
+        "sum": 3213,
         "n": 188,
-        "avg": 16.9
+        "avg": 17.1
       }
     ]
   },
@@ -233,7 +233,7 @@
     {
       "table": "beauty_images",
       "id": 826,
-      "view_count": 1008,
+      "view_count": 1012,
       "dna": {
         "subject": "九尾狐（山海经·青丘）reinterpret，非真人仿冒",
         "scene": "青丘月下·九尾如焰·狐火幽幽",
@@ -257,7 +257,7 @@
     {
       "table": "beauty_images",
       "id": 673,
-      "view_count": 311,
+      "view_count": 312,
       "dna": {
         "subject": "穆桂英（杨家将·巾帼元帅）reinterpret，非真人仿冒",
         "scene": "塞外点将台晨光·赤色战袍·令旗猎猎",
@@ -279,7 +279,7 @@
     {
       "table": "beauty_images",
       "id": 764,
-      "view_count": 201,
+      "view_count": 205,
       "dna": {
         "subject": "冰川天女（冰川天女传·冰宫）reinterpret，非真人仿冒",
         "scene": "冰川天女宫·冰峰玉阙·雪月交辉",
