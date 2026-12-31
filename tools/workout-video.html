@@ -176,10 +176,15 @@ $('pay-btn').onclick=function(){
     orderNo=d.order.orderNo;
     if(d.free){ unlockDone(); return; }
     if(d.pay && d.pay.adapter==='mock'){
-      // 仅联调通道：走服务端验签确认，真实收款待快手担保支付资质开通
-      var c=await fetch(API+'/api/workout-video/pay/mock-confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderNo:orderNo})});
-      var cr=await c.json();
-      if(cr.ok) unlockDone(); else { $('pay-btn').disabled=false; $('pay-hint').textContent=cr.error||'模拟支付失败'; }
+      // 仅联调通道：走服务端验签确认；生产未开 confirm 时明确提示审核中
+      try{
+        var c=await fetch(API+'/api/workout-video/pay/mock-confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderNo:orderNo})});
+        var cr=await c.json();
+        if(cr.ok){ unlockDone(); } else { $('pay-btn').disabled=false; $('pay-hint').textContent=cr.error||'支付暂未开通'; }
+      }catch(e){
+        $('pay-btn').disabled=false;
+        $('pay-hint').textContent='支付通道审核中，暂不能解锁；高清视频开通后可凭订单号补解锁';
+      }
     } else {
       // 生产：跳转原生页调 ks.pay 唤起快手收银台
       openNative();
