@@ -509,6 +509,13 @@ h1 {
     font-size: 13px;
 }
 
+.floating-message.graduation-message {
+    background: #ffd700;
+    color: #5a4500;
+    border: 2px solid #ffa500;
+    font-weight: bold;
+}
+
 /* ==========================================================================
    Visual Keyboard
    ========================================================================== */

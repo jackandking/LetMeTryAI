@@ -170,6 +170,98 @@ function clearFingerHighlights() {
 }
 
 /**
+ * Mistake-book graduation: 连续答对 10 次的错词标记为"已纠正"，
+ * 之后不再出现在错题本练习池中。进度存 localStorage，跨局累计。
+ */
+const MISTAKE_PROGRESS_KEY = 'typingGame_mistakeProgress';
+const MISTAKE_GRADUATE_STREAK = 10;
+
+function getMistakeProgress() {
+    try {
+        return JSON.parse(localStorage.getItem(MISTAKE_PROGRESS_KEY)) || {};
+    } catch (err) {
+        return {};
+    }
+}
+
+function saveMistakeProgress(progress) {
+    try {
+        localStorage.setItem(MISTAKE_PROGRESS_KEY, JSON.stringify(progress));
+    } catch (err) {
+        console.warn('Failed to save mistake progress:', err);
+    }
+}
+
+function getCorrectedMistakeWords() {
+    const progress = getMistakeProgress();
+    return new Set(
+        Object.keys(progress).filter(w => progress[w] && progress[w].corrected)
+    );
+}
+
+/**
+ * 更新错词的连续正确计数
+ * @param {string} word - 单词
+ * @param {boolean} isCorrect - 本次是否书写正确（打错/跳过则清零）
+ * @returns {boolean|null} 是否刚毕业（null = 非错题本单词）
+ */
+function updateMistakeStreak(word, isCorrect) {
+    if (gameConfig.category !== 'mistakes' || !word) return null;
+    
+    const progress = getMistakeProgress();
+    const entry = progress[word] || { streak: 0 };
+    if (entry.corrected) return null;
+    
+    if (isCorrect) {
+        entry.streak += 1;
+        if (entry.streak >= MISTAKE_GRADUATE_STREAK) {
+            entry.corrected = true;
+            entry.correctedAt = new Date().toISOString();
+            progress[word] = entry;
+            saveMistakeProgress(progress);
+            updateMistakeButtonLabel();
+            return true;
+        }
+    } else {
+        entry.streak = 0;
+    }
+    
+    progress[word] = entry;
+    saveMistakeProgress(progress);
+    return false;
+}
+
+/**
+ * 毕业时的浮动庆祝消息
+ */
+function showGraduationMessage(word) {
+    const container = document.getElementById('floatingMessages');
+    if (!container) return;
+    
+    const msgElement = document.createElement('div');
+    msgElement.className = 'floating-message graduation-message';
+    msgElement.innerHTML = `🎓 ${word} 已纠正！<br><small>连续对10次，从错题本毕业啦</small>`;
+    msgElement.style.left = `${20 + Math.random() * 60}%`;
+    container.appendChild(msgElement);
+    
+    setTimeout(() => {
+        msgElement.remove();
+    }, 2500);
+}
+
+/**
+ * 开始界面错题本按钮显示剩余待纠正数量
+ */
+function updateMistakeButtonLabel() {
+    const btn = document.querySelector('[data-category="mistakes"]');
+    if (!btn) return;
+    const corrected = getCorrectedMistakeWords();
+    const remaining = wordDatabase.mistakes.filter(w => !corrected.has(w.english)).length;
+    const total = wordDatabase.mistakes.length;
+    btn.textContent = remaining < total ? `📝 错题本 (剩${remaining})` : '📝 错题本';
+}
+
+/**
  * Encouraging messages for correct answers
  */
 const encouragingMessages = [
@@ -242,6 +334,7 @@ function initializeGame() {
         renderKeyboard();
         setupEventListeners();
         updateHighScoreDisplay();
+        updateMistakeButtonLabel();
         console.log('Typing game initialized successfully');
     } catch (error) {
         console.error('Error initializing game:', error);
@@ -534,7 +627,17 @@ function updateTimerDisplay() {
  * Get next word to display
  */
 function nextWord() {
-    const words = wordDatabase[gameConfig.category];
+    let words = wordDatabase[gameConfig.category];
+    
+    // 错题本：排除已毕业（连续10次写对）的单词；全部毕业时兜底用全量避免空池
+    if (gameConfig.category === 'mistakes') {
+        const corrected = getCorrectedMistakeWords();
+        const remaining = words.filter(w => !corrected.has(w.english));
+        if (remaining.length > 0) {
+            words = remaining;
+        }
+    }
+    
     const difficultyLevel = gameConfig.difficulty === 'easy' ? 1 : 
                            gameConfig.difficulty === 'medium' ? 2 : 3;
     
@@ -698,6 +801,9 @@ function handleInput(e) {
         // Track attempts
         gameState.totalAttempts++;
         
+        // 错题本：打错则连续正确计数清零
+        updateMistakeStreak(gameState.currentWord.english, false);
+        
         // Reset combo on wrong input
         if (gameState.combo > 0) {
             gameState.combo = 0;
@@ -784,6 +890,12 @@ function handleCorrectAnswer() {
     // Add to learned words
     if (!gameState.wordsLearned.find(w => w.english === gameState.currentWord.english)) {
         gameState.wordsLearned.push(gameState.currentWord);
+    }
+    
+    // 错题本：连续答对计数，满 10 次毕业
+    const graduated = updateMistakeStreak(gameState.currentWord.english, true);
+    if (graduated) {
+        showGraduationMessage(gameState.currentWord.english);
     }
     
     // Update stats
@@ -886,6 +998,9 @@ function showHint() {
  * Skip current word
  */
 function skipWord() {
+    // 错题本：跳过视为没有连续写对，计数清零
+    updateMistakeStreak(gameState.currentWord.english, false);
+    
     gameState.wordsSkipped++;
     gameState.combo = 0; // Reset combo
     updateStats();
