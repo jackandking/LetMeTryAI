@@ -126,7 +126,27 @@ const wordDatabase = {
         { english: 'dumpling', chinese: '饺子', hint: '中间是 mpl，别写成 dumpting', difficulty: 3 },
         { english: 'waterfall', chinese: '瀑布', hint: 'water + fall 合成的，别写成 wateasfall', difficulty: 3 },
         { english: 'dangerous', chinese: '危险的', hint: '结尾是 ous，别写成 dangeres', difficulty: 3 },
-        { english: 'afternoon', chinese: '下午', hint: 'after + noon，noon 有双 o，别写成 afternorn', difficulty: 3 }
+        { english: 'afternoon', chinese: '下午', hint: 'after + noon，noon 有双 o，别写成 afternorn', difficulty: 3 },
+        { english: 'apple', chinese: '苹果', hint: '中间有两个 p：a-pp-le，别只写一个 p', difficulty: 1 },
+        { english: 'banana', chinese: '香蕉', hint: '三个 a、两个 n：ba-na-na，别少写一个 a', difficulty: 2 },
+        { english: 'dog', chinese: '狗', hint: 'd-o-g，倒过来就成 god 了，注意顺序', difficulty: 1 },
+        { english: 'blue', chinese: '蓝色', hint: '结尾是 ue，别漏掉 e 写成 blu', difficulty: 1 },
+        { english: 'water', chinese: '水', hint: '只有一个 t、中间是 a，别写成 watter', difficulty: 1 },
+        { english: 'egg', chinese: '鸡蛋', hint: '有两个 g：e-gg，别只写一个 g', difficulty: 1 },
+        { english: 'milk', chinese: '牛奶', hint: 'm-i-l-k，别把 k 写成别的字母', difficulty: 1 },
+        { english: 'teacher', chinese: '老师', hint: 'teach + er，结尾是 her，别写成 teachor', difficulty: 2 },
+        { english: 'student', chinese: '学生', hint: '结尾是 ent，别写成 studant', difficulty: 2 },
+        { english: 'chair', chinese: '椅子', hint: 'c-h 开头、air 结尾，别漏掉字母', difficulty: 1 },
+        { english: 'window', chinese: '窗户', hint: '中间有 d，结尾是 dow，别写成 windo', difficulty: 2 },
+        { english: 'door', chinese: '门', hint: '有两个 o：d-oo-r，别只写一个 o', difficulty: 1 },
+        { english: 'room', chinese: '房间', hint: '有两个 o：r-oo-m，别写成 rom', difficulty: 1 },
+        { english: 'home', chinese: '家', hint: '结尾有 e，别漏掉写成 hom', difficulty: 1 },
+        { english: 'mother', chinese: '妈妈 / 母亲', hint: 'th 是一组，别写成 moter', difficulty: 2 },
+        { english: 'father', chinese: '爸爸 / 父亲', hint: 'th 是一组，别写成 fater', difficulty: 2 },
+        { english: 'sister', chinese: '姐姐 / 妹妹', hint: 's-i-s-t-e-r，别漏掉中间的 s 写成 siter', difficulty: 2 },
+        { english: 'brother', chinese: '哥哥 / 弟弟', hint: 'th 是一组，别写成 broter', difficulty: 2 },
+        { english: 'girl', chinese: '女孩', hint: 'g-i-r-l，别把 i 和 r 换位置写成 gril', difficulty: 1 },
+        { english: 'boy', chinese: '男孩', hint: 'b-o-y，o 在 y 前面', difficulty: 1 }
     ]
 };
 
