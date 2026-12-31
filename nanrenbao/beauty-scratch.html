@@ -186,6 +186,10 @@
   var tileState=[], tileRevealed=[], revealedCount=0;
   var coverCanvas=null;     // 离屏马赛克（仅 tile 臂用）
   var startLogged=false, halfLogged=false;
+  // E22 互动时长埋点：完成→complete_sec 即时上报；放弃的图→退出页面时 dwell_sec 批量上报（口径=从本图第一次 start 到切换/退出，秒）
+  var imgStartTs=null;
+  var durAbandoned=[]; // {dur:sec, label:该图的臂}
+  var dwellSent=false;
 
   // ---- 单图模式解析（星火计划任务通过 ?id=<mysql_id> 深链）----
   // showRewardedVideoAd 返回时拼成 "?id=581?finishedAd=true"（query 被覆盖），
@@ -303,6 +307,25 @@
     } catch(e){}
   }
 
+  // E22 退出上报：放弃图的互动时长逐条 sendBeacon（pagehide/切后台都触发；sendBeacon 卸载期仍可达，服务端 /api/track 接受 application/json）
+  function flushDwell(){
+    try {
+      if (imgStartTs!=null){ durAbandoned.push({dur:Math.max(1, Math.round((Date.now()-imgStartTs)/1000)), label:variant.v.label}); imgStartTs=null; }
+      if (!durAbandoned.length) return;
+      var src=new URLSearchParams(location.search).get('utm_source')||null;
+      var list=durAbandoned.slice(); durAbandoned.length=0;
+      list.forEach(function(e){
+        var payload={event:'scratch_exp',appId:'nanrenbao.beauty-scratch',value:e.dur,action:'dwell_sec',
+          variant:e.label,utm_source:src,landing_path:location.pathname,session_id:sessionId,
+          timestamp:Date.now(),date:new Date().toISOString().split('T')[0]};
+        if (navigator.sendBeacon) navigator.sendBeacon('https://letmetry.cn/api/track', new Blob([JSON.stringify(payload)], {type:'application/json'}));
+        else fetch('https://letmetry.cn/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true}).catch(function(){});
+      });
+    } catch(e){}
+  }
+  window.addEventListener('pagehide', flushDwell);
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState==='hidden') flushDwell(); });
+
   function size(){ W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr(); cv.height=H*dpr(); }
   function fit(){
     var nw=img.naturalWidth, nh=img.naturalHeight, s=W/nw < H/nh ? W/nw : H/nh;
@@ -391,7 +414,7 @@
     if (tileRevealed[ti]) return;
     tileRevealed[ti]=true; revealedCount++;
     animateTile(ti);
-    if (!startLogged){ startLogged=true; track('start'); }
+    if (!startLogged){ startLogged=true; imgStartTs=Date.now(); track('start'); }
     tickTiles();
   }
 
@@ -442,7 +465,7 @@
   function tick(){
     var r=ratio();
     bar.style.width=(r*100)+'%';
-    if (!startLogged){ startLogged=true; track('start'); }
+    if (!startLogged){ startLogged=true; imgStartTs=Date.now(); track('start'); }
     if (r>=UNLOCK*0.5 && !halfLogged){ halfLogged=true; track('half'); }
     if(r>=UNLOCK && !unlocked) unlock();
   }
@@ -465,6 +488,7 @@
     bar.style.width='100%';
     hint.style.opacity='0';
     track('complete');
+    if (imgStartTs!=null){ track('complete_sec', Math.max(1, Math.round((Date.now()-imgStartTs)/1000))); imgStartTs=null; }
 
     if (singleMode) {
       if (curIsBonus && bonusPos < bonusQueue.length - 1) {
@@ -492,6 +516,7 @@
 
   function load(i, item){
     idx=i; unlocked=false; bar.style.width='0%'; panel.classList.remove('show');
+    if (imgStartTs!=null){ durAbandoned.push({dur:Math.max(1, Math.round((Date.now()-imgStartTs)/1000)), label:variant.v.label}); imgStartTs=null; }
     startLogged=false; halfLogged=false;
     cur = item || null;
     curIsBonus = !!(cur && cur.bonus);
