@@ -42,6 +42,11 @@
   .banner.pay{display:block;background:#2b2110;border:1px solid #6b5220;color:#f0d69a}
   .price{font-size:28px;font-weight:800;color:var(--gold);text-align:center;margin:6px 0}
   .foot{font-size:11px;color:#5c6584;text-align:center;margin-top:24px}
+  .foot a{color:#8fa0d0;text-decoration:none;margin:0 4px}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--card);border-radius:16px 16px 0 0;width:100%;max-width:560px;padding:20px 18px 26px;border-top:1px solid var(--line)}
+  .sheet h3{font-size:15px;color:var(--gold);margin-bottom:10px}
+  .ov-body{font-size:13px;color:var(--ink2);line-height:1.7;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -101,6 +106,9 @@
         <button class="btn btn-pay" id="pay-btn">支付 1 元解锁高清</button>
         <div class="hint" id="pay-hint" style="text-align:center"></div>
       </div>
+      <div class="banner pay" id="ios-hint" style="margin-top:12px;display:none">
+        <div style="font-size:13px;line-height:1.6">iOS 端暂不支持应用内购买。您可预览水印样片，并在安卓设备上打开本页完成解锁；如有疑问请联系页面底部客服。</div>
+      </div>
       <div id="unlocked-box" style="display:none">
         <div class="banner ok" style="display:block">✅ 已解锁高清无水印成片</div>
         <button class="btn btn-pay" id="pub-btn">下载并发布到我的快手</button>
@@ -110,7 +118,14 @@
     </div>
     <button class="btn btn-ghost" id="again-btn">再做一个</button>
   </section>
-  <div class="foot">预览免费 · 高清 ¥1 · 快手原生发布</div>
+  <div class="foot"><a id="refund-link" href="javascript:void(0)">退款规则</a> · <a id="cs-link" href="javascript:void(0)">联系客服</a> · 预览免费 · 高清 ¥1 · 快手原生发布</div>
+</div>
+<div id="overlay" class="overlay" style="display:none">
+  <div class="sheet">
+    <h3 id="ov-title"></h3>
+    <div id="ov-body" class="ov-body"></div>
+    <button class="btn btn-ghost" id="ov-close">关闭</button>
+  </div>
 </div>
 <script>
 var API = 'https://letmetry.cn';
@@ -118,6 +133,8 @@ var $ = function(id){return document.getElementById(id)};
 var show = function(id){ for (var s of document.querySelectorAll('section')) s.classList.remove('on'); $(id).classList.add('on'); };
 var banner = function(msg, cls){ var b=$('banner'); b.className='banner '+(cls||''); b.textContent=msg||''; };
 var IS_KS = (typeof ks !== 'undefined' && ks.navigateTo) || /miniProgram/i.test(navigator.userAgent);
+// iOS 虚拟商品禁付：隐藏支付入口（快手小程序运营规范 12.6 / Apple 审核指南）
+var IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) && !/Android|Mobile.*MicroMessenger/i.test(navigator.userAgent);
 var preset='sleep60', accent='purple', jobId=null, orderNo=null, userUuid=null;
 try { userUuid = localStorage.getItem('wv_uuid'); if(!userUuid){ userUuid='u'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('wv_uuid',userUuid);} } catch(e){ userUuid='u'+Date.now().toString(36); }
 
@@ -128,7 +145,11 @@ function poll(){
   fetch(API+'/api/workout-video/status/'+jobId).then(r=>r.json()).then(st=>{
     $('prog-i').style.width=(st.progress||0)+'%';
     $('stage-t').textContent = ({queued:'排队中',tts:'合成旁白',mix:'混音',render:'绘制画面',mux:'合成成片',done:'完成'})[st.stage]||st.stage||'处理中';
-    if(st.status==='done'){ show('sec-done'); $('pv').src=API+'/api/workout-video/preview/'+jobId+'.preview.mp4?page='+Date.now(); }
+    if(st.status==='done'){
+      show('sec-done');
+      $('pv').src=API+'/api/workout-video/preview/'+jobId+'.preview.mp4?page='+Date.now();
+      if(IS_IOS){ $('pay-box').style.display='none'; $('ios-hint').style.display='block'; }
+    }
     else if(st.status==='error'){ banner('生成失败：'+(st.error||'未知错误'),'err'); show('sec-form'); }
     else setTimeout(poll, 1500);
   }).catch(e=>{ banner('网络异常，请重试','err'); show('sec-form'); });
@@ -178,6 +199,21 @@ function openNative(){
 }
 $('pub-btn').onclick=openNative;
 $('again-btn').onclick=function(){ show('sec-form'); };
+
+// 支付审核前置件：退款规则 + 客服入口（《支付能力审核规范》1.2）
+var POLICY = {
+  refund: { t:'退款规则', b:'本服务为虚拟数字内容生成服务：免费预览带水印样片，支付1元解锁无水印高清成片（在线即时交付，无实物物流）。\n1) 若视频未能成功生成、无法打开或内容与所选配置明显不符，自支付起48小时内可申请全额退款；\n2) 内容已成功交付后，如遇质量问题（花屏、无声、字幕错乱），24小时内联系客服，核实后全额退款；\n3) 内容已正常交付且无质量问题的，虚拟内容一经解锁一般不支持无理由退款，特殊情形由客服评估处理；\n4) 退款将原路退回至原支付账户，一般1-7个工作日到账。' },
+  cs: { t:'联系客服', b:'客服邮箱：letmechatx@163.com\n请在邮件标题注明「跟练视频解锁+订单号」，我们将在12小时内回复（每日9:00-21:00）。\n也可在小程序内通过页面底部「联系客服」反馈，或在快手内私信联系开发者。\n涉及退款请参考《退款规则》，并提供支付订单号以便快速处理。' }
+};
+function openPolicy(k){
+  $('ov-title').textContent = POLICY[k].t;
+  $('ov-body').textContent = POLICY[k].b;
+  $('overlay').style.display = 'flex';
+}
+$('refund-link').onclick = function(){ openPolicy('refund'); };
+$('cs-link').onclick = function(){ openPolicy('cs'); };
+$('ov-close').onclick = function(){ $('overlay').style.display = 'none'; };
+$('overlay').onclick = function(e){ if(e.target === this) this.style.display = 'none'; };
 </script>
 </body>
 </html>
