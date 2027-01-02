@@ -1,11 +1,11 @@
 {
-  "pushed_at": "2027-01-01T01:05:12.136237Z",
+  "pushed_at": "2027-01-02T01:05:11.514804Z",
   "champion_count": 5,
   "champions": [
     {
       "table": "beauty_images",
       "id": 826,
-      "view_count": 1020,
+      "view_count": 1026,
       "dna": {
         "subject": "九尾狐（山海经·青丘）reinterpret，非真人仿冒",
         "scene": "青丘月下·九尾如焰·狐火幽幽",
@@ -29,7 +29,7 @@
     {
       "table": "beauty_images",
       "id": 673,
-      "view_count": 312,
+      "view_count": 315,
       "dna": {
         "subject": "穆桂英（杨家将·巾帼元帅）reinterpret，非真人仿冒",
         "scene": "塞外点将台晨光·赤色战袍·令旗猎猎",
@@ -51,7 +51,7 @@
     {
       "table": "beauty_images",
       "id": 764,
-      "view_count": 223,
+      "view_count": 234,
       "dna": {
         "subject": "冰川天女（冰川天女传·冰宫）reinterpret，非真人仿冒",
         "scene": "冰川天女宫·冰峰玉阙·雪月交辉",
@@ -74,7 +74,7 @@
     {
       "table": "beauty_images",
       "id": 828,
-      "view_count": 196,
+      "view_count": 200,
       "dna": {
         "subject": "侠女（聊斋志异）reinterpret，非真人仿冒",
         "scene": "月夜庭院·拔剑复仇·白练横空",
@@ -98,7 +98,7 @@
     {
       "table": "beauty_images",
       "id": 757,
-      "view_count": 141,
+      "view_count": 151,
       "dna": {
         "subject": "嫦娥（西游记·广寒宫）reinterpret，非真人仿冒",
         "scene": "广寒宫·月华如水·玉树琼枝",
